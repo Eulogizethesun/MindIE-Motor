@@ -174,7 +174,8 @@ kv-conductor 维护缓存索引，Coordinator 使用索引结果估计剩余 pre
     python3 docker_deploy.py --config_dir /home/examples/config --show-commands
     ```
 
-    回显里管理面会标注同时拉起 `motor-kvc`，Prefill/Decode/混部沿用 `--coordinator-ip`，不必再填 `--kv-conductor-ip`。
+    回显里管理面会写明这条命令同时拉起的容器名（管理面 `motor-ctrl`、可选 Render、KV Conductor `motor-kvc`）。
+    Prefill/Decode/混部沿用 `--coordinator-ip` 访问同机 conductor，不必再填 `--kv-conductor-ip`。
     未填写 `kv_conductor_config.http_server_port` 时命令生成会直接失败。部署步骤见
     [开启KV亲和（可选）](../deployment/docker/host/pd_disaggregation_deployment.md#开启kv亲和可选)。
 
