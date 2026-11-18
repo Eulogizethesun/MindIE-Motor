@@ -265,6 +265,7 @@ def kv_store_enabled(user_config: dict) -> bool:
 DEFAULT_KV_CONDUCTOR_PORT = 13333
 KV_CACHE_AFFINITY = "kv_cache_affinity"
 ROLE_KV_CONDUCTOR = "kv_conductor"
+DOCKER_KV_CONDUCTOR_NAME = "motor-kvc"
 
 
 def kv_conductor_http_port(user_config: dict) -> int:
@@ -767,6 +768,21 @@ def normalize_docker_role(role: str | None) -> str | None:
     return _compose_role_from_tokens([token for token in compact.split(",") if token])
 
 
+def role_needs_docker_kv_conductor(role: str | None) -> bool:
+    """True when this Docker role co-locates Coordinator (owns motor-kvc)."""
+    if not role:
+        return False
+    try:
+        normalized = normalize_docker_role(role)
+    except ValueError:
+        return False
+    return control_role_of(normalized) in ("coordinator", ROLE_COORDINATOR_CONTROLLER)
+
+
+def docker_kv_conductor_container_name() -> str:
+    return DOCKER_KV_CONDUCTOR_NAME
+
+
 @dataclass
 class DockerRuntimeIdentity:
     role: str
@@ -942,10 +958,14 @@ def resolve_runtime_identity(
         raise ValueError("--kv-store-ip was set but KV Cache Store is disabled in user_config.")
 
     if kv_conductor_enabled:
-        if engine == ROLE_KV_CONDUCTOR:
+        if engine == ROLE_KV_CONDUCTOR or control in ("coordinator", ROLE_COORDINATOR_CONTROLLER):
             resolved_kvc = resolved_kvc or resolved_pod_ip
         else:
-            resolved_kvc = _require_ip(resolved_kvc, "--kv-conductor-ip")
+            resolved_kvc = resolved_kvc or resolved_coord
+            if not resolved_kvc:
+                raise ValueError(
+                    "--kv-conductor-ip is required when it cannot be inferred from --coordinator-ip."
+                )
     elif resolved_kvc:
         raise ValueError("--kv-conductor-ip was set but kv_conductor_config.http_server_port is missing.")
 
@@ -1841,6 +1861,55 @@ class RenderLogFollow:
                 conn.close()
             except OSError:
                 pass
+
+
+def restart_docker_kv_conductor_sidecar() -> str:
+    """Restart motor-kvc with Coordinator --start."""
+    name = docker_kv_conductor_container_name()
+    if not _render_container_present(name):
+        raise ValueError(f"KV Conductor container '{name}' not found; create the management container first.")
+    _render_container_op(name, "restart")
+    logger.info("Restarted KV Conductor sidecar %s with Coordinator", name)
+    return name
+
+
+def stop_docker_kv_conductor_sidecar() -> None:
+    """Stop motor-kvc when Coordinator exits."""
+    name = docker_kv_conductor_container_name()
+    if not _render_container_present(name):
+        return
+    try:
+        _render_container_op(name, "stop")
+    except ValueError as exc:
+        logger.warning("Failed to stop KV Conductor sidecar %s: %s", name, exc)
+        return
+    logger.info("Stopped KV Conductor sidecar %s with Coordinator", name)
+
+
+def remove_docker_kv_conductor_sidecar() -> None:
+    """Remove motor-kvc when management-container create fails."""
+    name = docker_kv_conductor_container_name()
+    if not _render_container_present(name):
+        return
+    try:
+        if docker_available():
+            result = _docker("rm", "-f", name)
+            if result.returncode != 0:
+                detail = (result.stderr or result.stdout or "").strip()
+                raise ValueError(detail)
+        elif os.path.exists(DOCKER_SOCK):
+            status, body = _docker_http(
+                "DELETE",
+                f"{_DOCKER_API}/containers/{quote(name)}?force=true",
+            )
+            if status not in (204, 304, 404):
+                raise ValueError(f"HTTP {status} {body[:200]!r}")
+        else:
+            return
+    except ValueError as exc:
+        logger.warning("Failed to remove KV Conductor sidecar %s: %s", name, exc)
+        return
+    logger.info("Removed KV Conductor sidecar %s", name)
 
 
 def restart_docker_render_sidecar(main_container_name: str) -> str:

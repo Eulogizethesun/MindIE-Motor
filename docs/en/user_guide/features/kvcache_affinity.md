@@ -31,7 +31,7 @@ Both strategies support `hit_rate_threshold`; for the configuration method, see 
   the [PD aggregation deployment](../deployment/k8s/pd_aggregation_deployment.md), or
   [Docker multi-container PD disaggregation](../../../zh/user_guide/deployment/docker/host/pd_disaggregation_deployment.md) first, and confirm that basic inference works normally.
   If the Controller / Node Manager is not deployed, use the [Coordinator standalone deployment](../deployment/standalone.md).
-  Docker single-container does not support KV affinity; you must start a dedicated `motor-kvc` container.
+  Docker single-container does not support KV affinity; use multi-container host deployment, and the management plane starts `motor-kvc` automatically.
 
 - The configuration examples in this document target vLLM; for the SGLang baseline and cache switches, see
   [SGLang PD disaggregation deployment](../../../zh/user_guide/deployment/README.md#k8s-pd-disaggregation-sglang).
@@ -179,7 +179,7 @@ Both strategies support `hit_rate_threshold`; for the configuration method, see 
     python3 docker_deploy.py --config_dir /home/examples/config --show-commands
     ```
 
-    The output adds a `--role kv_conductor` command with container name `motor-kvc` on server 1, and adds `--kv-conductor-ip` to management and Prefill/Decode/union commands.
+    The management-plane command is annotated to also start `motor-kvc`. Prefill/Decode/union keep `--coordinator-ip` and do not need `--kv-conductor-ip`.
     Command generation fails closed if `kv_conductor_config.http_server_port` is missing.
 
     After deployment, check registration, cache hits, and the actual endpoint selection as described in [Verifying the Feature](#verifying-the-feature).

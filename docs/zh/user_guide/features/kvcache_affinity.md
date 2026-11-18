@@ -30,7 +30,7 @@ kv-conductor 维护缓存索引，Coordinator 使用索引结果估计剩余 pre
   [PD 混部部署](../deployment/k8s/pd_aggregation_deployment.md) 或
   [Docker 多容器 PD 分离](../deployment/docker/host/pd_disaggregation_deployment.md)，确认基础推理正常。
   不部署 Controller / Node Manager 时，使用 [Coordinator 独立部署](../deployment/standalone.md)。
-  Docker 单容器不支持 KV 亲和；必须单独拉起 `motor-kvc`。
+  Docker 单容器不支持 KV 亲和；使用多容器宿主机部署，管理面会自动拉起 `motor-kvc`。
 - 本文配置示例面向 vLLM；SGLang 的基线及缓存开关见
   [SGLang PD 分离部署](../deployment/README.md#k8s-pd-disaggregation-sglang)。
 - 引擎需要发布可用的 KV 事件，并具备对应的缓存复用能力。P/U 的事件端口需从 conductor 所在网络可达。
@@ -174,7 +174,7 @@ kv-conductor 维护缓存索引，Coordinator 使用索引结果估计剩余 pre
     python3 docker_deploy.py --config_dir /home/examples/config --show-commands
     ```
 
-    回显在服务器 1 增加容器名 `motor-kvc` 的 `--role kv_conductor` 命令，管理面和 Prefill/Decode/混部命令增加 `--kv-conductor-ip`。
+    回显里管理面会标注同时拉起 `motor-kvc`，Prefill/Decode/混部沿用 `--coordinator-ip`，不必再填 `--kv-conductor-ip`。
     未填写 `kv_conductor_config.http_server_port` 时命令生成会直接失败。部署步骤见
     [开启KV亲和（可选）](../deployment/docker/host/pd_disaggregation_deployment.md#开启kv亲和可选)。
 

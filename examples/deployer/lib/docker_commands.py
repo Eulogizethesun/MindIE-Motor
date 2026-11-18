@@ -81,7 +81,7 @@ def _format(
     config_dir: str,
     shared: list[tuple[str, list[str]]] | None = None,
 ) -> str:
-    """servers 每项独占一台。shared 是管理面、kv_store、kv_conductor，固定放在服务器 1，不另计。"""
+    """servers 每项独占一台。shared 是管理面、kv_store，固定放在服务器 1，不另计。"""
     shared = list(shared or [])
     lines = [f"预计使用 {len(servers)} 台服务器。", ""]
     if shared and servers:
@@ -104,7 +104,6 @@ def _engine_entries(
     pod_num: int,
     in_container: bool,
     kv_enabled: bool,
-    kv_conductor: bool,
 ) -> list[tuple[str, list[str]]]:
     role_label = {"prefill": "Prefill", "decode": "Decode", "union": "混部"}[role]
     entries: list[tuple[str, list[str]]] = []
@@ -133,8 +132,6 @@ def _engine_entries(
             )
             if kv_enabled:
                 argv.extend(["--kv-store-ip", _SERVER1_IP])
-            if kv_conductor:
-                argv.extend(["--kv-conductor-ip", _SERVER1_IP])
             title = role_label + " " + instance_name
             if pod_num > 1:
                 title += f"（{pod_index + 1}/{pod_num}）"
@@ -177,9 +174,7 @@ def render(user_config: dict, config_dir: str, deployer_py: str, *, in_container
 
     shared = [_management_entry(in_container, kv_enabled, kv_conductor)]
     if kv_enabled:
-        shared.append(_kv_store_entry(in_container, kv_conductor))
-    if kv_conductor:
-        shared.append(_kv_conductor_entry(in_container, kv_enabled))
+        shared.append(_kv_store_entry(in_container))
     if hybrid:
         servers = _engine_entries(
             role="union",
@@ -188,7 +183,6 @@ def render(user_config: dict, config_dir: str, deployer_py: str, *, in_container
             pod_num=_positive_int(deploy, "single_hybrid_instance_pod_num"),
             in_container=in_container,
             kv_enabled=kv_enabled,
-            kv_conductor=kv_conductor,
         )
         return _format(servers, deployer_py, config_dir, shared)
 
@@ -199,7 +193,6 @@ def render(user_config: dict, config_dir: str, deployer_py: str, *, in_container
         pod_num=_positive_int(deploy, "single_p_instance_pod_num"),
         in_container=in_container,
         kv_enabled=kv_enabled,
-        kv_conductor=kv_conductor,
     )
     servers.extend(
         _engine_entries(
@@ -209,7 +202,6 @@ def render(user_config: dict, config_dir: str, deployer_py: str, *, in_container
             pod_num=_positive_int(deploy, "single_d_instance_pod_num"),
             in_container=in_container,
             kv_enabled=kv_enabled,
-            kv_conductor=kv_conductor,
         )
     )
     return _format(servers, deployer_py, config_dir, shared)
@@ -231,12 +223,11 @@ def _management_entry(in_container: bool, kv_enabled: bool, kv_conductor: bool) 
     )
     if kv_enabled:
         argv.extend(["--kv-store-ip", _HOST_IP])
-    if kv_conductor:
-        argv.extend(["--kv-conductor-ip", _HOST_IP])
-    return "管理面", argv
+    title = "管理面（同时拉起 motor-kvc）" if kv_conductor else "管理面"
+    return title, argv
 
 
-def _kv_store_entry(in_container: bool, kv_conductor: bool = False) -> tuple[str, list[str]]:
+def _kv_store_entry(in_container: bool) -> tuple[str, list[str]]:
     argv = ["--start"] if in_container else []
     argv.extend(
         [
@@ -254,32 +245,7 @@ def _kv_store_entry(in_container: bool, kv_conductor: bool = False) -> tuple[str
             _HOST_IP,
         ]
     )
-    if kv_conductor:
-        argv.extend(["--kv-conductor-ip", _HOST_IP])
     return "kv_store", argv
-
-
-def _kv_conductor_entry(in_container: bool, kv_enabled: bool) -> tuple[str, list[str]]:
-    argv = ["--start"] if in_container else []
-    argv.extend(
-        [
-            "--container-name",
-            "motor-kvc",
-            "--role",
-            "kv_conductor",
-            "--pod-ip",
-            _HOST_IP,
-            "--nic-name",
-            _NIC,
-            "--coordinator-ip",
-            _HOST_IP,
-            "--controller-ip",
-            _HOST_IP,
-        ]
-    )
-    if kv_enabled:
-        argv.extend(["--kv-store-ip", _HOST_IP])
-    return "kv_conductor", argv
 
 
 def _load_user_config(config_dir: str) -> dict:
