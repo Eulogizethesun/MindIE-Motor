@@ -905,37 +905,17 @@ class TokenObfuscationConfig:
 
 @dataclass
 class EpdConfig:
-    """Encoder-prefill-decode (EPD) control-plane settings.
-
-    When ``enabled`` the coordinator sends multimodal requests to an encoder
-    instance first, then forwards a metadata-only request to prefill. Encoder
-    output is delivered by the engine-side EC connector, so the coordinator
-    only has to name the prefill instance's EC receive address and forward the
-    handles the encoder returns.
-
-    ``strict`` chooses the failure mode when encoding fails: ``False`` falls
-    back to the original media (prefill encodes locally), ``True`` rejects the
-    request so a broken encoder cannot silently degrade every image request.
-    """
+    """Opt-in EC metadata routing. Strict mode rejects failed encodes."""
 
     enabled: bool = False
     strict: bool = False
-    # Prefill instance EC receive address, e.g. ``tcp://10.0.0.5:19019``.
-    # Leave empty to derive it from ``consumer_ec_ip`` / ``consumer_ec_port``
-    # and the selected prefill DP rank.
+    # Explicit EC address for one consumer, or derive it from the selected DP rank.
     consumer_zmq: str = ""
-    # P instance EC listen IP and base port (must match its ``ec_ip`` / ``ec_port``).
     consumer_ec_ip: str = ""
-    # Multi-pod prefill: one IP per pod, in DP rank order. When set it takes
-    # precedence over ``consumer_ec_ip``.
-    consumer_ec_ips: list[str] = field(default_factory=list)
     consumer_ec_port: int = 19019
-    # Prefill DP/TP degrees; set explicitly unless consumer_zmq is used. The EC
-    # port of DP rank r is ``consumer_ec_port + r * p_tp_size``.
+    # EC port for DP rank r is consumer_ec_port + r * p_tp_size.
     p_dp_size: int = 0
     p_tp_size: int = 0
-    # Upper bound on media items per request; must not exceed the encoder's
-    # ``--limit-mm-per-prompt``.
     max_images: int = 8
     encode_timeout_s: int = 30
     meta_codec: str = "json"

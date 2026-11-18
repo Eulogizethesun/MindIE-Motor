@@ -8,36 +8,16 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 # See the Mulan PSL v2 for more details.
 
-"""Request rewriting for metadata-only EPD requests.
+"""Translate media requests and encoder responses to the vLLM EC wire contract."""
 
-The encoder instance publishes multimodal embeddings through the engine-side
-EC connector and returns ``ec_transfer_params`` on the response. The prefill
-instance consumes a metadata-only request: each media item is replaced by an
-``*_embeds`` item carrying the structural metadata the encoder reported, so
-prefill does not download or preprocess the media again.
-
-The contract mirrors vLLM's ``disagg_epd_proxy.py``:
-
-* encoder request: media items only, no text, no ``max_tokens``;
-* encoder response: ``ec_transfer_params`` keyed by ``mm_hash``;
-* prefill request: ``*_embeds`` items plus ``ec_transfer_params.ec_items``.
-"""
-
+import base64
 import hashlib
+import io
 import json
-import logging
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from typing import Any
 
-from motor.coordinator.router.epd.types import (
-    EMBEDS_TYPES,
-    MM_TYPES,
-    EcItemMeta,
-    EncodeOutcome,
-    MmItem,
-)
-
-logger = logging.getLogger(__name__)
 
 ENCODER_PASSTHROUGH_FIELDS = (
     "mm_processor_kwargs",
@@ -46,20 +26,36 @@ ENCODER_PASSTHROUGH_FIELDS = (
     "session_id",
 )
 
-# Codec names accepted by ``encode_metadata``.
 META_CODEC_JSON = "json"
 META_CODEC_BASE64_TENSOR = "base64-tensor"
-META_CODECS = (META_CODEC_JSON, META_CODEC_BASE64_TENSOR)
+EMBEDS_TYPES = {"image_url": "image_embeds", "video_url": "video_embeds"}
 
 
-def is_multimodal(body: Mapping[str, Any]) -> bool:
-    """True when the request carries at least one supported media item."""
-    return bool(extract_mm_items(body))
+@dataclass
+class EcItemMeta:
+    """Encoder output matched to a media item in the original request."""
+
+    mm_hash: str
+    transfer_id: str | None
+    metadata: dict[str, Any]
+    uuid: str
 
 
-def extract_mm_items(body: Mapping[str, Any]) -> list[MmItem]:
-    """Return every media item that appears anywhere in ``messages``."""
-    items: list[MmItem] = []
+@dataclass
+class EncodeOutcome:
+    """Matched media items and the indices of items with no matching response."""
+
+    items: dict[int, EcItemMeta] = field(default_factory=dict)
+    missing: list[int] = field(default_factory=list)
+
+    @property
+    def complete(self) -> bool:
+        return not self.missing
+
+
+def extract_media(body: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    """Return supported media items in request order."""
+    items: list[Mapping[str, Any]] = []
     messages = body.get("messages")
     if not isinstance(messages, list):
         return items
@@ -69,12 +65,7 @@ def extract_mm_items(body: Mapping[str, Any]) -> list[MmItem]:
         content = message.get("content")
         if not isinstance(content, list):
             continue
-        for item in content:
-            if not isinstance(item, Mapping):
-                continue
-            item_type = item.get("type")
-            if item_type in MM_TYPES:
-                items.append(MmItem(index=len(items), item_type=item_type, item=dict(item)))
+        items.extend(item for item in content if isinstance(item, Mapping) and item.get("type") in EMBEDS_TYPES)
     return items
 
 
@@ -84,7 +75,7 @@ def content_uuid(item: Mapping[str, Any]) -> str:
     The key has to be stable across requests and across encoder instances;
     a request-scoped key would make every request a cache miss.
     """
-    media = item.get("image_url")
+    media = item.get(item.get("type"))
     url = ""
     if isinstance(media, Mapping):
         url = str(media.get("url") or "")
@@ -94,26 +85,17 @@ def content_uuid(item: Mapping[str, Any]) -> str:
 
 def build_encoder_request(
     original: Mapping[str, Any],
-    items: Iterable[MmItem],
+    items: list[Mapping[str, Any]],
     *,
     consumer_zmq: str,
     item_uuids: list[str],
     transfer_ids: list[str],
 ) -> dict[str, Any]:
-    """Build the images-only request sent to the encoder instance.
-
-    Mirrors the upstream proxy: text is stripped, ``max_tokens`` is not set
-    (an encoder-only instance never samples), and every item carries the
-    content-derived ``uuid`` used as the EC cache key.
-    """
-    items = list(items)
+    """Build a media-only request without generation parameters."""
     if len(item_uuids) != len(items) or len(transfer_ids) != len(items):
         raise ValueError("item_uuids and transfer_ids must match the item count")
 
-    content: list[dict[str, Any]] = []
-    for item, item_uuid in zip(items, item_uuids, strict=True):
-        content.append({**item.item, "uuid": item_uuid})
-
+    content = [{**item, "uuid": item_uuid} for item, item_uuid in zip(items, item_uuids, strict=True)]
     encoder_body: dict[str, Any] = {
         "model": original.get("model"),
         "messages": [{"role": "user", "content": content}],
@@ -137,9 +119,8 @@ def parse_encoder_response(
 ) -> EncodeOutcome:
     """Map the encoder's ``ec_transfer_params`` back to media item indices.
 
-    Entries are matched by ``transfer_id``; when the encoder does not echo it
-    (single-item requests), positional order is used. Anything that cannot be
-    matched is reported as missing so the caller can fall back to raw media.
+    Require explicit transfer IDs when matching multiple items. A single
+    response entry can match the sole requested item without an ID.
     """
     outcome = EncodeOutcome()
     params = payload.get("ec_transfer_params")
@@ -148,18 +129,15 @@ def parse_encoder_response(
         return outcome
 
     transfer_to_index = {transfer_id: index for index, transfer_id in enumerate(transfer_ids)}
-    positional = list(params.items())
-    for position, (mm_hash, reported) in enumerate(positional):
+    for mm_hash, reported in params.items():
         if not isinstance(reported, Mapping):
             continue
         reported_transfer_id = reported.get("transfer_id")
         index: int | None = None
         if reported_transfer_id is not None:
             index = transfer_to_index.get(str(reported_transfer_id))
-        elif len(positional) == 1 and len(item_uuids) == 1:
+        elif len(params) == len(item_uuids) == 1:
             index = 0
-        elif position < len(item_uuids):
-            index = position
         if index is None or index in outcome.items:
             continue
         metadata = reported.get("metadata")
@@ -171,7 +149,6 @@ def parse_encoder_response(
         )
 
     outcome.missing = [index for index in range(len(item_uuids)) if index not in outcome.items]
-    outcome.raw_params = dict(params)
     return outcome
 
 
@@ -198,9 +175,6 @@ def encode_metadata(metadata: Mapping[str, Any], codec: str = META_CODEC_JSON) -
     if codec == META_CODEC_JSON:
         return {key: _flatten(value) for key, value in metadata.items()}
     if codec == META_CODEC_BASE64_TENSOR:
-        import base64  # noqa: PLC0415
-        import io  # noqa: PLC0415
-
         import torch  # noqa: PLC0415
 
         encoded: dict[str, Any] = {}
@@ -227,7 +201,6 @@ def rewrite_for_decode(
     if not outcome.complete:
         raise ValueError("cannot rewrite an incomplete encode outcome")
 
-    items = extract_mm_items(original)
     item_cursor = 0
     rewritten_messages: list[dict[str, Any]] = []
     for message in original.get("messages") or []:
@@ -240,18 +213,14 @@ def rewrite_for_decode(
             continue
         new_content: list[Any] = []
         for entry in content:
-            if not isinstance(entry, Mapping) or entry.get("type") not in MM_TYPES:
+            if not isinstance(entry, Mapping) or entry.get("type") not in EMBEDS_TYPES:
                 new_content.append(entry)
                 continue
-            item = items[item_cursor]
+            meta = outcome.items[item_cursor]
             item_cursor += 1
-            meta = outcome.items[item.index]
+            embed_type = EMBEDS_TYPES[entry["type"]]
             new_content.append(
-                {
-                    "type": EMBEDS_TYPES[item.item_type],
-                    EMBEDS_TYPES[item.item_type]: encode_metadata(meta.metadata, codec),
-                    "uuid": meta.uuid,
-                }
+                {"type": embed_type, embed_type: encode_metadata(meta.metadata, codec), "uuid": meta.uuid}
             )
         rewritten_messages.append({**dict(message), "content": new_content})
 
@@ -267,10 +236,3 @@ def rewrite_for_decode(
     else:
         rewritten.pop("ec_transfer_params", None)
     return rewritten
-
-
-def strip_ec_params(body: Mapping[str, Any]) -> dict[str, Any]:
-    """Return a copy of ``body`` without EPD-only fields (used for the D leg)."""
-    stripped = dict(body)
-    stripped.pop("ec_transfer_params", None)
-    return stripped

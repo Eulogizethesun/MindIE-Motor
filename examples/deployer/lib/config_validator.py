@@ -250,13 +250,15 @@ def _validate_node_labels_exist(labels, node_desc):
 
 
 def validate_node_selectors(user_config):
-    """Check the final selectors of enabled engine roles, including Encode."""
+    """Check the configured selectors of enabled engine roles, including Encode."""
     deploy_config = user_config[C.MOTOR_DEPLOY_CONFIG]
+    hardware_type = deploy_config.get(C.HARDWARE_TYPE, C.HARDWARE_TYPE_800I_A2)
+    base_labels = _get_hardware_node_labels(hardware_type)
+    roles = [(C.NODE_TYPE_E, C.E_INSTANCES_NUM, "encode(E)", 0)]
     if C.HYBRID_INSTANCES_NUM in deploy_config:
-        roles = [(C.NODE_TYPE_U, C.HYBRID_INSTANCES_NUM, "union(U)", 0)]
+        roles.append((C.NODE_TYPE_U, C.HYBRID_INSTANCES_NUM, "union(U)", 0))
     else:
-        roles = [
-            (C.NODE_TYPE_E, C.E_INSTANCES_NUM, "encode(E)", 0),
+        roles += [
             (C.NODE_TYPE_P, C.P_INSTANCES_NUM, "prefill(P)", 1),
             (C.NODE_TYPE_D, C.D_INSTANCES_NUM, "decode(D)", 1),
         ]
@@ -265,7 +267,7 @@ def validate_node_selectors(user_config):
         for node_type, count_key, description, default in roles
         if int(deploy_config.get(count_key, default)) > 0
     ]
-    for labels, description in selectors:
+    for labels, description in selectors or [(base_labels, "engine")]:
         _validate_node_labels_exist(labels, description)
 
 

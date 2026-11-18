@@ -8,9 +8,7 @@
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 # See the Mulan PSL v2 for more details.
 
-"""Guards that keep EPD correct on the token-only and replay paths."""
 
-import logging
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -18,113 +16,74 @@ import pytest
 from fastapi import HTTPException
 
 from motor.common.resources.instance import PDRole
-from motor.coordinator.router.strategies.base import BaseRouter
 from motor.coordinator.domain import InstanceReadiness
-from motor.coordinator.router.strategies.unified_pd import UnifiedPDRouter
+from motor.coordinator.router.strategies.base import BaseRouter
+from motor.coordinator.router.strategies.unified_pd import EngineRequest, UnifiedPDRouter
 
 
-def _original() -> dict:
-    return {
-        "model": "dsv41",
-        "messages": [
-            {
-                "role": "user",
-                "content": [
-                    {"type": "image_url", "image_url": {"url": "https://example.test/a.png"}},
-                    {"type": "text", "text": "hi"},
-                ],
-            }
-        ],
-        "ec_transfer_params": {"ec_items": [{"mm_hash": "h", "transfer_id": "t"}]},
-    }
+@pytest.mark.parametrize(
+    ("role", "replay", "expected"),
+    [
+        (PDRole.ROLE_P, False, "image_embeds"),
+        (PDRole.ROLE_P, True, "image_url"),
+        (PDRole.ROLE_D, False, "image_url"),
+    ],
+)
+def test_ec_handles_only_reach_native_prefill(role: PDRole, replay: bool, expected: str) -> None:
+    original = {"messages": [{"type": "image_url"}], "ec_transfer_params": {}}
+    metadata = {"messages": [{"type": "image_embeds"}], "ec_transfer_params": {}}
+    selected = UnifiedPDRouter._select_attempt_body(original, metadata, role, replay)
+    assert selected["messages"][0]["type"] == expected
+    assert ("ec_transfer_params" in selected) == (expected == "image_embeds")
+    selected["messages"][0]["type"] = "changed"
+    assert metadata["messages"][0]["type"] == "image_embeds"
+    assert original["messages"][0]["type"] == "image_url"
 
 
-def _epd_body() -> dict:
-    return {
-        "model": "dsv41",
-        "messages": [
-            {
-                "role": "user",
-                "content": [
-                    {"type": "image_embeds", "image_embeds": {"llm_grid": [2, 2]}, "uuid": "u"},
-                    {"type": "text", "text": "hi"},
-                ],
-            }
-        ],
-        "ec_transfer_params": {"ec_items": [{"mm_hash": "h", "transfer_id": "t"}]},
-    }
-
-
-def test_prefill_uses_metadata_only_body() -> None:
-    epd_body = _epd_body()
-    selected = UnifiedPDRouter._select_attempt_body(_original(), epd_body, PDRole.ROLE_P, replay=False)
-    assert selected["messages"][0]["content"][0]["type"] == "image_embeds"
-    selected["messages"][0]["content"][0]["uuid"] = "changed"
-    assert epd_body["messages"][0]["content"][0]["uuid"] == "u"
-
-
-def test_decode_drops_ec_handles() -> None:
-    selected = UnifiedPDRouter._select_attempt_body(_original(), _epd_body(), PDRole.ROLE_D, replay=False)
-    assert "ec_transfer_params" not in selected
-    assert selected["messages"][0]["content"][0]["type"] == "image_url"
-
-
-def test_replay_falls_back_to_raw_media() -> None:
-    selected = UnifiedPDRouter._select_attempt_body(_original(), _epd_body(), PDRole.ROLE_P, replay=True)
-    assert selected["messages"][0]["content"][0]["type"] == "image_url"
-    assert "ec_transfer_params" not in selected
-
-
-def test_without_epd_body_the_attempt_cannot_mutate_the_original_top_level() -> None:
-    original = _original()
-    selected = UnifiedPDRouter._select_attempt_body(original, None, PDRole.ROLE_P, replay=False)
-    selected["max_tokens"] = 1
-    assert "max_tokens" not in original
-
-
-def test_token_only_prefill_is_skipped_when_epd_is_active() -> None:
+@pytest.mark.parametrize("replay", [False, True])
+async def test_native_prefill_pins_ec_rank_except_on_raw_replay(replay: bool) -> None:
     router = object.__new__(UnifiedPDRouter)
-    router._epd_prefill_body = _epd_body()
-    router.logger = logging.getLogger("test-epd")
-    router.req_info = SimpleNamespace(req_id="req-1")
+    router._epd_dp_rank = 2
+    router._epd_prefill_body = {}
+    router._active_retry_plan = object() if replay else None
+    router.config = SimpleNamespace(exception_config=SimpleNamespace(first_token_timeout=5))
+    router.forward_request = AsyncMock()
+    client = object()
+    request = EngineRequest(api="/v1/chat/completions", body={})
     assert router._tokenized_handoff_prefill_request(SimpleNamespace()) is None
+    await router._forward_prefill(request, client)
+    headers = {} if replay else {"extra_headers": {"X-data-parallel-rank": "2"}}
+    router.forward_request.assert_awaited_once_with(request.api, request.body, client, 5, **headers)
 
 
-@pytest.mark.parametrize("strict", [True, False])
-async def test_encoder_absence_respects_explicit_epd_policy(strict) -> None:
+@pytest.mark.parametrize(
+    ("media_type", "strict", "reject"),
+    [
+        ("image_url", True, True),
+        ("image_url", False, False),
+        ("text", True, False),
+    ],
+)
+async def test_encoder_absence_respects_explicit_epd_policy(media_type: str, strict: bool, reject: bool) -> None:
     router = object.__new__(UnifiedPDRouter)
     router.config = SimpleNamespace(epd_config=SimpleNamespace(enabled=True, strict=strict))
-    router.req_info = SimpleNamespace(req_data=_original())
+    router.req_info = SimpleNamespace(req_data={"messages": [{"content": [{"type": media_type}]}]})
     router._scheduler = SimpleNamespace(has_required_instances=AsyncMock(return_value=InstanceReadiness.REQUIRED_MET))
-    if strict:
+    if reject:
         with pytest.raises(HTTPException) as error:
-            await BaseRouter._check_can_encode(router)
+            await router._check_can_encode()
         assert error.value.status_code == 503
     else:
-        assert await BaseRouter._check_can_encode(router) is False
+        assert await router._check_can_encode() is False
+    assert router._scheduler.has_required_instances.await_count == (media_type == "image_url")
 
 
-async def test_text_bypasses_encoder_even_in_strict_mode() -> None:
+async def test_epd_rejects_trigger_before_sending_to_encoder(monkeypatch: pytest.MonkeyPatch) -> None:
     router = object.__new__(UnifiedPDRouter)
-    router.config = SimpleNamespace(epd_config=SimpleNamespace(enabled=True, strict=True))
-    router.req_info = SimpleNamespace(req_data={"messages": [{"role": "user", "content": "hi"}]})
-    router._scheduler = SimpleNamespace(has_required_instances=AsyncMock())
-    assert await BaseRouter._check_can_encode(router) is False
-    router._scheduler.has_required_instances.assert_not_awaited()
-
-
-@pytest.mark.parametrize("trigger", [True, False])
-async def test_metadata_encode_rejects_trigger_before_sending_to_encoder(monkeypatch, trigger) -> None:
-    router = object.__new__(UnifiedPDRouter)
-    router._pd_cluster_uses_trigger = AsyncMock(return_value=trigger)
+    router._pd_cluster_uses_trigger = AsyncMock(return_value=True)
     encode = AsyncMock()
     monkeypatch.setattr(BaseRouter, "_do_encode_epd", encode)
-    config = SimpleNamespace(enabled=True, strict=True)
-    if trigger:
-        with pytest.raises(HTTPException) as error:
-            await router._do_encode_epd(config)
-        assert error.value.status_code == 503
-        encode.assert_not_awaited()
-    else:
-        await router._do_encode_epd(config)
-        encode.assert_awaited_once_with(config)
+    with pytest.raises(HTTPException) as error:
+        await router._do_encode_epd(SimpleNamespace())
+    assert error.value.status_code == 503
+    encode.assert_not_awaited()

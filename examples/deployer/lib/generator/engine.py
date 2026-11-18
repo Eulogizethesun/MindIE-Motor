@@ -403,10 +403,11 @@ def apply_engine_node_selector_overrides(pod_spec, deploy_config, node_type):
 
 
 def build_engine_node_selector(user_config, node_type, template_selector=None):
-    """Resolve the same final selector for manifest generation and preflight."""
+    """Apply the configured constraints on top of an optional template selector."""
     deploy_config = user_config[C.MOTOR_DEPLOY_CONFIG]
     pod_spec = {C.NODE_SELECTOR: dict(template_selector or {})}
-    apply_node_selector_by_hardware(pod_spec, deploy_config[C.HARDWARE_TYPE])
+    hardware_type = deploy_config.get(C.HARDWARE_TYPE, C.HARDWARE_TYPE_800I_A2)
+    apply_node_selector_by_hardware(pod_spec, hardware_type)
     apply_pd_heterogeneous_node_selector(pod_spec, user_config, node_type)
     apply_engine_node_selector_overrides(pod_spec, deploy_config, node_type)
     return pod_spec[C.NODE_SELECTOR]

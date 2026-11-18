@@ -26,7 +26,7 @@ from motor.common.utils.net import format_address, is_unspecified_host
 from motor.common.resources.endpoint import WorkloadAction
 from motor.common.resources.dispatch import DispatchPlan
 from motor.common.resources.instance import PDRole
-from motor.config.coordinator import CoordinatorConfig
+from motor.config.coordinator import CoordinatorConfig, EpdConfig
 from motor.coordinator.domain import (
     ScheduledResource,
     SchedulingFacade,
@@ -66,7 +66,6 @@ from motor.coordinator.router.render_execution import (
     merge_native_completion_responses,
     merge_native_completion_streams,
 )
-from motor.coordinator.router.epd import strip_ec_params
 from motor.coordinator.router.epd.rank import dp_rank_headers
 from motor.coordinator.router.strategies.base import BaseRouter, check_cancel_error
 from motor.coordinator.router.strategies.pd_hybrid import PDHybridRouter
@@ -203,7 +202,7 @@ class UnifiedPDRouter(BaseRouter):
         """Attach the request worker's shared Render/Derender client."""
         self._render_client = render_client
 
-    async def _do_encode_epd(self, epd_config) -> None:
+    async def _do_encode_epd(self, epd_config: EpdConfig) -> None:
         if await self._pd_cluster_uses_trigger():
             raise HTTPException(
                 status_code=503,
@@ -216,6 +215,9 @@ class UnifiedPDRouter(BaseRouter):
         return plan.mode if plan is not None else RenderExecutionMode.NATIVE_FULL
 
     def _render_attempt_plan(self, attempt: AttemptContext) -> RenderAttemptPlan | None:
+        if self._epd_prefill_body is not None:
+            # EC metadata is carried by the native request, not token-only Render requests.
+            return None
         if not attempt.render_plan_resolved:
             adapter = self._require_adapter_for_attempt(attempt)
             attempt.render_plan = build_render_attempt_plan(
@@ -1034,9 +1036,7 @@ class UnifiedPDRouter(BaseRouter):
             async def prefill_task():
                 try:
                     attempt.mark_dispatched(PDRole.ROLE_P.value)
-                    response = await self.forward_request(
-                        p_api, p_req, p_client, self.config.exception_config.first_token_timeout
-                    )
+                    response = await self._forward_prefill(EngineRequest(api=p_api, body=p_req), p_client)
                     attempt.mark_completed(PDRole.ROLE_P.value)
                     self._record_bootstrap_prefill_response(attempt, response)
                     self._stream_commit_controller.mark_ready("prefill", attempt.attempt_seq)
@@ -1735,12 +1735,7 @@ class UnifiedPDRouter(BaseRouter):
                 async with self._client_for(attempt.prefill_resource) as p_client:
 
                     async def send(request: EngineRequest):
-                        return await self.forward_request(
-                            request.api,
-                            request.body,
-                            p_client,
-                            self.config.exception_config.first_token_timeout,
-                        )
+                        return await self._forward_prefill(request, p_client)
 
                     def log_fallback(error: UpstreamHTTPError) -> None:
                         self.logger.warning(
@@ -1823,9 +1818,7 @@ class UnifiedPDRouter(BaseRouter):
             async def prefill_task():
                 try:
                     attempt.mark_dispatched(PDRole.ROLE_P.value)
-                    response = await self.forward_request(
-                        p_api, p_req, p_client, self.config.exception_config.first_token_timeout
-                    )
+                    response = await self._forward_prefill(EngineRequest(api=p_api, body=p_req), p_client)
                     attempt.mark_completed(PDRole.ROLE_P.value)
                     self._record_bootstrap_prefill_response(attempt, response)
                     await self._scheduler.report_cb_event(p_instance_id, "success")
@@ -2138,12 +2131,7 @@ class UnifiedPDRouter(BaseRouter):
         async with self._client_for(attempt.prefill_resource) as p_client:
 
             async def send_prefill(request: EngineRequest) -> dict[str, Any]:
-                response = await self.forward_request(
-                    request.api,
-                    request.body,
-                    p_client,
-                    self.config.exception_config.first_token_timeout,
-                )
+                response = await self._forward_prefill(request, p_client)
                 return response.json()
 
             attempt.mark_dispatched(PDRole.ROLE_P.value)
@@ -2226,12 +2214,7 @@ class UnifiedPDRouter(BaseRouter):
         async with self._client_for(attempt.prefill_resource) as p_client:
 
             async def send_prefill(request: EngineRequest) -> tuple[dict[str, Any], float]:
-                response = await self.forward_request(
-                    request.api,
-                    request.body,
-                    p_client,
-                    self.config.exception_config.first_token_timeout,
-                )
+                response = await self._forward_prefill(request, p_client)
                 return response.json(), time.perf_counter()
 
             attempt.mark_dispatched(PDRole.ROLE_P.value)
@@ -2478,11 +2461,6 @@ class UnifiedPDRouter(BaseRouter):
         )
 
     def _tokenized_handoff_prefill_request(self, attempt: AttemptContext) -> EngineRequest | None:
-        if self._epd_prefill_body is not None:
-            # EPD prefill must consume the metadata-only body so the EC handles
-            # reach the engine; the token-only API carries no EC parameters.
-            self.logger.debug("EPD active: skip token-only prefill req_id=%s", self.req_info.req_id)
-            return None
         if self._render_execution_mode(attempt) is RenderExecutionMode.NATIVE_FULL:
             return None
         tokenized_request = self._select_active_token_only_request(
@@ -2557,18 +2535,13 @@ class UnifiedPDRouter(BaseRouter):
         role: PDRole,
         replay: bool,
     ) -> dict[str, Any]:
-        """Pick the request body for one PD leg.
-
-        Prefill consumes the metadata-only body so embeddings arrive through the
-        EC connector. Decode must not inherit the EC handles, and a replay
-        rebuilds the prompt from token ids, so both fall back to the original
-        media (prefill then encodes locally).
-        """
         if epd_body is None:
             return original.copy()
-        if replay:
-            return strip_ec_params(copy.deepcopy(original))
-        return copy.deepcopy(epd_body) if role == PDRole.ROLE_P else strip_ec_params(copy.deepcopy(original))
+        if role == PDRole.ROLE_P and not replay:
+            return copy.deepcopy(epd_body)
+        request = copy.deepcopy(original)
+        request.pop("ec_transfer_params", None)
+        return request
 
     def _base_request_for_attempt(self, role: PDRole) -> tuple[dict[str, Any], str]:
         api = self.req_info.entry_api
@@ -2660,6 +2633,14 @@ class UnifiedPDRouter(BaseRouter):
             bootstrap_port=endpoint.bootstrap_port,
         )
 
+    async def _forward_prefill(self, request: EngineRequest, client: httpx.AsyncClient) -> httpx.Response:
+        rank = self._epd_dp_rank if self._active_retry_plan is None else None
+        headers = dp_rank_headers(rank)
+        args = {"extra_headers": headers} if headers else {}
+        return await self.forward_request(
+            request.api, request.body, client, self.config.exception_config.first_token_timeout, **args
+        )
+
     async def _request_prefill_result(
         self,
         attempt: AttemptContext,
@@ -2670,13 +2651,7 @@ class UnifiedPDRouter(BaseRouter):
         fallback_request = EngineRequest(api=p_api, body=p_req)
 
         async def send(request: EngineRequest):
-            return await self.forward_request(
-                request.api,
-                request.body,
-                p_client,
-                self.config.exception_config.first_token_timeout,
-                extra_headers=dp_rank_headers(self._epd_dp_rank),
-            )
+            return await self._forward_prefill(request, p_client)
 
         def log_fallback(error: UpstreamHTTPError) -> None:
             self.logger.warning(

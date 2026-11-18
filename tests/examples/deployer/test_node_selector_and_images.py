@@ -69,9 +69,12 @@ def _engine_node_selector(tmp_path, user_config, node_type):
     return data[C.SPEC][C.TEMPLATE][C.SPEC][C.NODE_SELECTOR], data
 
 
-def test_a2_engine_node_selector_keeps_accelerator_type(tmp_path):
+@pytest.mark.parametrize("explicit_hardware", [True, False])
+def test_a2_engine_node_selector_keeps_accelerator_type(tmp_path, explicit_hardware):
     """A2/A3 share "accelerator", so accelerator-type must stay to tell them apart."""
     user_config = _pd_user_config(C.HARDWARE_TYPE_800I_A2)
+    if not explicit_hardware:
+        del user_config[C.MOTOR_DEPLOY_CONFIG][C.HARDWARE_TYPE]
     node_selector, _ = _engine_node_selector(tmp_path, user_config, C.NODE_TYPE_P)
     assert node_selector == {
         C.ACCELERATOR: C.ACCELERATOR_910,
@@ -225,17 +228,18 @@ def test_infer_service_set_kv_conductor_image_override(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("chip", ["Ascend950DT", "Ascend950PR"])
-def test_encode_chip_is_rendered_by_both_deployment_modes(tmp_path, chip):
+def test_encode_selector_matches_both_manifests_and_preflight(tmp_path, monkeypatch, chip):
     config = _pd_user_config(
         C.HARDWARE_TYPE_ASCEND950,
         extra_deploy={
             C.E_INSTANCES_NUM: 1,
             C.SINGER_E_INSTANCES_NUM: 1,
             C.E_POD_NPU_NUM: 1,
+            C.ENCODE_NODE_SELECTOR: {"kubernetes.io/hostname": "work-11"},
         },
     )
     config[C.MOTOR_ENGINE_ENCODE_CONFIG] = {C.NPU_CHIP_NAME_KEY: chip}
-    expected = {C.ACCELERATOR: C.ACCELERATOR_A5, C.NPU_CHIP_NAME_LABEL: chip}
+    expected = {C.ACCELERATOR: C.ACCELERATOR_A5, C.NPU_CHIP_NAME_LABEL: chip, "kubernetes.io/hostname": "work-11"}
     selector, _ = _engine_node_selector(tmp_path, config, C.NODE_TYPE_E)
     assert selector == expected
     output = tmp_path / "infer-epd.yaml"
@@ -246,48 +250,37 @@ def test_encode_chip_is_rendered_by_both_deployment_modes(tmp_path, chip):
     encode = get_infer_role(infer, C.ROLE_ENCODE)
     assert encode[C.SPEC][C.TEMPLATE][C.SPEC][C.NODE_SELECTOR] == expected
     assert encode[C.REPLICAS] == 1
-
-
-def test_preflight_checks_the_rendered_encode_selector_including_hostname(monkeypatch):
-    config = _pd_user_config(
-        C.HARDWARE_TYPE_ASCEND950,
-        extra_deploy={C.E_INSTANCES_NUM: 1, C.ENCODE_NODE_SELECTOR: {"kubernetes.io/hostname": "work-11"}},
-    )
-    config[C.MOTOR_ENGINE_ENCODE_CONFIG] = {C.NPU_CHIP_NAME_KEY: "Ascend950DT"}
     observed = []
     monkeypatch.setattr(
         "lib.config_validator._validate_node_labels_exist", lambda labels, role: observed.append((labels, role))
     )
     validate_node_selectors(config)
-    assert observed[0] == (build_engine_node_selector(config, C.NODE_TYPE_E), "encode(E)")
-    assert observed[0][0]["kubernetes.io/hostname"] == "work-11"
+    assert observed[0] == (expected, "encode(E)")
 
 
-@pytest.mark.parametrize(
-    "role,selector_key,section",
-    [
-        (C.NODE_TYPE_E, C.ENCODE_NODE_SELECTOR, C.MOTOR_ENGINE_ENCODE_CONFIG),
-        (C.NODE_TYPE_P, C.PREFILL_NODE_SELECTOR, C.MOTOR_ENGINE_PREFILL_CONFIG),
-        (C.NODE_TYPE_D, C.DECODE_NODE_SELECTOR, C.MOTOR_ENGINE_DECODE_CONFIG),
-    ],
-)
-def test_chip_conflicts_are_rejected_before_render_or_cluster_query(monkeypatch, role, selector_key, section):
+def test_conflicting_encode_chip_is_rejected_before_cluster_query(monkeypatch):
     config = _pd_user_config(
         C.HARDWARE_TYPE_ASCEND950,
-        extra_deploy={C.E_INSTANCES_NUM: 1, selector_key: {C.NPU_CHIP_NAME_LABEL: "Ascend950PR"}},
+        extra_deploy={C.E_INSTANCES_NUM: 1, C.ENCODE_NODE_SELECTOR: {C.NPU_CHIP_NAME_LABEL: "Ascend950PR"}},
     )
-    config[section] = {C.NPU_CHIP_NAME_KEY: "Ascend950DT"}
+    config[C.MOTOR_ENGINE_ENCODE_CONFIG] = {C.NPU_CHIP_NAME_KEY: "Ascend950DT"}
     monkeypatch.setattr("lib.config_validator._validate_node_labels_exist", lambda *_: pytest.fail("must fail locally"))
     with pytest.raises(ValueError, match="conflicts"):
-        build_engine_node_selector(config, role)
+        build_engine_node_selector(config, C.NODE_TYPE_E)
     with pytest.raises(ValueError, match="conflicts"):
         validate_node_selectors(config)
 
 
-def test_preflight_does_not_require_nodes_for_disabled_encode(monkeypatch):
-    config = _pd_user_config(C.HARDWARE_TYPE_ASCEND950, extra_deploy={C.E_INSTANCES_NUM: 0})
+@pytest.mark.parametrize("pd_replicas,roles", [(1, ["prefill(P)", "decode(D)"]), (0, ["engine"])])
+def test_preflight_checks_base_hardware_when_all_roles_are_disabled(monkeypatch, pd_replicas, roles):
+    config = _pd_user_config(
+        C.HARDWARE_TYPE_ASCEND950,
+        extra_deploy={C.E_INSTANCES_NUM: 0, C.P_INSTANCES_NUM: pd_replicas, C.D_INSTANCES_NUM: pd_replicas},
+    )
     config[C.MOTOR_ENGINE_ENCODE_CONFIG] = {C.NPU_CHIP_NAME_KEY: "missing-chip"}
     observed = []
-    monkeypatch.setattr("lib.config_validator._validate_node_labels_exist", lambda labels, role: observed.append(role))
+    monkeypatch.setattr(
+        "lib.config_validator._validate_node_labels_exist", lambda labels, role: observed.append((labels, role))
+    )
     validate_node_selectors(config)
-    assert observed == ["prefill(P)", "decode(D)"]
+    assert observed == [({C.ACCELERATOR: C.ACCELERATOR_A5}, role) for role in roles]
