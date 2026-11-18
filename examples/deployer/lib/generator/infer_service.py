@@ -44,11 +44,10 @@ from lib.generator.engine import (
     apply_node_selector_by_hardware,
     set_weight_mount,
     is_hybrid_deploy,
-    apply_pd_heterogeneous_node_selector,
+    build_engine_node_selector,
     apply_a5_workload,
     apply_a5_engine_pod_config,
     apply_a5_dns_config,
-    apply_engine_node_selector_overrides,
     apply_engine_ft_labels,
 )
 from lib.generator.kv_cache_store import (
@@ -193,11 +192,17 @@ def _apply_infer_node_selector_and_sp_block(user_config, pod_spec, template, pod
     deploy_config = user_config[C.MOTOR_DEPLOY_CONFIG]
     hardware_type = deploy_config.get(C.HARDWARE_TYPE, C.HARDWARE_TYPE_800I_A2)
     pod_spec[C.NODE_SELECTOR] = pod_spec.get(C.NODE_SELECTOR, {})
-    apply_node_selector_by_hardware(pod_spec, hardware_type)
     if role_name:
-        node_type = {C.ROLE_PREFILL: C.NODE_TYPE_P, C.ROLE_DECODE: C.NODE_TYPE_D}.get(role_name)
+        node_type = {
+            C.ROLE_ENCODE: C.NODE_TYPE_E,
+            C.ROLE_PREFILL: C.NODE_TYPE_P,
+            C.ROLE_DECODE: C.NODE_TYPE_D,
+            C.ROLE_UNION: C.NODE_TYPE_U,
+        }.get(role_name)
         if node_type:
-            apply_pd_heterogeneous_node_selector(pod_spec, user_config, node_type)
+            pod_spec[C.NODE_SELECTOR] = build_engine_node_selector(user_config, node_type, pod_spec[C.NODE_SELECTOR])
+    else:
+        apply_node_selector_by_hardware(pod_spec, hardware_type)
 
     if hardware_type in C.HARDWARE_TYPE_A3 or hardware_type in C.HARDWARE_TYPE_A5:
         # CRD uses StatefulSet; MindCluster sp-block differs from Deployment (see engine.py multi_deployment)
@@ -361,7 +366,6 @@ def _configure_engine_role(infer_doc, user_config, infer_name, role_name):
     apply_k8s_host_ipc(pod_spec, k8s_utils.g_host_ipc_enabled)
     apply_a5_engine_pod_config(pod_spec, container, deploy_config)
     _apply_infer_node_selector_and_sp_block(user_config, pod_spec, template, pods_key, npu_key, role_name)
-    apply_engine_node_selector_overrides(pod_spec, deploy_config, prefix)
     k8s_utils.apply_additional_labels_annotations(role, user_config.get(get_config_key(role_name), {}))
     _apply_scaling_policy(role, user_config, role_name, infer_name)
 

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: epd-prefill-ec
+  namespace: epd-a5-dt
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    epd.motor/role: prefill
+  ports:
+    - {name: ec-0, port: 19019, targetPort: 19019}
+    - {name: ec-1, port: 19020, targetPort: 19020}
+    - {name: ec-2, port: 19021, targetPort: 19021}
+    - {name: ec-3, port: 19022, targetPort: 19022}

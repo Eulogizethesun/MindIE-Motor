@@ -9,6 +9,7 @@
 # See the Mulan PSL v2 for more details.
 
 import asyncio
+import copy
 import time
 from contextlib import aclosing
 from dataclasses import dataclass, replace
@@ -65,6 +66,8 @@ from motor.coordinator.router.render_execution import (
     merge_native_completion_responses,
     merge_native_completion_streams,
 )
+from motor.coordinator.router.epd import strip_ec_params
+from motor.coordinator.router.epd.rank import dp_rank_headers
 from motor.coordinator.router.strategies.base import BaseRouter, check_cancel_error
 from motor.coordinator.router.strategies.pd_hybrid import PDHybridRouter
 from motor.coordinator.router.rescheduler.rescheduler import (
@@ -199,6 +202,14 @@ class UnifiedPDRouter(BaseRouter):
     def set_render_client(self, render_client: VLLMRenderClient | None) -> None:
         """Attach the request worker's shared Render/Derender client."""
         self._render_client = render_client
+
+    async def _do_encode_epd(self, epd_config) -> None:
+        if await self._pd_cluster_uses_trigger():
+            raise HTTPException(
+                status_code=503,
+                detail="EPD metadata routing requires non-layerwise Handoff P/D instances",
+            )
+        await super()._do_encode_epd(epd_config)
 
     def _render_execution_mode(self, attempt: AttemptContext) -> RenderExecutionMode:
         plan = self._render_attempt_plan(attempt)
@@ -2467,6 +2478,11 @@ class UnifiedPDRouter(BaseRouter):
         )
 
     def _tokenized_handoff_prefill_request(self, attempt: AttemptContext) -> EngineRequest | None:
+        if self._epd_prefill_body is not None:
+            # EPD prefill must consume the metadata-only body so the EC handles
+            # reach the engine; the token-only API carries no EC parameters.
+            self.logger.debug("EPD active: skip token-only prefill req_id=%s", self.req_info.req_id)
+            return None
         if self._render_execution_mode(attempt) is RenderExecutionMode.NATIVE_FULL:
             return None
         tokenized_request = self._select_active_token_only_request(
@@ -2534,9 +2550,34 @@ class UnifiedPDRouter(BaseRouter):
         else:
             await self._claim_precision_sample(attempt.decode_resource, d_req, sampling_state)
 
+    @staticmethod
+    def _select_attempt_body(
+        original: dict[str, Any],
+        epd_body: dict[str, Any] | None,
+        role: PDRole,
+        replay: bool,
+    ) -> dict[str, Any]:
+        """Pick the request body for one PD leg.
+
+        Prefill consumes the metadata-only body so embeddings arrive through the
+        EC connector. Decode must not inherit the EC handles, and a replay
+        rebuilds the prompt from token ids, so both fall back to the original
+        media (prefill then encodes locally).
+        """
+        if epd_body is None:
+            return original.copy()
+        if replay:
+            return strip_ec_params(copy.deepcopy(original))
+        return copy.deepcopy(epd_body) if role == PDRole.ROLE_P else strip_ec_params(copy.deepcopy(original))
+
     def _base_request_for_attempt(self, role: PDRole) -> tuple[dict[str, Any], str]:
         api = self.req_info.entry_api
-        req = self.req_info.req_data.copy()
+        req = self._select_attempt_body(
+            self.req_info.req_data,
+            getattr(self, "_epd_prefill_body", None),
+            role,
+            self._active_retry_plan is not None,
+        )
         stream = self.req_info.req_data.get("stream", False)
         if stream and self.config.exception_config.reschedule_enabled:
             req["return_token_ids"] = True
@@ -2634,6 +2675,7 @@ class UnifiedPDRouter(BaseRouter):
                 request.body,
                 p_client,
                 self.config.exception_config.first_token_timeout,
+                extra_headers=dp_rank_headers(self._epd_dp_rank),
             )
 
         def log_fallback(error: UpstreamHTTPError) -> None:

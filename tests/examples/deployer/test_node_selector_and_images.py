@@ -11,6 +11,7 @@
 from pathlib import Path
 
 import yaml
+import pytest
 
 import lib.constant as C
 from lib.generator import k8s_utils
@@ -24,6 +25,8 @@ from lib.generator.infer_service import (
 )
 from lib.generator.kv_conductor import generate_yaml_kv_conductor
 from lib.utils import load_yaml
+from lib.config_validator import validate_node_selectors
+from lib.generator.engine import build_engine_node_selector
 
 
 DEPLOYER_ROOT = Path(__file__).resolve().parents[3] / "examples" / "deployer"
@@ -219,3 +222,72 @@ def test_infer_service_set_kv_conductor_image_override(tmp_path, monkeypatch):
     role = get_infer_role(infer_doc, C.ROLE_KV_CONDUCTOR)
     assert role is not None
     assert role[C.SPEC][C.TEMPLATE][C.SPEC][C.CONTAINERS][0][C.IMAGE] == "mindie:kv-conductor"
+
+
+@pytest.mark.parametrize("chip", ["Ascend950DT", "Ascend950PR"])
+def test_encode_chip_is_rendered_by_both_deployment_modes(tmp_path, chip):
+    config = _pd_user_config(
+        C.HARDWARE_TYPE_ASCEND950,
+        extra_deploy={
+            C.E_INSTANCES_NUM: 1,
+            C.SINGER_E_INSTANCES_NUM: 1,
+            C.E_POD_NPU_NUM: 1,
+        },
+    )
+    config[C.MOTOR_ENGINE_ENCODE_CONFIG] = {C.NPU_CHIP_NAME_KEY: chip}
+    expected = {C.ACCELERATOR: C.ACCELERATOR_A5, C.NPU_CHIP_NAME_LABEL: chip}
+    selector, _ = _engine_node_selector(tmp_path, config, C.NODE_TYPE_E)
+    assert selector == expected
+    output = tmp_path / "infer-epd.yaml"
+    generate_yaml_infer_service_set(
+        str(DEPLOYER_ROOT / "yaml_template/infer_service_template.yaml"), str(output), config
+    )
+    infer = _find_infer_service_set_doc(load_yaml(str(output), False))
+    encode = get_infer_role(infer, C.ROLE_ENCODE)
+    assert encode[C.SPEC][C.TEMPLATE][C.SPEC][C.NODE_SELECTOR] == expected
+    assert encode[C.REPLICAS] == 1
+
+
+def test_preflight_checks_the_rendered_encode_selector_including_hostname(monkeypatch):
+    config = _pd_user_config(
+        C.HARDWARE_TYPE_ASCEND950,
+        extra_deploy={C.E_INSTANCES_NUM: 1, C.ENCODE_NODE_SELECTOR: {"kubernetes.io/hostname": "work-11"}},
+    )
+    config[C.MOTOR_ENGINE_ENCODE_CONFIG] = {C.NPU_CHIP_NAME_KEY: "Ascend950DT"}
+    observed = []
+    monkeypatch.setattr(
+        "lib.config_validator._validate_node_labels_exist", lambda labels, role: observed.append((labels, role))
+    )
+    validate_node_selectors(config)
+    assert observed[0] == (build_engine_node_selector(config, C.NODE_TYPE_E), "encode(E)")
+    assert observed[0][0]["kubernetes.io/hostname"] == "work-11"
+
+
+@pytest.mark.parametrize(
+    "role,selector_key,section",
+    [
+        (C.NODE_TYPE_E, C.ENCODE_NODE_SELECTOR, C.MOTOR_ENGINE_ENCODE_CONFIG),
+        (C.NODE_TYPE_P, C.PREFILL_NODE_SELECTOR, C.MOTOR_ENGINE_PREFILL_CONFIG),
+        (C.NODE_TYPE_D, C.DECODE_NODE_SELECTOR, C.MOTOR_ENGINE_DECODE_CONFIG),
+    ],
+)
+def test_chip_conflicts_are_rejected_before_render_or_cluster_query(monkeypatch, role, selector_key, section):
+    config = _pd_user_config(
+        C.HARDWARE_TYPE_ASCEND950,
+        extra_deploy={C.E_INSTANCES_NUM: 1, selector_key: {C.NPU_CHIP_NAME_LABEL: "Ascend950PR"}},
+    )
+    config[section] = {C.NPU_CHIP_NAME_KEY: "Ascend950DT"}
+    monkeypatch.setattr("lib.config_validator._validate_node_labels_exist", lambda *_: pytest.fail("must fail locally"))
+    with pytest.raises(ValueError, match="conflicts"):
+        build_engine_node_selector(config, role)
+    with pytest.raises(ValueError, match="conflicts"):
+        validate_node_selectors(config)
+
+
+def test_preflight_does_not_require_nodes_for_disabled_encode(monkeypatch):
+    config = _pd_user_config(C.HARDWARE_TYPE_ASCEND950, extra_deploy={C.E_INSTANCES_NUM: 0})
+    config[C.MOTOR_ENGINE_ENCODE_CONFIG] = {C.NPU_CHIP_NAME_KEY: "missing-chip"}
+    observed = []
+    monkeypatch.setattr("lib.config_validator._validate_node_labels_exist", lambda labels, role: observed.append(role))
+    validate_node_selectors(config)
+    assert observed == ["prefill(P)", "decode(D)"]

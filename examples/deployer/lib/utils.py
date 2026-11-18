@@ -325,7 +325,9 @@ def resolve_workload_image(user_config, component_config=None):
 
 
 def get_pd_heterogeneous_chip_name(user_config, node_type):
+    """Read the role chip constraint (legacy helper name retained for callers)."""
     field_map = {
+        C.NODE_TYPE_E: (C.MOTOR_ENGINE_ENCODE_CONFIG, C.NPU_CHIP_NAME_KEY),
         C.NODE_TYPE_P: (C.MOTOR_ENGINE_PREFILL_CONFIG, C.NPU_CHIP_NAME_KEY),
         C.NODE_TYPE_D: (C.MOTOR_ENGINE_DECODE_CONFIG, C.NPU_CHIP_NAME_KEY),
     }

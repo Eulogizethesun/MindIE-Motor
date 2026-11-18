@@ -55,6 +55,8 @@ from motor.coordinator.router.adapters.stream import (
 from motor.common.resources.instance import Instance
 from motor.common.resources.endpoint import Endpoint, Workload
 from motor.coordinator.domain.request_manager import RequestManager
+from motor.coordinator.router.epd import EpdEncodeClient, EpdEncodeError, EpdOrchestrator
+from motor.coordinator.router.epd.rank import consumer_ip_for_rank, consumer_rank, resolve_consumer_zmq
 from motor.coordinator.router.workload import WorkloadActionHandler
 from motor.coordinator.router.upstream_error import UpstreamHTTPError
 from motor.coordinator.tracer.tracing import TracerManager
@@ -143,6 +145,10 @@ class BaseRouter(ABC):
         self._sampling_manager = sampling_manager
         self._forward_resource: ScheduledResource | None = None
         self._sched_to_p_logged = False
+        # Metadata-only body for the prefill leg; None means no EPD rewrite happened.
+        self._epd_prefill_body: dict[str, Any] | None = None
+        # Prefill DP rank pinned for this request (None when EPD is inactive).
+        self._epd_dp_rank: int | None = None
 
     def _stream_overall_timeout(self) -> float:
         """Remaining infer_timeout budget for the streaming response, counted from request arrival.
@@ -554,11 +560,14 @@ class BaseRouter(ABC):
         timeout: int,
         *,
         on_response_ready: Callable[[], None] | None = None,
+        extra_headers: dict[str, str] | None = None,
     ) -> AsyncGenerator[str, None]:
         trace_obj = self.req_info.trace_obj
         headers = {'Content-Type': 'application/json', 'X-Request-Id': self._forward_request_id(req_data)}
         trace_obj.set_trace_attribute("server.path", api, self.is_meta)
         headers.update(trace_obj.get_trace_headers_dict(self.is_meta))
+        if extra_headers:
+            headers.update(extra_headers)
 
         filtered_headers = filter_sensitive_headers(headers)
         safe_body_structure = build_safe_body_structure(req_data)
@@ -638,7 +647,12 @@ class BaseRouter(ABC):
             trace_obj.set_count_token(count_token)
 
     async def forward_request(
-        self, api: str, req_data: dict, client: httpx.AsyncClient, timeout: int
+        self,
+        api: str,
+        req_data: dict,
+        client: httpx.AsyncClient,
+        timeout: int,
+        extra_headers: dict[str, str] | None = None,
     ) -> httpx.Response:
         """Forward non-streaming request to the given resource
 
@@ -653,6 +667,8 @@ class BaseRouter(ABC):
         headers = {'Content-Type': 'application/json', 'X-Request-Id': self._forward_request_id(req_data)}
         trace_obj.set_trace_attribute("server.path", api, self.is_meta)
         headers.update(trace_obj.get_trace_headers_dict(self.is_meta))
+        if extra_headers:
+            headers.update(extra_headers)
 
         filtered_headers = filter_sensitive_headers(headers)
         filtered_body = build_safe_body_structure(req_data)
@@ -780,6 +796,10 @@ class BaseRouter(ABC):
     async def do_encode(self):
         if not await self._check_can_encode():
             return
+        epd_config = getattr(self.config, "epd_config", None)
+        if epd_config is not None and epd_config.enabled:
+            await self._do_encode_epd(epd_config)
+            return
         trace_obj = self.req_info.trace_obj
         headers = trace_obj.get_trace_headers_dict(self.is_meta)
         trace_context = TracerManager().extract_trace_context(headers)
@@ -836,6 +856,121 @@ class BaseRouter(ABC):
                     self.req_info.update_state(ReqState.EXCEPTION)
                     raise e
 
+    @staticmethod
+    def _epd_prefill_parallel(epd_config) -> tuple[int, int]:
+        """Prefill DP/TP degrees used to derive the per-rank EC address.
+
+        Both must be explicit: guessing 1/1 for a DP4 prefill would push every
+        embedding to rank 0 and leave the other replicas waiting forever.
+        """
+        dp_size = int(epd_config.p_dp_size or 0)
+        tp_size = int(epd_config.p_tp_size or 0)
+        if dp_size < 1 or tp_size < 1:
+            raise ValueError(
+                "p_dp_size and p_tp_size must be set when consumer_zmq is not given; "
+                f"got p_dp_size={dp_size}, p_tp_size={tp_size}"
+            )
+        return dp_size, tp_size
+
+    async def _do_encode_epd(self, epd_config) -> None:
+        """Publish encoder embeddings, then build the metadata-only prefill body.
+
+        The encoder request is forwarded through the normal path so trace
+        headers, retries, cancellation and upstream error mapping keep working.
+        A failure degrades to raw media unless ``epd_config.strict`` is set.
+        """
+        trace_obj = self.req_info.trace_obj
+        headers = trace_obj.get_trace_headers_dict(self.is_meta)
+        trace_context = TracerManager().extract_trace_context(headers)
+        with TracerManager().tracer.start_as_current_span("PD_Encode", context=trace_context) as span:
+            self.is_meta = True
+            trace_obj.meta_span = span
+            trace_obj.meta_trace_headers = TracerManager().inject_trace_context()
+            trace_obj.set_trace_attribute("requestId", self.req_info.req_id, is_meta=True)
+
+            try:
+                if epd_config.consumer_zmq:
+                    # An explicit address names one consumer; do not pin a rank.
+                    dp_size, tp_size = 1, 1
+                else:
+                    dp_size, tp_size = self._epd_prefill_parallel(epd_config)
+                rank = consumer_rank(self.req_info.req_id, dp_size)
+                consumer_ip = epd_config.consumer_ec_ip
+                if epd_config.consumer_ec_ips:
+                    consumer_ip = consumer_ip_for_rank(rank, dp_size, epd_config.consumer_ec_ips)
+                consumer_zmq = resolve_consumer_zmq(
+                    explicit=epd_config.consumer_zmq,
+                    ip=consumer_ip,
+                    base_port=epd_config.consumer_ec_port,
+                    rank=rank,
+                    tp_size=tp_size,
+                )
+            except ValueError as exc:
+                trace_obj.set_trace_error_message(str(exc), is_meta=True)
+                if epd_config.strict:
+                    raise HTTPException(
+                        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                        detail=f"EPD misconfigured: {exc}",
+                    ) from exc
+                self.logger.error("EPD disabled for this request: %s", exc)
+                return
+            self._epd_dp_rank = rank if dp_size > 1 else None
+            client = EpdEncodeClient(
+                api=self.req_info.api,
+                consumer_zmq=consumer_zmq,
+                timeout=epd_config.encode_timeout_s,
+                max_images=epd_config.max_images,
+                codec=epd_config.meta_codec,
+            )
+            orchestrator = EpdOrchestrator(client, strict=epd_config.strict)
+
+            async def forward(body: dict[str, Any]) -> Any:
+                max_retry = max(self.config.exception_config.transport_retry_limit, 1)
+                response = None
+                for attempt in range(max_retry):
+                    try:
+                        async with (
+                            self._manage_resource_context(PDRole.ROLE_E, self.release_tokens) as resource,
+                            self._manage_client_context(resource) as http_client,
+                        ):
+                            cancel_scope = CancelScope()
+                            self.req_info.set_cancel_scope(cancel_scope, PDRole.ROLE_E)
+                            with cancel_scope:
+                                response = await self.forward_request(
+                                    self.req_info.api, body, http_client, epd_config.encode_timeout_s
+                                )
+                        break
+                    except EpdEncodeError:
+                        raise
+                    except Exception as exc:
+                        self.req_info.cancel_scope()
+                        if attempt >= max_retry - 1:
+                            raise
+                        self.logger.warning(
+                            "EPD encode retry %d/%d req_id=%s error=%r",
+                            attempt + 1,
+                            max_retry,
+                            self.req_info.req_id,
+                            exc,
+                        )
+                        await asyncio.sleep(min(2**attempt, 4))
+                if response is None:
+                    raise EpdEncodeError("encoder request produced no response")
+                return response.json()
+
+            try:
+                self._epd_prefill_body = await orchestrator.run(self.req_info.req_data, forward)
+                span.set_attribute("epd.metadata_only", self._epd_prefill_body is not None)
+                span.set_attribute("epd.consumer_rank", rank)
+                for stage, duration_ms in orchestrator.timings_ms.items():
+                    span.set_attribute(f"epd.{stage}_ms", duration_ms)
+            except EpdEncodeError as exc:
+                trace_obj.set_trace_error_message(str(exc), is_meta=True)
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail=f"EPD encode failed: {exc}",
+                ) from exc
+
     async def _check_can_encode(self) -> bool:
         messages = self.req_info.req_data.get("messages")
         if not messages:
@@ -862,6 +997,12 @@ class BaseRouter(ABC):
             InstanceReadiness.REQUIRED_MET_EPD,
             InstanceReadiness.ENCODE_PREFILL,
         }:
+            epd_config = getattr(self.config, "epd_config", None)
+            if epd_config is not None and epd_config.enabled and epd_config.strict:
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="EPD encoder is unavailable",
+                )
             return False
 
         return True

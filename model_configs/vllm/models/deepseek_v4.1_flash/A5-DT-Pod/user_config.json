@@ -1,0 +1,184 @@
+{
+  "version": "v2.0",
+  "motor_deploy_config": {
+    "p_instances_num": 1,
+    "d_instances_num": 1,
+    "single_p_instance_pod_num": 1,
+    "single_d_instance_pod_num": 1,
+    "p_pod_npu_num": 4,
+    "d_pod_npu_num": 8,
+    "image_name": "mindie-motor:epd-a5-dt-dev",
+    "job_id": "epd-a5-dt",
+    "hardware_type": "Ascend950",
+    "weight_mount_path": "/mnt/share/weight",
+    "deploy_mode": "infer_service_set",
+    "e_instances_num": 1,
+    "single_e_instance_pod_num": 1,
+    "e_pod_npu_num": 1,
+    "dshm_size": "512Gi",
+    "encode_node_selector": {
+      "kubernetes.io/hostname": "work-11"
+    },
+    "prefill_node_selector": {
+      "kubernetes.io/hostname": "work-11"
+    },
+    "decode_node_selector": {
+      "kubernetes.io/hostname": "work-19"
+    }
+  },
+  "motor_controller_config": {
+    "fault_tolerance_config": {
+      "enable_scale_p2d": false
+    }
+  },
+  "motor_coordinator_config": {
+    "epd_config": {
+      "enabled": true,
+      "strict": true,
+      "consumer_zmq": "",
+      "consumer_ec_ip": "epd-prefill-ec.epd-a5-dt.svc.cluster.local",
+      "consumer_ec_port": 19019,
+      "p_dp_size": 4,
+      "p_tp_size": 1,
+      "max_images": 1,
+      "encode_timeout_s": 30,
+      "meta_codec": "base64-tensor"
+    },
+    "scheduler_config": {
+      "enable_pd_separation_fallback_to_hybrid": false
+    }
+  },
+  "motor_engine_prefill_config": {
+    "engine_type": "vllm",
+    "engine_config": {
+      "data_parallel_size": 4,
+      "tensor_parallel_size": 1,
+      "pipeline_parallel_size": 1,
+      "data_parallel_rpc_port": 9000,
+      "served_model_name": "dsv41",
+      "model": "/mnt/share/weight/DeepSeek-V4.1-Flash",
+      "enable_expert_parallel": true,
+      "max-num-batched-tokens": 3072,
+      "max-num-seqs": 4,
+      "block-size": 32,
+      "enforce-eager": true,
+      "async-scheduling": true,
+      "no_disable_hybrid_kv_cache_manager": true,
+      "enable-prefix-caching": true,
+      "trust-remote-code": true,
+      "gpu_memory_utilization": 0.85,
+      "kv_transfer_config": {
+        "kv_connector": "MooncakeHybridConnector",
+        "kv_role": "kv_producer",
+        "kv_port": "36010",
+        "engine_id": "1",
+        "kv_connector_extra_config": {
+          "use_layerwise": false
+        }
+      },
+      "max_model_len": 8192,
+      "api_server_count": 1,
+      "additional_config": {
+        "enable_cpu_binding": "True",
+        "multistream_overlap_shared_expert": true
+      },
+      "limit-mm-per-prompt": {
+        "image": 1,
+        "video": 0
+      },
+      "enable-request-id-headers": true,
+      "enable-mm-embeds": true,
+      "ec-transfer-config": {
+        "ec_connector": "ECMooncakeConnector",
+        "ec_role": "ec_consumer",
+        "ec_ip": "epd-prefill-ec.epd-a5-dt.svc.cluster.local",
+        "ec_port": 19019,
+        "ec_buffer_device": "npu",
+        "ec_buffer_size": 2147483648,
+        "ec_connector_extra_config": {
+          "mooncake_protocol": "ascend"
+        }
+      }
+    },
+    "npu_chip_name": "Ascend950DT",
+    "additional_labels": {
+      "epd.motor/role": "prefill"
+    }
+  },
+  "motor_engine_decode_config": {
+    "engine_type": "vllm",
+    "engine_config": {
+      "data_parallel_size": 8,
+      "tensor_parallel_size": 1,
+      "pipeline_parallel_size": 1,
+      "data_parallel_rpc_port": 9000,
+      "served_model_name": "dsv41",
+      "model": "/mnt/share/weight/DeepSeek-V4.1-Flash",
+      "enable_expert_parallel": true,
+      "max-num-batched-tokens": 256,
+      "max-num-seqs": 4,
+      "async-scheduling": true,
+      "block-size": 32,
+      "no-enable-prefix-caching": true,
+      "no_disable_hybrid_kv_cache_manager": true,
+      "trust-remote-code": true,
+      "gpu_memory_utilization": 0.85,
+      "kv_transfer_config": {
+        "kv_connector": "MooncakeHybridConnector",
+        "kv_role": "kv_consumer",
+        "kv_port": "36010",
+        "engine_id": "1",
+        "kv_connector_extra_config": {
+          "use_layerwise": false
+        }
+      },
+      "max_model_len": 8192,
+      "api_server_count": 1,
+      "additional_config": {
+        "enable_cpu_binding": "True",
+        "recompute_scheduler_enable": true,
+        "multistream_overlap_shared_expert": true
+      },
+      "limit-mm-per-prompt": {
+        "image": 1,
+        "video": 0
+      },
+      "enable-request-id-headers": true,
+      "enforce-eager": true
+    },
+    "npu_chip_name": "Ascend950DT"
+  },
+  "motor_engine_encode_config": {
+    "engine_type": "vllm",
+    "motor_nodemanger_config": {},
+    "engine_config": {
+      "model": "/mnt/share/weight/DeepSeek-V4.1-Flash",
+      "served_model_name": "dsv41",
+      "tensor_parallel_size": 1,
+      "data_parallel_size": 1,
+      "pipeline_parallel_size": 1,
+      "gpu_memory_utilization": 0.25,
+      "max_model_len": 4096,
+      "max-num-batched-tokens": 4096,
+      "max-num-seqs": 8,
+      "limit-mm-per-prompt": {
+        "image": 1,
+        "video": 0
+      },
+      "enable-request-id-headers": true,
+      "enforce-eager": true,
+      "trust-remote-code": true,
+      "ec-transfer-config": {
+        "ec_connector": "ECMooncakeConnector",
+        "ec_role": "ec_producer",
+        "ec_buffer_device": "npu",
+        "ec_buffer_size": 805306368,
+        "ec_connector_extra_config": {
+          "mooncake_protocol": "ascend"
+        }
+      },
+      "mm-encoder-only": true
+    },
+    "npu_chip_name": "Ascend950DT"
+  }
+}

@@ -9,7 +9,7 @@ CoordinatorDaemon (parent process, async main loop)
 │
 ├── MgmtServer (1 process)               — Management HTTP + control plane
 │     owns: InstanceManager master (TYPE_MGMT, KV register), CircuitBreakerManager,
-│           precision tables, schema-4 WorkloadSharedMemoryOwner, ZMQ ROUTER + PUB
+│           precision tables, schema-5 WorkloadSharedMemoryOwner, ZMQ ROUTER + PUB
 │     start order: 1st | stop order: last
 │
 ├── ObsServer (1 process)                — Observability API
@@ -104,6 +104,35 @@ selects a CPU image; otherwise the service image and read-only Ascend driver lib
 NPU resources. Optional `render_config.launch_args` entries are converted from snake_case JSON keys to
 `vllm launch render` CLI arguments; Motor keeps ownership of model identity, endpoint and access-log arguments.
 
+### EPD metadata routing
+
+`epd_config.enabled` opts in to the EC metadata request contract implemented in
+`router/epd/`. The E leg publishes encoder output through the engine connector;
+Prefill receives `image_embeds`/`video_embeds` and EC handles, whereas Decode keeps
+the original media without EC handles. The current fixed-topology configuration
+names one P instance's EC endpoint. `p_dp_size` and `p_tp_size` must be explicit
+unless `consumer_zmq` names a single consumer; the P forwarding header pins the
+same DP rank that received the embedding. This does not implement dynamic EC
+endpoint discovery for multiple P instances.
+
+The EPD metadata path supports Handoff only. `UnifiedPDRouter` rejects a
+layerwise/Trigger cluster before dispatching E, rather than sending metadata
+without a matching Trigger-side DP rank or token-only contract.
+
+With `strict=true`, a multimodal request fails with HTTP 503 if E is absent or
+encoding fails; text bypasses E regardless of the strict setting. With
+`strict=false`, encoding failures may fall back to raw media on P. EPD Prefill
+skips token-only handoff so EC handles reach the native engine API. Replay falls
+back to the raw-media request and drops previous EC handles.
+
+The `PD_Encode` span exports `epd.prepare_ms`, `epd.encoder_roundtrip_ms`,
+`epd.metadata_rewrite_ms`, `epd.total_ms`, `epd.metadata_only`, and
+`epd.consumer_rank`. Encoder round trip includes scheduling, E work, transfer,
+and the response; it is not a measurement of pure EC transfer time.
+Run `bash tests/run_tests.sh tests/coordinator/router/epd/` and
+`bash tests/run_tests.sh tests/examples/test_epd_verify.py` for the contract and
+streaming measurement guards.
+
 ### HA: Master/Standby
 
 - `StandbyManager` controls which node is master via external coordination (e.g., etcd lease)
@@ -120,7 +149,7 @@ NPU resources. Optional `render_config.launch_args` entries are converted from s
 
 **Serialization:** `msgspec.msgpack` (not pickle) with zero-copy optimization — payloads >1024 bytes go in separate ZMQ frames to avoid msgpack decoding overhead on the receiver side.
 
-**Request types** (defined in `zmq_protocol.py: SchedulerRequestType`). Data-plane allocate/release is **not** an RPC — Workers CAS on schema-4 SHM.
+**Request types** (defined in `zmq_protocol.py: SchedulerRequestType`). Data-plane allocate/release is **not** an RPC — Workers CAS on schema-5 SHM.
 
 | Request | Direction | Purpose |
 |---------|-----------|---------|
@@ -149,12 +178,12 @@ There is no `ALLOCATE_ONLY`, `UPDATE_WORKLOAD`, or `REFRESH_INSTANCES` RPC.
 
 **Design:** Mgmt is the only membership writer (seqlock snapshot + heartbeat + `BLOCKED` flags). Infer Workers attach via Rust `shm_open` (not CPython `SharedMemory`) and CAS tokens.
 
-**Layout** (`workload_shm/layout.py`, **SCHEMA_VERSION=4**):
+**Layout** (`workload_shm/layout.py`, **SCHEMA_VERSION=5**):
 
 ``` text
 Offset  Size   Field
 0       4B     magic              = 0x574B4C44 ("WKLD")
-4       2B     schema_version     — SCHEMA_VERSION=4
+4       2B     schema_version     — SCHEMA_VERSION=5
 6       2B     (padding)
 8       8B     sequence           — membership seqlock only (token CAS does not bump)
 16      4B     entry_count        — number of valid entries
@@ -357,7 +386,7 @@ SGLang stays on native bootstrap (`CoordinationMode.BOOTSTRAP`); that path is un
 
 **Request lifecycle:**
 
-1. `prepare_resource(plan)` — scheduling policy scores locally → Worker `cas_add` on schema-4 SHM (stale expected → reload + same Python scorer, not blind retry)
+1. `prepare_resource(plan)` — scheduling policy scores locally → Worker `cas_add` on schema-5 SHM (stale expected → reload + same Python scorer, not blind retry)
 2. `forward_request(plan)` — HTTP POST to engine's infer endpoint (streaming or non-streaming)
 3. `release_all(plan)` — Worker `cas_sub_floor0` on the same SHM slot (no UPDATE ZMQ)
 4. Teardown — drain pending releases, reclaim residual SHM tokens, then `del_req_info`
@@ -412,7 +441,7 @@ Hot-reload is driven by a process-local `ConfigWatcher` in the **Inference Worke
 | `motor/coordinator/scheduler/runtime/dp_stats.py` | | Per-worker timer: per-DP request counts + shared SHM `active_tokens`; preserve nonzero windows, skip unchanged idle snapshots, flush on disconnect |
 | `motor/coordinator/scheduler/runtime/zmq_protocol.py` | | Request/response types, msgpack framing, topic constants |
 | `motor/coordinator/scheduler/allocate_arbitration.py` | | Shared LB/KVA/RR reselect (R4; no ZMQ) |
-| `motor/coordinator/scheduler/runtime/workload_shm/` | | schema-4 layout + Reader/Owner + `native.py` ctypes |
+| `motor/coordinator/scheduler/runtime/workload_shm/` | | schema-5 layout + Reader/Owner + `native.py` ctypes |
 | `motor/coordinator/workload_shm_rs/` | | Rust cdylib: POSIX SHM create/attach, seqlock snapshot, per-slot CAS |
 | `motor/coordinator/domain/instance_manager.py` | | Central instance pool (available/unavailable/paused); `snapshot_instances()` for mgmt list |
 | `motor/coordinator/domain/request_manager.py` | | Request ID generation, per-request workload records + residual reclaim owners |
@@ -442,7 +471,7 @@ Controller detects instance change
   → POST /instances/refresh (InsEventMsg: ADD/DEL/SET + instance list)
     → Mgmt refresh lock: duplicate IDs / role mapping / identity conflicts
       fail closed (400 / 409) before any pool mutation
-      → apply_refresh: InstanceManager + schema-4 SHM membership snapshot
+      → apply_refresh: InstanceManager + schema-5 SHM membership snapshot
         (stable slots; do not store over in-flight tokens)
       → PUB socket: INSTANCE_CHANGE_TOPIC (+ delta frame for ADD/DEL)
         → Workers: patch/invalidate caches; CAS uses the new generation/slots
