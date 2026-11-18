@@ -179,7 +179,8 @@ Both strategies support `hit_rate_threshold`; for the configuration method, see 
     python3 docker_deploy.py --config_dir /home/examples/config --show-commands
     ```
 
-    The management-plane command is annotated to also start `motor-kvc`. Prefill/Decode/union keep `--coordinator-ip` and do not need `--kv-conductor-ip`.
+    The management-plane title lists every container that command starts (`motor-ctrl`, optional Render, and `motor-kvc`).
+    Prefill/Decode/union keep `--coordinator-ip` to reach the co-located conductor and do not need `--kv-conductor-ip`.
     Command generation fails closed if `kv_conductor_config.http_server_port` is missing.
 
     After deployment, check registration, cache hits, and the actual endpoint selection as described in [Verifying the Feature](#verifying-the-feature).
