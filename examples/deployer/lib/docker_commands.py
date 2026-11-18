@@ -20,7 +20,13 @@ import os
 import shlex
 import sys
 
-from lib.docker_utils import kv_conductor_enabled, kv_store_enabled, validate_docker_kv_conductor
+from lib.docker_utils import (
+    DOCKER_KV_CONDUCTOR_NAME,
+    kv_conductor_enabled,
+    kv_store_enabled,
+    validate_docker_kv_conductor,
+)
+from lib.generator.render import docker_render_container_name, is_render_enabled
 
 INSTANCE_NUM_MAX = 16
 DEPLOY_MODE_SINGLE_CONTAINER = "single_container"
@@ -73,6 +79,19 @@ def _shell_command(deployer_py: str, config_dir: str, argv: list[str]) -> str:
 _HOST_IP = '"<本机IP>"'
 _NIC = '"<本机网卡>"'
 _SERVER1_IP = '"<服务器1 IP>"'
+_MANAGEMENT_NAME = "motor-ctrl"
+
+
+def _management_title(*, render_enabled: bool, kv_conductor: bool) -> str:
+    extra: list[str] = []
+    if render_enabled:
+        extra.append(f"Render容器【{docker_render_container_name(_MANAGEMENT_NAME)}】")
+    if kv_conductor:
+        extra.append(f"KV Conductor容器【{DOCKER_KV_CONDUCTOR_NAME}】")
+    if not extra:
+        return "管理面"
+    launched = " ".join([f"管理面容器【{_MANAGEMENT_NAME}】", *extra])
+    return f"管理面（以下命令会同时拉起 {launched}）"
 
 
 def _format(
@@ -172,7 +191,7 @@ def render(user_config: dict, config_dir: str, deployer_py: str, *, in_container
     if not hybrid and not separation:
         raise ConfigError("motor_deploy_config 缺少 p_instances_num/d_instances_num 或 hybrid_instances_num")
 
-    shared = [_management_entry(in_container, kv_enabled, kv_conductor)]
+    shared = [_management_entry(user_config, in_container, kv_enabled, kv_conductor)]
     if kv_enabled:
         shared.append(_kv_store_entry(in_container))
     if hybrid:
@@ -207,12 +226,14 @@ def render(user_config: dict, config_dir: str, deployer_py: str, *, in_container
     return _format(servers, deployer_py, config_dir, shared)
 
 
-def _management_entry(in_container: bool, kv_enabled: bool, kv_conductor: bool) -> tuple[str, list[str]]:
+def _management_entry(
+    user_config: dict, in_container: bool, kv_enabled: bool, kv_conductor: bool
+) -> tuple[str, list[str]]:
     argv = ["--start"] if in_container else []
     argv.extend(
         [
             "--container-name",
-            "motor-ctrl",
+            _MANAGEMENT_NAME,
             "--role",
             "coordinator,controller",
             "--pod-ip",
@@ -223,7 +244,10 @@ def _management_entry(in_container: bool, kv_enabled: bool, kv_conductor: bool) 
     )
     if kv_enabled:
         argv.extend(["--kv-store-ip", _HOST_IP])
-    title = "管理面（同时拉起 motor-kvc）" if kv_conductor else "管理面"
+    title = _management_title(
+        render_enabled=is_render_enabled(user_config),
+        kv_conductor=kv_conductor,
+    )
     return title, argv
 
 
