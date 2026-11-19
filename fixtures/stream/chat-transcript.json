@@ -1,0 +1,49 @@
+{
+  "frames": [
+    {
+      "id": "chatcmpl-bootstrap",
+      "object": "chat.completion.chunk",
+      "created": 1700000000,
+      "model": "bootstrap-model",
+      "choices": [
+        {
+          "index": 0,
+          "delta": {
+            "role": "assistant"
+          },
+          "finish_reason": null
+        }
+      ]
+    },
+    {
+      "id": "chatcmpl-bootstrap",
+      "object": "chat.completion.chunk",
+      "created": 1700000000,
+      "model": "bootstrap-model",
+      "choices": [
+        {
+          "index": 0,
+          "delta": {
+            "content": "hello"
+          },
+          "finish_reason": null
+        }
+      ]
+    },
+    {
+      "id": "chatcmpl-bootstrap",
+      "object": "chat.completion.chunk",
+      "created": 1700000000,
+      "model": "bootstrap-model",
+      "choices": [
+        {
+          "index": 0,
+          "delta": {},
+          "finish_reason": "stop"
+        }
+      ]
+    }
+  ],
+  "terminator": "[DONE]",
+  "provenance": "bootstrap SSE transcript; re-recorded in p14 from the Python router"
+}

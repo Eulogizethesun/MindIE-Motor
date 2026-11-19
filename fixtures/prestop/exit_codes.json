@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "kind": "prestop",
+  "description": "p20 PreStop exit-code matrix. PreStop must always let the Pod terminate (0); only argparse usage errors are 2. Rows drive the same loopback stub as the probe matrix.",
+  "stub_sentinel": -9999,
+  "config_path_sentinel": "@config_path",
+  "cases": [
+    {
+      "id": "no-config-exits-zero",
+      "argv": ["--max-wait", "1", "--poll-interval", "1"],
+      "env": {},
+      "expect_exit": 0
+    },
+    {
+      "id": "config-without-node-manager-port",
+      "argv": ["--max-wait", "1", "--poll-interval", "1"],
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {},
+      "expect_exit": 0
+    },
+    {
+      "id": "pause-fails-exits-zero",
+      "argv": ["--max-wait", "1", "--poll-interval", "1"],
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {"motor_nodemanger_config": {"api_config": {"node_manager_port": -9999}}},
+      "http": [{"method": "POST", "path": "/node-manager/pause", "status": 500, "body": "{}"}],
+      "expect_exit": 0
+    },
+    {
+      "id": "pause-ok-no-targets",
+      "argv": ["--max-wait", "1", "--poll-interval", "1"],
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {"motor_nodemanger_config": {"api_config": {"node_manager_port": -9999}}},
+      "http": [{"method": "POST", "path": "/node-manager/pause", "status": 200, "body": "{}"}],
+      "expect_exit": 0
+    },
+    {
+      "id": "pause-ok-drained",
+      "argv": ["--max-wait", "1", "--poll-interval", "1"],
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {"motor_nodemanger_config": {"api_config": {"node_manager_port": -9999}}},
+      "http": [
+        {
+          "method": "POST",
+          "path": "/node-manager/pause",
+          "status": 200,
+          "body": "{\"engine_metrics_targets\":[\"http://127.0.0.1:__STUB_PORT__/metrics\"]}"
+        },
+        {
+          "method": "GET",
+          "path": "/metrics",
+          "status": 200,
+          "body": "vllm:num_requests_waiting 0\nvllm:num_requests_running 0\n"
+        }
+      ],
+      "expect_exit": 0
+    },
+    {
+      "id": "pause-ok-not-drained-times-out",
+      "argv": ["--max-wait", "1", "--poll-interval", "1"],
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {"motor_nodemanger_config": {"api_config": {"node_manager_port": -9999}}},
+      "http": [
+        {
+          "method": "POST",
+          "path": "/node-manager/pause",
+          "status": 200,
+          "body": "{\"engine_metrics_targets\":[\"http://127.0.0.1:__STUB_PORT__/metrics\"]}"
+        },
+        {
+          "method": "GET",
+          "path": "/metrics",
+          "status": 200,
+          "body": "vllm:num_requests_waiting 3\nvllm:num_requests_running 2\n"
+        }
+      ],
+      "expect_exit": 0
+    },
+    {
+      "id": "instance-marker-role-mismatch-refuses",
+      "argv": ["--max-wait", "1", "--poll-interval", "1"],
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir", "ROLE": "prefill", "INSTANCE_INDEX": "0"},
+      "config": {"motor_engine_prefill_config": {"motor_nodemanger_config": {"api_config": {"node_manager_port": -9999}}}},
+      "instance_marker": {
+        "role": "decode",
+        "index": 0,
+        "effective_config": "@config_path",
+        "ports": {"node_manager_port": -9999}
+      },
+      "expect_exit": 0
+    },
+    {
+      "id": "instance-marker-valid-pause-ok",
+      "argv": ["--max-wait", "1", "--poll-interval", "1"],
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir", "ROLE": "prefill", "INSTANCE_INDEX": "0"},
+      "config": {"motor_engine_prefill_config": {"motor_nodemanger_config": {"api_config": {"node_manager_port": -9999}}}},
+      "instance_marker": {
+        "role": "prefill",
+        "index": 0,
+        "effective_config": "@config_path",
+        "ports": {"node_manager_port": -9999}
+      },
+      "http": [{"method": "POST", "path": "/node-manager/pause", "status": 200, "body": "{}"}],
+      "expect_exit": 0
+    },
+    {
+      "id": "invalid-instance-index-refuses",
+      "argv": ["--max-wait", "1", "--poll-interval", "1"],
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir", "ROLE": "prefill", "INSTANCE_INDEX": "x"},
+      "config": {"motor_engine_prefill_config": {"motor_nodemanger_config": {"api_config": {"node_manager_port": -9999}}}},
+      "instance_marker": {
+        "role": "prefill",
+        "index": 0,
+        "effective_config": "@config_path",
+        "ports": {"node_manager_port": -9999}
+      },
+      "expect_exit": 0
+    },
+    {
+      "id": "max-wait-missing-value",
+      "argv": ["--max-wait"],
+      "env": {},
+      "expect_exit": 2
+    },
+    {
+      "id": "max-wait-not-integer",
+      "argv": ["--max-wait", "abc"],
+      "env": {},
+      "expect_exit": 2
+    },
+    {
+      "id": "unknown-argument",
+      "argv": ["--bogus"],
+      "env": {},
+      "expect_exit": 2
+    },
+    {
+      "id": "help-exits-zero",
+      "argv": ["--help"],
+      "env": {},
+      "expect_exit": 0
+    }
+  ]
+}

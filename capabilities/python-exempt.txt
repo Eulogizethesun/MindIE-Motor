@@ -1,0 +1,22 @@
+# MindIE Motor Python exception registry (A17)
+#
+# One JSON array per line: the **exact** argv, token by token. Prefixes, globs and regular
+# expressions are not accepted. Entries are granted per capability switch only, never per
+# customer or deployment shape; the default deployment shape must have **zero** hits in the
+# default image, and every entry needs a fail-closed proof (enabling the switch makes the Rust
+# runtime refuse to start with a documented error).
+#
+# Rules:
+# - only-decreasing: removing an entry never requires a change to this format;
+# - `scope-residual` entries (source that stays in the repo but is not on the runtime or startup
+#   path) belong in `capability-matrix.md`, not here;
+# - no exempted payload may live inside the `motor` package (otherwise it dies at cutover).
+#
+# Entries (0 at p0; populated only when a component ships an approved exemption):
+# p20: memcache meta service — third-party payload `memcache_hybrid.MetaService`
+# (the .py is a 71-line env shim). Trigger: kv_store_backend=memcache.
+# Fail-closed: MOTOR_A17_EXEMPT_DISABLE=1 makes both launchers exit 1 with
+# A17_EXEMPT_DISABLED before importing the payload.
+# Decision: decisions/r98-p20-memcache-a17-exempt.md
+["python3", "$MEMCACHE_HOME/kv_store_backends.memcache.memcache_meta_service.py"]
+["python3", "$CONFIGMAP_PATH/kv_store_backends.memcache.memcache_meta_service.py"]

@@ -1,0 +1,232 @@
+{
+  "schema": 2,
+  "phase": "p3",
+  "corpus": [
+    {
+      "id": "config/sglang__models__deepseek_v4_flash_0731__A3__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/sglang__models__deepseek_v4_flash_0731__A3__user_config.json",
+      "sha256": "7b434470d15300173a7b9ac9f3a0dd2d934f3af272e7a7cbd593cf82d90a313f",
+      "provenance": "copied from model_configs/sglang/models/deepseek_v4_flash_0731/A3/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/sglang__models__glm5.1__A3__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/sglang__models__glm5.1__A3__user_config.json",
+      "sha256": "e7ff664d685fb233fb866def8f0137d79941ab3a5ed6bbb24a6b97a4108d5899",
+      "provenance": "copied from model_configs/sglang/models/glm5.1/A3/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/sglang__pd_hybrid__deepseek_v4_flash__A3__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/sglang__pd_hybrid__deepseek_v4_flash__A3__user_config.json",
+      "sha256": "f34f86c58e8748647aab3abae268de6757500e2334ea58c4bc015aa02f93ab76",
+      "provenance": "copied from model_configs/sglang/pd_hybrid/deepseek_v4_flash/A3/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/sglang__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/sglang__user_config.json",
+      "sha256": "93898b0a931be7a3fddf932e95cb5e017e886198a0b2590f18b36763ec996783",
+      "provenance": "copied from model_configs/sglang/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__deepseek_v3.1__A2__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__deepseek_v3.1__A2__user_config.json",
+      "sha256": "2f1e0e298265717e802d564f118f0fe516081820645f367341473de0addb13bf",
+      "provenance": "copied from model_configs/vllm/models/deepseek_v3.1/A2/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__deepseek_v3.1__A3__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__deepseek_v3.1__A3__user_config.json",
+      "sha256": "fe0bfce8b869f48cdd4334b306cb6a605cb50c3a4eee025be4bb11a963aabf2a",
+      "provenance": "copied from model_configs/vllm/models/deepseek_v3.1/A3/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__deepseek_v3.1__A5__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__deepseek_v3.1__A5__user_config.json",
+      "sha256": "2af6ba0855c25a625f352ff542d4a962e397df5d1f8777c4f42940b8526701b6",
+      "provenance": "copied from model_configs/vllm/models/deepseek_v3.1/A5/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__deepseek_v4_flash__A2__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__deepseek_v4_flash__A2__user_config.json",
+      "sha256": "d325a1f3b8b432b9dd19dc3b4b0de836ee4bdc290930e196d05b34e12e1c3640",
+      "provenance": "copied from model_configs/vllm/models/deepseek_v4_flash/A2/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__deepseek_v4_flash__A3__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__deepseek_v4_flash__A3__user_config.json",
+      "sha256": "4d8f3b1e323bde849be74140d277ce7ddedc15336313883f07403acfb690285e",
+      "provenance": "copied from model_configs/vllm/models/deepseek_v4_flash/A3/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__deepseek_v4_flash__A5__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__deepseek_v4_flash__A5__user_config.json",
+      "sha256": "43f2fe090a38a6ef1ac198a60d22edf086edaae1a191a9632164d11414d56100",
+      "provenance": "copied from model_configs/vllm/models/deepseek_v4_flash/A5/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__deepseek_v4_pro__A2__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__deepseek_v4_pro__A2__user_config.json",
+      "sha256": "637f8ec0fd1596a5f2a29dbc852a680e7a75754e58602c0e5ad052af61925a93",
+      "provenance": "copied from model_configs/vllm/models/deepseek_v4_pro/A2/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__deepseek_v4_pro__A3__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__deepseek_v4_pro__A3__user_config.json",
+      "sha256": "32cc9f59f1f1d4eef7e99d0765227f3d5c85521185f2db075a4f1f92066473b0",
+      "provenance": "copied from model_configs/vllm/models/deepseek_v4_pro/A3/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__deepseek_v4_pro__A5__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__deepseek_v4_pro__A5__user_config.json",
+      "sha256": "5328bcb4b2dd85f35dfbb3da8857ecb7d3f2ceb1da111317dbe7d875d704a02a",
+      "provenance": "copied from model_configs/vllm/models/deepseek_v4_pro/A5/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__glm_5__A2__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__glm_5__A2__user_config.json",
+      "sha256": "9a35328608c423f0a2a7cc1f8b7f305d2bd5d401171791f47a1c6eff9616a8d6",
+      "provenance": "copied from model_configs/vllm/models/glm_5/A2/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__glm_5__A3__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__glm_5__A3__user_config.json",
+      "sha256": "4480c334a0f1b8e5bf510c85dd70091a39bfcfe24e5fc45e180274d40e2797c0",
+      "provenance": "copied from model_configs/vllm/models/glm_5/A3/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__glm_5__A5__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__glm_5__A5__user_config.json",
+      "sha256": "2476ccddd5899e9e2fc16d3dabd81a12db3dd9873608b25b3a722d84ed2d78fe",
+      "provenance": "copied from model_configs/vllm/models/glm_5/A5/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__glm_5.1__A2__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__glm_5.1__A2__user_config.json",
+      "sha256": "ef8a9f8ace66dfc22c7258ec161785c42c8513ea43b898fbd0b033e3cc020cd5",
+      "provenance": "copied from model_configs/vllm/models/glm_5.1/A2/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__glm_5.1__A3__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__glm_5.1__A3__user_config.json",
+      "sha256": "32e190670c767fe0809c4051e9e97bf32b693e2ce54bf25595846bd6c5155341",
+      "provenance": "copied from model_configs/vllm/models/glm_5.1/A3/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__glm_5.1__A5__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__glm_5.1__A5__user_config.json",
+      "sha256": "2476ccddd5899e9e2fc16d3dabd81a12db3dd9873608b25b3a722d84ed2d78fe",
+      "provenance": "copied from model_configs/vllm/models/glm_5.1/A5/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__qwen_235b__A2__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__qwen_235b__A2__user_config.json",
+      "sha256": "c39339c3abd272426c26c77b066617bf09a728cd0d9e664f33138e0c6b0d337f",
+      "provenance": "copied from model_configs/vllm/models/qwen_235b/A2/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__models__qwen_235b__A3__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__models__qwen_235b__A3__user_config.json",
+      "sha256": "c7bb6f6495c3df6034640e7785b1e66bcf7e437fbdd6409d984ac38ce82462af",
+      "provenance": "copied from model_configs/vllm/models/qwen_235b/A3/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__pd_hybrid__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__pd_hybrid__user_config.json",
+      "sha256": "f3229d114aeb53c76b45e7b753bbeaabcb8dda87012166af7eb4f33d8756d752",
+      "provenance": "copied from model_configs/vllm/pd_hybrid/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__single_container__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__single_container__user_config.json",
+      "sha256": "f70126e5ca54fc3f9337b64eea74da114516db65d30bdd8ab91a1b248e9b0ec0",
+      "provenance": "copied from model_configs/vllm/single_container/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__ucm_pd__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__ucm_pd__user_config.json",
+      "sha256": "eb32e8bf8b00222117181ce110e0abd05342d6d54a68d27ed077b592ddae665f",
+      "provenance": "copied from model_configs/vllm/ucm_pd/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/vllm__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/vllm__user_config.json",
+      "sha256": "edac3664af6961cdec5a2476d721d6a94c2bcc0d972272b9dd44dafa77d87ccb",
+      "provenance": "copied from model_configs/vllm/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/examples__deployer__config_tool__output_config__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/examples__deployer__config_tool__output_config__user_config.json",
+      "sha256": "157df81228754cb0e2d0b9c8dd1772f01e2d6bb8157884a4e7272f54a30b5192",
+      "provenance": "copied from examples/deployer/config_tool/output_config/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config-golden/p3",
+      "component": "config",
+      "kind": "config-golden",
+      "path": "config-golden/p3_config_golden.json",
+      "sha256": "1679243bdb9e4a50f9f44ccf38c199aed7ef2a5f7c62ac6fca266744688a38c3",
+      "provenance": "generated by scripts/gen_config_golden.py from the frozen Python reference (git_commit = python-reference^{commit}); command: bash workflow/linux-gate.sh --exec scripts/gen_config_golden.sh --python <gate-venv>/bin/python --corpus fixtures/config (linux-gate venv 3.11)",
+      "git_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+      "cmd": "scripts/gen_config_golden.sh --python <gate-venv>/bin/python --corpus fixtures/config"
+    }
+  ],
+  "min_corpus": {
+    "config": 26,
+    "config-golden": 1
+  },
+  "allowlist": {
+    "config": [],
+    "config-golden": []
+  }
+}

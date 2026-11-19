@@ -1,0 +1,78 @@
+{
+  "provenance": {
+    "source": [
+      "motor/coordinator/scheduler/runtime/agent_hint_metrics.py"
+    ],
+    "git_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+    "generator": "scripts/gen_p12_batch2_goldens.py"
+  },
+  "layout": {
+    "magic": 1263944525,
+    "schema_version": 1,
+    "header_size": 32,
+    "entry_size": 72,
+    "total_size": 104,
+    "shm_name": "motor_kvc_metrics"
+  },
+  "counter_keys": [
+    "evict_total",
+    "offload_total",
+    "prefetch_total",
+    "edit_success",
+    "edit_fail",
+    "send_fail",
+    "gate_skip",
+    "queue_full",
+    "epoch_revive"
+  ],
+  "metric_names": {
+    "evict_total": [
+      "motor:kvc_evict_total",
+      "KVC evict actions dispatched"
+    ],
+    "offload_total": [
+      "motor:kvc_offload_total",
+      "KVC offload actions dispatched"
+    ],
+    "prefetch_total": [
+      "motor:kvc_prefetch_total",
+      "KVC prefetch actions dispatched"
+    ],
+    "edit_success": [
+      "motor:kvc_edit_success_total",
+      "KVC engine edits that returned op_status=true"
+    ],
+    "edit_fail": [
+      "motor:kvc_edit_fail_total",
+      "KVC engine edits that returned op_status=false"
+    ],
+    "send_fail": [
+      "motor:kvc_send_fail_total",
+      "KVC management requests that failed to send"
+    ],
+    "gate_skip": [
+      "motor:kvc_gate_skip_total",
+      "KVC actions skipped by the capacity gate"
+    ],
+    "queue_full": [
+      "motor:kvc_queue_full_total",
+      "KVC actions dropped because the queue was full"
+    ],
+    "epoch_revive": [
+      "motor:kvc_epoch_revive_total",
+      "Sessions revived by a newer epoch"
+    ]
+  },
+  "values": {
+    "evict_total": 11,
+    "offload_total": 22,
+    "prefetch_total": 33,
+    "edit_success": 44,
+    "edit_fail": 55,
+    "send_fail": 66,
+    "gate_skip": 77,
+    "queue_full": 88,
+    "epoch_revive": 99
+  },
+  "image_hex": "4d43564b010000000200000000000000090000000000000000000000000000000b00000000000000160000000000000021000000000000002c00000000000000370000000000000042000000000000004d0000000000000058000000000000006300000000000000"
+}

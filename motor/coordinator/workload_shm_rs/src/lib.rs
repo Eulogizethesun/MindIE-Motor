@@ -10,18 +10,21 @@
 
 //! In-process POSIX shared-memory workload ledger for the MindIE-PyMotor coordinator.
 //!
-//! Schema 4: Mgmt is the sole membership writer (seqlock snapshot + heartbeat + BLOCKED flags).
+//! Schema 5: Mgmt is the sole membership writer (seqlock snapshot + heartbeat + BLOCKED flags).
 //! Infer Workers attach and CAS `active_tokens` on per-slot AtomicU64 (generation + flags).
-//! The C ABI is loaded from Python via ctypes (`native.py`).
+//! Two consumers share one implementation: the C ABI (loaded from Python via ctypes,
+//! `native.py`) and the safe Rust API in [`api`] (used directly by Rust components).
 
 use std::ffi::CStr;
 use std::os::raw::{c_char, c_int};
 use std::ptr;
 use std::sync::atomic::{fence, AtomicI64, AtomicU32, AtomicU64, AtomicU8, Ordering};
 
+pub mod api;
 pub mod error;
 pub mod layout;
 
+pub use api::{CasOutcome, EntrySpec, Header, SharedLedger, ShmError, SlotKey};
 use error::ShmStatus;
 use layout::{MAGIC, SCHEMA_VERSION};
 
@@ -171,7 +174,7 @@ impl Segment {
     }
 
     // ----------------------------------------------------------------------
-    // Schema 4: per-slot atomic CAS data plane
+    // Schema 5: per-slot atomic CAS data plane
     // ----------------------------------------------------------------------
 
     #[inline]
@@ -236,7 +239,7 @@ impl Segment {
         }
     }
 
-    /// Snapshot-write one schema-4 entry (call between snapshot_begin/commit).
+    /// Snapshot-write one entry using the pre-schema-5 24-byte prefix (call between snapshot_begin/commit).
     ///
     /// Tokens are Worker-owned. A live `(instance_id, endpoint_id)` must not be overwritten
     /// with a caller-supplied (stale) value: same slot leaves tokens untouched; a moved pair
@@ -598,54 +601,55 @@ pub extern "C" fn mindie_wl_schema_version() -> u32 {
     SCHEMA_VERSION as u32
 }
 
-/// Shared create implementation. Always writes SCHEMA_VERSION (4).
+/// Shared create implementation for the C ABI and the safe Rust API.
+///
+/// Always writes SCHEMA_VERSION (5).
 ///
 /// Orphan recovery: unlink and recreate only when `shm_open(O_EXCL)` fails with `EEXIST`.
 /// Other errno values (EACCES, EMFILE, …) must not unlink a segment another process still holds.
-///
-/// # Safety
-/// `name` must be a valid NUL-terminated C string; `out_handle` a valid, writable pointer.
-unsafe fn create_segment(name: *const c_char, max_entries: u32, out_handle: *mut u64) -> ShmStatus {
-    if name.is_null() || out_handle.is_null() || max_entries == 0 {
-        return error::BAD_ARG;
+fn create_segment_impl(name: &str, max_entries: u32) -> Result<Segment, ShmStatus> {
+    if max_entries == 0 {
+        return Err(error::BAD_ARG);
     }
-    let name_str = match CStr::from_ptr(name).to_str() {
-        Ok(s) => s,
-        Err(_) => return error::BAD_ARG,
-    };
-    let cn = cname(name_str);
+    let cn = cname(name);
     let size = layout::total_size(max_entries);
     let mode: libc::mode_t = 0o600;
-    let mut fd = libc::shm_open(
-        cn.as_ptr() as *const c_char,
-        libc::O_CREAT | libc::O_EXCL | libc::O_RDWR,
-        mode as libc::c_uint,
-    );
-    if fd < 0 {
-        let errno = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
-        if errno != libc::EEXIST {
-            return error::SYSCALL;
-        }
-        libc::shm_unlink(cn.as_ptr() as *const c_char);
-        fd = libc::shm_open(
+    let mut fd = unsafe {
+        libc::shm_open(
             cn.as_ptr() as *const c_char,
             libc::O_CREAT | libc::O_EXCL | libc::O_RDWR,
             mode as libc::c_uint,
-        );
+        )
+    };
+    if fd < 0 {
+        let errno = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
+        if errno != libc::EEXIST {
+            return Err(error::SYSCALL);
+        }
+        unsafe { libc::shm_unlink(cn.as_ptr() as *const c_char) };
+        fd = unsafe {
+            libc::shm_open(
+                cn.as_ptr() as *const c_char,
+                libc::O_CREAT | libc::O_EXCL | libc::O_RDWR,
+                mode as libc::c_uint,
+            )
+        };
     }
     if fd < 0 {
-        return error::SYSCALL;
+        return Err(error::SYSCALL);
     }
-    if libc::ftruncate(fd, size as libc::off_t) != 0 {
-        libc::close(fd);
-        libc::shm_unlink(cn.as_ptr() as *const c_char);
-        return error::SYSCALL;
+    if unsafe { libc::ftruncate(fd, size as libc::off_t) } != 0 {
+        unsafe {
+            libc::close(fd);
+            libc::shm_unlink(cn.as_ptr() as *const c_char);
+        }
+        return Err(error::SYSCALL);
     }
-    let base = map_fd(fd, size);
-    libc::close(fd);
+    let base = unsafe { map_fd(fd, size) };
+    unsafe { libc::close(fd) };
     if base.is_null() {
-        libc::shm_unlink(cn.as_ptr() as *const c_char);
-        return error::SYSCALL;
+        unsafe { libc::shm_unlink(cn.as_ptr() as *const c_char) };
+        return Err(error::SYSCALL);
     }
     let seg = Segment {
         base,
@@ -661,11 +665,93 @@ unsafe fn create_segment(name: *const c_char, max_entries: u32, out_handle: *mut
         created: true,
     };
     seg.write_static_header();
-    *out_handle = boxed_handle(seg);
-    error::OK
+    Ok(seg)
 }
 
-/// Create (and own) a schema-4 (per-slot CAS) segment.
+/// Shared attach implementation for the C ABI and the safe Rust API.
+///
+/// Rejects a foreign magic or schema: mixed-version processes disagree on the entry stride,
+/// so reading a foreign segment would silently corrupt the ledger.
+fn attach_segment_impl(name: &str) -> Result<Segment, ShmStatus> {
+    let cn = cname(name);
+    let fd = unsafe { libc::shm_open(cn.as_ptr() as *const c_char, libc::O_RDWR, 0) };
+    if fd < 0 {
+        return Err(error::SYSCALL);
+    }
+    let mut st: libc::stat = unsafe { std::mem::zeroed() };
+    let stat_ok = unsafe { libc::fstat(fd, &mut st) } == 0;
+    if !stat_ok || (st.st_size as usize) < layout::HEADER_SIZE {
+        unsafe { libc::close(fd) };
+        return Err(error::SYSCALL);
+    }
+    let size = st.st_size as usize;
+    let base = unsafe { map_fd(fd, size) };
+    unsafe { libc::close(fd) };
+    if base.is_null() {
+        return Err(error::SYSCALL);
+    }
+    let magic =
+        unsafe { (*(base.add(layout::OFF_MAGIC) as *const AtomicU32)).load(Ordering::Acquire) };
+    if magic != MAGIC {
+        unsafe { libc::munmap(base as *mut libc::c_void, size) };
+        return Err(error::SCHEMA_MISMATCH);
+    }
+    // Schema gate: an old (smaller-entry) writer and a new reader disagree on the entry
+    // stride, so any cross-version attach would corrupt counters. Fail loudly instead.
+    let schema = unsafe {
+        ((*(base.add(layout::OFF_SCHEMA) as *const AtomicU32)).load(Ordering::Acquire) & 0xFFFF)
+            as u16
+    };
+    if schema != SCHEMA_VERSION {
+        unsafe { libc::munmap(base as *mut libc::c_void, size) };
+        return Err(error::SCHEMA_MISMATCH);
+    }
+    let read_u32 =
+        |off: usize| unsafe { (*(base.add(off) as *const AtomicU32)).load(Ordering::Acquire) };
+    let read_u64 =
+        |off: usize| unsafe { (*(base.add(off) as *const AtomicU64)).load(Ordering::Acquire) };
+    let seg = Segment {
+        base,
+        size,
+        max_entries: read_u32(layout::OFF_MAX_ENTRIES),
+        entry_count: read_u32(layout::OFF_ENTRY_COUNT),
+        instance_version: read_u64(layout::OFF_INSTANCE_VERSION),
+        heartbeat: read_u64(layout::OFF_HEARTBEAT),
+        role_seq: [
+            read_u64(layout::OFF_PREFILL_SEQ),
+            read_u64(layout::OFF_DECODE_SEQ),
+            read_u64(layout::OFF_HYBRID_SEQ),
+        ],
+        sequence: unsafe {
+            (*(base.add(layout::OFF_SEQUENCE) as *const AtomicI64)).load(Ordering::Acquire)
+        },
+        schema,
+        name: cn,
+        created: false,
+    };
+    Ok(seg)
+}
+
+/// # Safety
+/// `name` must be a valid NUL-terminated C string; `out_handle` a valid, writable pointer.
+unsafe fn create_segment(name: *const c_char, max_entries: u32, out_handle: *mut u64) -> ShmStatus {
+    if name.is_null() || out_handle.is_null() {
+        return error::BAD_ARG;
+    }
+    let name_str = match CStr::from_ptr(name).to_str() {
+        Ok(s) => s,
+        Err(_) => return error::BAD_ARG,
+    };
+    match create_segment_impl(name_str, max_entries) {
+        Ok(seg) => {
+            *out_handle = boxed_handle(seg);
+            error::OK
+        }
+        Err(status) => status,
+    }
+}
+
+/// Create (and own) a schema-5 (per-slot CAS) segment.
 ///
 /// # Safety
 /// `name` must be a valid NUL-terminated C string; `out_handle` a valid, writable pointer.
@@ -691,58 +777,13 @@ pub unsafe extern "C" fn mindie_wl_attach(name: *const c_char, out_handle: *mut 
         Ok(s) => s,
         Err(_) => return error::BAD_ARG,
     };
-    let cn = cname(name_str);
-    let fd = libc::shm_open(cn.as_ptr() as *const c_char, libc::O_RDWR, 0);
-    if fd < 0 {
-        return error::SYSCALL;
+    match attach_segment_impl(name_str) {
+        Ok(seg) => {
+            *out_handle = boxed_handle(seg);
+            error::OK
+        }
+        Err(status) => status,
     }
-    let mut st: libc::stat = std::mem::zeroed();
-    if libc::fstat(fd, &mut st) != 0 || (st.st_size as usize) < layout::HEADER_SIZE {
-        libc::close(fd);
-        return error::SYSCALL;
-    }
-    let size = st.st_size as usize;
-    let base = map_fd(fd, size);
-    libc::close(fd);
-    if base.is_null() {
-        return error::SYSCALL;
-    }
-    let magic = (*(base.add(layout::OFF_MAGIC) as *const AtomicU32)).load(Ordering::Acquire);
-    if magic != MAGIC {
-        libc::munmap(base as *mut libc::c_void, size);
-        return error::SCHEMA_MISMATCH;
-    }
-    // Schema gate: an old (smaller-entry) writer and a new reader disagree on the entry
-    // stride, so any cross-version attach would corrupt counters. Fail loudly instead.
-    let schema = ((*(base.add(layout::OFF_SCHEMA) as *const AtomicU32)).load(Ordering::Acquire)
-        & 0xFFFF) as u16;
-    if schema != SCHEMA_VERSION {
-        libc::munmap(base as *mut libc::c_void, size);
-        return error::SCHEMA_MISMATCH;
-    }
-    let max_entries =
-        (*(base.add(layout::OFF_MAX_ENTRIES) as *const AtomicU32)).load(Ordering::Acquire);
-    let seg = Segment {
-        base,
-        size,
-        max_entries,
-        entry_count: (*(base.add(layout::OFF_ENTRY_COUNT) as *const AtomicU32))
-            .load(Ordering::Acquire),
-        instance_version: (*(base.add(layout::OFF_INSTANCE_VERSION) as *const AtomicU64))
-            .load(Ordering::Acquire),
-        heartbeat: (*(base.add(layout::OFF_HEARTBEAT) as *const AtomicU64)).load(Ordering::Acquire),
-        role_seq: [
-            (*(base.add(layout::OFF_PREFILL_SEQ) as *const AtomicU64)).load(Ordering::Acquire),
-            (*(base.add(layout::OFF_DECODE_SEQ) as *const AtomicU64)).load(Ordering::Acquire),
-            (*(base.add(layout::OFF_HYBRID_SEQ) as *const AtomicU64)).load(Ordering::Acquire),
-        ],
-        sequence: (*(base.add(layout::OFF_SEQUENCE) as *const AtomicI64)).load(Ordering::Acquire),
-        schema,
-        name: cn,
-        created: false,
-    };
-    *out_handle = boxed_handle(seg);
-    error::OK
 }
 
 /// Close a handle. `unlink != 0` also removes the shm object (only the creator should unlink).
@@ -847,10 +888,10 @@ pub unsafe extern "C" fn mindie_wl_read_header(
 }
 
 // ---------------------------------------------------------------------------
-// C ABI: schema 4 per-slot CAS data plane
+// C ABI: schema 5 per-slot CAS data plane
 // ---------------------------------------------------------------------------
 
-/// Snapshot-write one schema-4 entry (call between snapshot_begin/commit); sets VALID.
+/// Snapshot-write one entry using the pre-schema-5 24-byte prefix (call between snapshot_begin/commit); sets VALID.
 ///
 /// # Safety
 /// `handle` must be a live handle from create_v4/attach.
@@ -1183,7 +1224,7 @@ mod tests {
         }
     }
 
-    // --- schema 4 CAS ---
+    // --- schema 5 CAS ---
 
     unsafe fn v4_single_entry(tag: &str) -> (u64, CString) {
         let cn = CString::new(unique_name(tag)).unwrap();
@@ -1310,7 +1351,7 @@ mod tests {
             assert_eq!(mindie_wl_create_v4(cn.as_ptr(), 4, &mut h), error::OK);
             // Overwrite the on-wire schema_version (offset 4, u16) to a foreign value.
             let seg = seg(h).unwrap();
-            let schema_word = 4u32; // schema 4 low half, padding 0
+            let schema_word = 4u32; // previous schema id in the low half, padding 0
             seg.atomic_u32(layout::OFF_SCHEMA)
                 .store(schema_word, Ordering::Relaxed);
             let mut h2: u64 = 0;

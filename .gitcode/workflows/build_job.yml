@@ -47,3 +47,56 @@ jobs:
           cd ./examples/features/observability
           bash -x build.sh
           ls -l dist/
+
+      - name: Execute_wheel_gate
+        run: |-
+          set -euo pipefail
+          WORKSPACE=${{atomgit.workspace}}
+          cd "${WORKSPACE}"
+          # p0 Success Criteria (B2): build.sh must never emit a wheel without
+          # libmindie_workload_shm.so; capabilities/wheel-expect.json is the
+          # single source of truth for the required wheel members.
+          bash scripts/wheel_gate.sh --expect capabilities/wheel-expect.json --wheel-dir dist
+
+      - name: Execute_rust_ci_require_wheel
+        run: |-
+          set -euo pipefail
+          WORKSPACE=${{atomgit.workspace}}
+          python_3rdparty_path=/usr/local/python3.12.13/lib/python3.12/site-packages
+          export PYTHONPATH=${python_3rdparty_path}:$PYTHONPATH
+          export PATH=/usr/local/python3.12.13/bin:$PATH
+
+          cd "${WORKSPACE}"
+          source ./scripts/ensure_rust.sh
+          motor_source_cargo_env || true
+          # PLAN A11: the packaging job must run the shared gate with --require-wheel;
+          # a silent NOT-RUN when dist/ is empty is not a pass.
+          bash scripts/rust_ci.sh --require-wheel
+
+      - name: Execute_pytest_baseline
+        run: |-
+          set -uo pipefail
+          WORKSPACE=${{atomgit.workspace}}
+          python_3rdparty_path=/usr/local/python3.12.13/lib/python3.12/site-packages
+          export PYTHONPATH=${python_3rdparty_path}:$PYTHONPATH
+          export PATH=/usr/local/python3.12.13/bin:$PATH
+
+          cd "${WORKSPACE}"
+          # A12 (11th revision): the gate is "new failures == 0 against the platform
+          # shard", never a bare pytest rc. The junit is bound to this run; the
+          # platform shard is append-only and must be captured from a
+          # 0-collection-error run. A missing linux shard is a hard failure (rc=2),
+          # not a silent pass.
+          mkdir -p out
+          bash tests/run_tests.sh tests/config tests/common --junitxml out/pytest-p0.xml \
+              > out/pytest-log-ci.txt 2>&1 || true
+          PYTEST_PLATFORM="$(python3 -I -c 'import sys;print(sys.platform)')"
+          python3 -m pip freeze > out/pytest-pip-freeze-ci.txt 2>/dev/null || true
+          tail -30 out/pytest-log-ci.txt
+          if ! python3 -I scripts/check_pytest_baseline.py --junit out/pytest-p0.xml --platform "${PYTEST_PLATFORM}"; then
+              baseline_rc=$?
+              echo "[FAIL] pytest platform baseline gate failed (rc=${baseline_rc})." >&2
+              echo "[FAIL] If the ${PYTEST_PLATFORM} shard is missing, register parity/baseline/pytest-baseline.${PYTEST_PLATFORM}.json from a 0-collection-error run (A12)." >&2
+              exit "${baseline_rc}"
+          fi
+          python3 -I tools/parity/check_skips.py --junit out/pytest-p0.xml --platform "${PYTEST_PLATFORM}"

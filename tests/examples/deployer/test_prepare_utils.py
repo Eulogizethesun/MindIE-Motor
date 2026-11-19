@@ -28,14 +28,17 @@ def test_shared_configmap_assets_have_unique_runtime_names():
     target_names = [target for _source, target in assets]
 
     assert len(target_names) == len(set(target_names))
+    # p20 moved instance_config/mooncake_config to the Rust `motor-tools` entry;
+    # the ConfigMap carries the probe/prestop shims and the memcache payload.
     assert {
         "boot.sh",
         "common.sh",
-        "instance_config.py",
+        "probe.sh",
+        "prestop.sh",
         "engine.sh",
         "kv_conductor.sh",
         "mf_store.sh",
-        "mooncake_config.py",
+        "kv_store_backends.memcache.memcache_meta_service.py",
         "kv_store_backends.memcache.mmc-local-inprocess.conf",
         "kv_store_backends.memcache.mmc-local-standalone.conf",
     }.issubset(target_names)

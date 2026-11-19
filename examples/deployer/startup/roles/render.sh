@@ -19,8 +19,11 @@ if [ -z "${MOTOR_DEPLOYER_DIR:-}" ] || [ ! -d "$MOTOR_DEPLOYER_DIR" ]; then
     exit 1
 fi
 
-export PYTHONPATH="${MOTOR_DEPLOYER_DIR}${PYTHONPATH:+:$PYTHONPATH}"
-exec python3 -c "from lib.generator.render import exec_render_in_place
+if [ "${MOTOR_RUNTIME_DEPLOYER:-rust}" = "python" ]; then
+    export PYTHONPATH="${MOTOR_DEPLOYER_DIR}${PYTHONPATH:+:$PYTHONPATH}"
+    exec python3 -I -c "from lib.generator.render import exec_render_in_place
 import json, os
 exec_render_in_place(json.load(open(os.environ['USER_CONFIG_PATH'], encoding='utf-8')))
 "
+fi
+exec "${MOTOR_TOOLS_BIN:-motor-tools}" render --config "$USER_CONFIG_PATH"

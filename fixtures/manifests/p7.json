@@ -1,0 +1,42 @@
+{
+  "schema": 2,
+  "phase": "p7",
+  "corpus": [
+    {
+      "id": "p7/kv-launcher-golden",
+      "component": "p7",
+      "kind": "conformance-golden",
+      "path": "p7/kv_launcher_golden.json",
+      "sha256": "4172f9a57ba90e432c6d8770edec6550c6581a30dec2b23a5f60d78524a5483e",
+      "provenance": "generated from the frozen Python reference (tag python-reference = bed3374ca0bd41b06dba99381a52d90cb5b7c62e) by driving memcache LocalService.pull and MooncakeStoreService._start_locked with a capture Popen; records the Motor-side config/env decision plus the Rust launcher contract (frozen python3 -c literal sha256, argv token order, argv[0] title, store config bytes) for the 4 payload kinds; consumed by cargo test -p motor-node-manager --features aux --test kv_launcher_argv",
+      "git_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+      "cmd": "scripts/gen_p7_goldens.sh (section kv launcher)"
+    },
+    {
+      "id": "p7/yuanrong-lifecycle-golden",
+      "component": "p7",
+      "kind": "conformance-golden",
+      "path": "p7/yuanrong_golden.json",
+      "sha256": "da2b362a279d9fed4687e0acf56d5e0acea55243ae7ebfa188f6b7eba53af29e",
+      "provenance": "generated from the frozen Python reference YuanrongService: _build_cmd argv, _export_client_env assignments, _log_root/_role_home, _validate_yuanrong_etcd_address, _command_matches_worker, restart backoff and timeout constants; consumed by cargo test -p motor-node-manager --features aux --test yuanrong_lifecycle",
+      "git_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+      "cmd": "scripts/gen_p7_goldens.sh (section yuanrong)"
+    },
+    {
+      "id": "p7/vllm-event-map-golden",
+      "component": "p7",
+      "kind": "conformance-golden",
+      "path": "p7/vllm_event_map_golden.json",
+      "sha256": "240260a54fc26a25d336050c14f96f0a234bfdc8339760ed8dad32d1181d3cd4",
+      "provenance": "generated with msgspec: KVEventBatch payloads are encoded in the tagged-map and array_like wire shapes and decoded with a typed msgspec union; expected events are the typed decode result normalized to the Rust view; wrong-typed present fields, a missing type tag and nil required fields are msgspec decode errors; unknown tags are an explicit forward-compat divergence; consumed by cargo test -p kv-conductor --test vllm_event_map_golden",
+      "git_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+      "cmd": "scripts/gen_p7_goldens.sh (section vllm-event-map)"
+    }
+  ],
+  "min_corpus": {
+    "conformance-golden": 3
+  },
+  "allowlist": {
+    "conformance-golden": []
+  }
+}

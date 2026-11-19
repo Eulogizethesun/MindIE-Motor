@@ -1,0 +1,676 @@
+{
+  "schema": 1,
+  "reference_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "token_only": {
+    "select": [
+      {
+        "name": "select-chat-single",
+        "info": {
+          "api": "/v1/chat/completions",
+          "request": {
+            "stream": false
+          },
+          "requests": [
+            {
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "engine_prompt_token_ids": null,
+              "tokenizer_source": "render",
+              "metadata": {
+                "sampling_params": {
+                  "max_tokens": 10
+                }
+              }
+            }
+          ],
+          "obfuscator": false
+        },
+        "render_client_present": true,
+        "allow_streaming": false,
+        "require_render_client": true,
+        "expected": [
+          {
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {
+              "sampling_params": {
+                "max_tokens": 10
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "select-chat-stream-disallowed",
+        "info": {
+          "api": "/v1/chat/completions",
+          "request": {
+            "stream": true
+          },
+          "requests": [
+            {
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "engine_prompt_token_ids": null,
+              "tokenizer_source": "render",
+              "metadata": {
+                "sampling_params": {
+                  "max_tokens": 10
+                }
+              }
+            }
+          ],
+          "obfuscator": false
+        },
+        "render_client_present": true,
+        "allow_streaming": false,
+        "require_render_client": true,
+        "expected": []
+      },
+      {
+        "name": "select-chat-batch-rejected",
+        "info": {
+          "api": "/v1/chat/completions",
+          "request": {},
+          "requests": [
+            {
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "engine_prompt_token_ids": null,
+              "tokenizer_source": "render",
+              "metadata": {
+                "sampling_params": {
+                  "max_tokens": 10
+                }
+              }
+            },
+            {
+              "prompt_token_ids": [
+                7
+              ],
+              "engine_prompt_token_ids": null,
+              "tokenizer_source": "render",
+              "metadata": {
+                "sampling_params": {
+                  "max_tokens": 4
+                }
+              }
+            }
+          ],
+          "obfuscator": false
+        },
+        "render_client_present": true,
+        "allow_streaming": false,
+        "require_render_client": true,
+        "expected": []
+      },
+      {
+        "name": "select-completions-batch",
+        "info": {
+          "api": "/v1/completions",
+          "request": {},
+          "requests": [
+            {
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "engine_prompt_token_ids": null,
+              "tokenizer_source": "render",
+              "metadata": {
+                "sampling_params": {
+                  "max_tokens": 10
+                }
+              }
+            },
+            {
+              "prompt_token_ids": [
+                7
+              ],
+              "engine_prompt_token_ids": null,
+              "tokenizer_source": "render",
+              "metadata": {
+                "sampling_params": {
+                  "max_tokens": 4
+                }
+              }
+            }
+          ],
+          "obfuscator": false
+        },
+        "render_client_present": true,
+        "allow_streaming": true,
+        "require_render_client": true,
+        "expected": [
+          {
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {
+              "sampling_params": {
+                "max_tokens": 10
+              }
+            }
+          },
+          {
+            "prompt_token_ids": [
+              7
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {
+              "sampling_params": {
+                "max_tokens": 4
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "select-local-source-rejected",
+        "info": {
+          "api": "/v1/chat/completions",
+          "request": {},
+          "requests": [
+            {
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "engine_prompt_token_ids": null,
+              "tokenizer_source": "local",
+              "metadata": {}
+            }
+          ],
+          "obfuscator": false
+        },
+        "render_client_present": true,
+        "allow_streaming": true,
+        "require_render_client": true,
+        "expected": []
+      },
+      {
+        "name": "select-unknown-api",
+        "info": {
+          "api": "/v1/unknown",
+          "request": {},
+          "requests": [
+            {
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "engine_prompt_token_ids": null,
+              "tokenizer_source": "render",
+              "metadata": {
+                "sampling_params": {
+                  "max_tokens": 10
+                }
+              }
+            }
+          ],
+          "obfuscator": false
+        },
+        "render_client_present": true,
+        "allow_streaming": true,
+        "require_render_client": true,
+        "expected": []
+      },
+      {
+        "name": "select-without-required-client",
+        "info": {
+          "api": "/v1/chat/completions",
+          "request": {},
+          "requests": [
+            {
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "engine_prompt_token_ids": null,
+              "tokenizer_source": "render",
+              "metadata": {
+                "sampling_params": {
+                  "max_tokens": 10
+                }
+              }
+            }
+          ],
+          "obfuscator": false
+        },
+        "render_client_present": false,
+        "allow_streaming": true,
+        "require_render_client": false,
+        "expected": [
+          {
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {
+              "sampling_params": {
+                "max_tokens": 10
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "retry": [
+      {
+        "name": "retry-reduces-output-budget",
+        "info": {
+          "api": "/v1/chat/completions",
+          "request": {},
+          "requests": [
+            {
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "engine_prompt_token_ids": null,
+              "tokenizer_source": "render",
+              "metadata": {
+                "sampling_params": {
+                  "max_tokens": 10
+                }
+              }
+            }
+          ],
+          "obfuscator": false
+        },
+        "cached_output_tokens": 3,
+        "prompt_token_ids": [
+          9,
+          10
+        ],
+        "expected": [
+          {
+            "prompt_token_ids": [
+              9,
+              10
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {
+              "sampling_params": {
+                "max_tokens": 7
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "retry-clamps-to-one",
+        "info": {
+          "api": "/v1/chat/completions",
+          "request": {},
+          "requests": [
+            {
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "engine_prompt_token_ids": null,
+              "tokenizer_source": "render",
+              "metadata": {
+                "sampling_params": {
+                  "max_tokens": 1
+                }
+              }
+            }
+          ],
+          "obfuscator": false
+        },
+        "cached_output_tokens": 5,
+        "prompt_token_ids": [
+          9,
+          10
+        ],
+        "expected": [
+          {
+            "prompt_token_ids": [
+              9,
+              10
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {
+              "sampling_params": {
+                "max_tokens": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "retry-ignores-invalid-max-tokens",
+        "info": {
+          "api": "/v1/chat/completions",
+          "request": {},
+          "requests": [
+            {
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "engine_prompt_token_ids": null,
+              "tokenizer_source": "render",
+              "metadata": {
+                "sampling_params": {
+                  "max_tokens": "abc"
+                }
+              }
+            }
+          ],
+          "obfuscator": false
+        },
+        "cached_output_tokens": 2,
+        "prompt_token_ids": [
+          9,
+          10
+        ],
+        "expected": [
+          {
+            "prompt_token_ids": [
+              9,
+              10
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {
+              "sampling_params": {
+                "max_tokens": "abc"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "retry-obfuscates-replay-prompt",
+        "info": {
+          "api": "/v1/chat/completions",
+          "request": {},
+          "requests": [
+            {
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "engine_prompt_token_ids": null,
+              "tokenizer_source": "render",
+              "metadata": {
+                "sampling_params": {
+                  "max_tokens": 8
+                }
+              }
+            }
+          ],
+          "obfuscator": true
+        },
+        "cached_output_tokens": 2,
+        "prompt_token_ids": [
+          9,
+          10
+        ],
+        "expected": [
+          {
+            "prompt_token_ids": [
+              9,
+              10
+            ],
+            "engine_prompt_token_ids": [
+              109,
+              110
+            ],
+            "tokenizer_source": "render",
+            "metadata": {
+              "sampling_params": {
+                "max_tokens": 6
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "retry-batch-rejected",
+        "info": {
+          "api": "/v1/completions",
+          "request": {},
+          "requests": [
+            {
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "engine_prompt_token_ids": null,
+              "tokenizer_source": "render",
+              "metadata": {
+                "sampling_params": {
+                  "max_tokens": 10
+                }
+              }
+            },
+            {
+              "prompt_token_ids": [
+                7
+              ],
+              "engine_prompt_token_ids": null,
+              "tokenizer_source": "render",
+              "metadata": {
+                "sampling_params": {
+                  "max_tokens": 4
+                }
+              }
+            }
+          ],
+          "obfuscator": false
+        },
+        "cached_output_tokens": 1,
+        "prompt_token_ids": [
+          9
+        ],
+        "expected": []
+      }
+    ],
+    "request_ids": [
+      {
+        "request_id": "rid",
+        "prompt_index": null,
+        "attempt_seq": null,
+        "generation": null,
+        "expected": "rid"
+      },
+      {
+        "request_id": "rid",
+        "prompt_index": null,
+        "attempt_seq": null,
+        "generation": 1,
+        "expected": "rid#g1"
+      },
+      {
+        "request_id": "rid",
+        "prompt_index": null,
+        "attempt_seq": 2,
+        "generation": null,
+        "expected": "rid#a2"
+      },
+      {
+        "request_id": "rid",
+        "prompt_index": null,
+        "attempt_seq": 2,
+        "generation": 1,
+        "expected": "rid#a2#g1"
+      },
+      {
+        "request_id": "rid",
+        "prompt_index": 0,
+        "attempt_seq": null,
+        "generation": null,
+        "expected": "rid#p0"
+      },
+      {
+        "request_id": "rid",
+        "prompt_index": 0,
+        "attempt_seq": null,
+        "generation": 1,
+        "expected": "rid#g1#p0"
+      },
+      {
+        "request_id": "rid",
+        "prompt_index": 0,
+        "attempt_seq": 2,
+        "generation": null,
+        "expected": "rid#a2#p0"
+      },
+      {
+        "request_id": "rid",
+        "prompt_index": 0,
+        "attempt_seq": 2,
+        "generation": 1,
+        "expected": "rid#a2#g1#p0"
+      },
+      {
+        "request_id": "rid",
+        "prompt_index": 3,
+        "attempt_seq": null,
+        "generation": null,
+        "expected": "rid#p3"
+      },
+      {
+        "request_id": "rid",
+        "prompt_index": 3,
+        "attempt_seq": null,
+        "generation": 1,
+        "expected": "rid#g1#p3"
+      },
+      {
+        "request_id": "rid",
+        "prompt_index": 3,
+        "attempt_seq": 2,
+        "generation": null,
+        "expected": "rid#a2#p3"
+      },
+      {
+        "request_id": "rid",
+        "prompt_index": 3,
+        "attempt_seq": 2,
+        "generation": 1,
+        "expected": "rid#a2#g1#p3"
+      }
+    ],
+    "parse_ids": [
+      {
+        "input": "plain-id",
+        "expected": {
+          "request_id": "plain-id",
+          "attempt_seq": null,
+          "generation": null,
+          "prompt_index": null
+        }
+      },
+      {
+        "input": "rid#a2#g1#p3",
+        "expected": {
+          "request_id": "rid",
+          "attempt_seq": 2,
+          "generation": 1,
+          "prompt_index": 3
+        }
+      },
+      {
+        "input": "rid#p0#p1",
+        "expected": {
+          "request_id": "rid#p0",
+          "attempt_seq": null,
+          "generation": null,
+          "prompt_index": 1
+        }
+      },
+      {
+        "input": "rid#p",
+        "expected": {
+          "request_id": "rid#p",
+          "attempt_seq": null,
+          "generation": null,
+          "prompt_index": null
+        }
+      },
+      {
+        "input": "rid#p1#g2#a3",
+        "expected": {
+          "request_id": "rid#p1#g2",
+          "attempt_seq": 3,
+          "generation": null,
+          "prompt_index": null
+        }
+      },
+      {
+        "input": "  padded-id  ",
+        "expected": {
+          "request_id": "  padded-id  ",
+          "attempt_seq": null,
+          "generation": null,
+          "prompt_index": null
+        }
+      },
+      {
+        "input": "x#a12#g0#p7",
+        "expected": {
+          "request_id": "x",
+          "attempt_seq": 12,
+          "generation": 0,
+          "prompt_index": 7
+        }
+      }
+    ],
+    "response_ready": {
+      "marks": [
+        0,
+        2,
+        1,
+        1
+      ],
+      "expected": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "fired": 1
+    },
+    "unsupported": [
+      {
+        "status_code": 404,
+        "expected": true
+      },
+      {
+        "status_code": 501,
+        "expected": true
+      },
+      {
+        "status_code": 400,
+        "expected": false
+      },
+      {
+        "status_code": 500,
+        "expected": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,677 @@
+{
+  "schema": 1,
+  "python_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "preprocess": {
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "你好，世界"
+          },
+          {
+            "type": "input_text",
+            "text": "hello <|im_start|>"
+          },
+          {
+            "type": "image_url",
+            "image_url": {
+              "url": "u"
+            }
+          }
+        ],
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "f",
+              "arguments": "{\"a\": 1}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": [
+          {
+            "type": "text",
+            "text": "ok"
+          },
+          {
+            "type": "text",
+            "text": "done"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "tool_calls": []
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "parameters": {
+            "type": "object"
+          },
+          "description": "desc",
+          "name": "tool",
+          "extra": [
+            1,
+            2
+          ]
+        }
+      }
+    ],
+    "standard_messages": [
+      {
+        "role": "user",
+        "content": "你好，世界\nhello <|im_start|>\n[Unsupported image_url]",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "f",
+              "arguments": {
+                "a": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "ok\ndone"
+      },
+      {
+        "role": "assistant"
+      }
+    ],
+    "dsv4_messages": [
+      {
+        "role": "user",
+        "content": "你好，世界\nhello <|im_start|>\n[Unsupported image_url]",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "f",
+              "arguments": {
+                "a": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "ok\ndone"
+      },
+      {
+        "role": "assistant"
+      }
+    ],
+    "dsv4_tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "tool",
+          "description": "desc",
+          "parameters": {
+            "type": "object"
+          },
+          "extra": [
+            1,
+            2
+          ]
+        }
+      }
+    ],
+    "preprocess_input_messages": [
+      {
+        "role": "user",
+        "content": "你好，世界\nhello <|im_start|>\n[Unsupported image_url]",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "f",
+              "arguments": {
+                "a": 1
+              }
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "ok\ndone"
+      },
+      {
+        "role": "assistant"
+      }
+    ],
+    "preprocess_input_tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "tool",
+          "description": "desc",
+          "parameters": {
+            "type": "object"
+          },
+          "extra": [
+            1,
+            2
+          ]
+        }
+      }
+    ]
+  },
+  "kwargs": [
+    {
+      "req_data": null,
+      "standard_tokenize": {
+        "add_generation_prompt": true,
+        "tokenize": true,
+        "return_dict": false
+      },
+      "standard_no_tokenize": {
+        "add_generation_prompt": true,
+        "tokenize": false
+      },
+      "dsv4": {
+        "tokenize": true,
+        "drop_thinking": true
+      }
+    },
+    {
+      "req_data": {},
+      "standard_tokenize": {
+        "add_generation_prompt": true,
+        "tokenize": true,
+        "return_dict": false
+      },
+      "standard_no_tokenize": {
+        "add_generation_prompt": true,
+        "tokenize": false
+      },
+      "dsv4": {
+        "tokenize": true,
+        "drop_thinking": true
+      }
+    },
+    {
+      "req_data": {
+        "add_generation_prompt": false,
+        "continue_final_message": true,
+        "reasoning_effort": "high",
+        "thinking": {
+          "type": "disabled"
+        },
+        "documents": [
+          {
+            "id": 1
+          }
+        ],
+        "chat_template_kwargs": {
+          "foo": 1,
+          "tokenize": false,
+          "tools": []
+        }
+      },
+      "standard_tokenize": {
+        "add_generation_prompt": false,
+        "tokenize": true,
+        "return_dict": false,
+        "continue_final_message": true,
+        "documents": [
+          {
+            "id": 1
+          }
+        ],
+        "foo": 1,
+        "reasoning_effort": "high",
+        "enable_thinking": true
+      },
+      "standard_no_tokenize": {
+        "add_generation_prompt": false,
+        "tokenize": false,
+        "continue_final_message": true,
+        "documents": [
+          {
+            "id": 1
+          }
+        ],
+        "foo": 1,
+        "reasoning_effort": "high",
+        "enable_thinking": true
+      },
+      "dsv4": {
+        "tokenize": false,
+        "drop_thinking": true,
+        "reasoning_effort": "high",
+        "foo": 1,
+        "tools": [],
+        "enable_thinking": true
+      }
+    },
+    {
+      "req_data": {
+        "reasoning_effort": "none",
+        "chat_template_kwargs": {
+          "foo": "bar"
+        }
+      },
+      "standard_tokenize": {
+        "add_generation_prompt": true,
+        "tokenize": true,
+        "return_dict": false,
+        "foo": "bar",
+        "reasoning_effort": "none",
+        "enable_thinking": false
+      },
+      "standard_no_tokenize": {
+        "add_generation_prompt": true,
+        "tokenize": false,
+        "foo": "bar",
+        "reasoning_effort": "none",
+        "enable_thinking": false
+      },
+      "dsv4": {
+        "tokenize": true,
+        "drop_thinking": true,
+        "reasoning_effort": "none",
+        "foo": "bar",
+        "enable_thinking": false
+      }
+    }
+  ],
+  "dsv4_markers": [
+    {
+      "engine_type": "vllm",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "你好，世界"
+            },
+            {
+              "type": "input_text",
+              "text": "hello <|im_start|>"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "u"
+              }
+            }
+          ],
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{\"a\": 1}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": [
+            {
+              "type": "text",
+              "text": "ok"
+            },
+            {
+              "type": "text",
+              "text": "done"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "parameters": {
+              "type": "object"
+            },
+            "description": "desc",
+            "name": "tool",
+            "extra": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "expected_text": "<｜User｜>你好，世界\nhello <|im_start|>\n[Unsupported image_url]<｜User｜>ok\ndone<｜Assistant｜><｜end▁of▁sentence｜>",
+      "expected_ids": [
+        60,
+        65372,
+        85,
+        115,
+        101,
+        114,
+        65372,
+        62,
+        20320,
+        22909,
+        65292,
+        19990,
+        30028,
+        10,
+        104,
+        101,
+        108,
+        108,
+        111,
+        32,
+        60,
+        124,
+        105,
+        109,
+        95,
+        115,
+        116,
+        97,
+        114,
+        116,
+        124,
+        62,
+        10,
+        91,
+        85,
+        110,
+        115,
+        117,
+        112,
+        112,
+        111,
+        114,
+        116,
+        101,
+        100,
+        32,
+        105,
+        109,
+        97,
+        103,
+        101,
+        95,
+        117,
+        114,
+        108,
+        93,
+        60,
+        65372,
+        85,
+        115,
+        101,
+        114,
+        65372,
+        62,
+        111,
+        107,
+        10,
+        100,
+        111,
+        110,
+        101,
+        60,
+        65372,
+        65,
+        115,
+        115,
+        105,
+        115,
+        116,
+        97,
+        110,
+        116,
+        65372,
+        62,
+        60,
+        65372,
+        101,
+        110,
+        100,
+        9601,
+        111,
+        102,
+        9601,
+        115,
+        101,
+        110,
+        116,
+        101,
+        110,
+        99,
+        101,
+        65372,
+        62
+      ]
+    },
+    {
+      "engine_type": "sglang",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "你好，世界"
+            },
+            {
+              "type": "input_text",
+              "text": "hello <|im_start|>"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "u"
+              }
+            }
+          ],
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "f",
+                "arguments": "{\"a\": 1}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": [
+            {
+              "type": "text",
+              "text": "ok"
+            },
+            {
+              "type": "text",
+              "text": "done"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "tool_calls": []
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "parameters": {
+              "type": "object"
+            },
+            "description": "desc",
+            "name": "tool",
+            "extra": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "expected_text": "<｜begin▁of▁sentence｜><｜User｜>你好，世界\nhello <|im_start|>\n[Unsupported image_url]<｜User｜>ok\ndone<｜Assistant｜></think><｜end▁of▁sentence｜>",
+      "expected_ids": [
+        60,
+        65372,
+        98,
+        101,
+        103,
+        105,
+        110,
+        9601,
+        111,
+        102,
+        9601,
+        115,
+        101,
+        110,
+        116,
+        101,
+        110,
+        99,
+        101,
+        65372,
+        62,
+        60,
+        65372,
+        85,
+        115,
+        101,
+        114,
+        65372,
+        62,
+        20320,
+        22909,
+        65292,
+        19990,
+        30028,
+        10,
+        104,
+        101,
+        108,
+        108,
+        111,
+        32,
+        60,
+        124,
+        105,
+        109,
+        95,
+        115,
+        116,
+        97,
+        114,
+        116,
+        124,
+        62,
+        10,
+        91,
+        85,
+        110,
+        115,
+        117,
+        112,
+        112,
+        111,
+        114,
+        116,
+        101,
+        100,
+        32,
+        105,
+        109,
+        97,
+        103,
+        101,
+        95,
+        117,
+        114,
+        108,
+        93,
+        60,
+        65372,
+        85,
+        115,
+        101,
+        114,
+        65372,
+        62,
+        111,
+        107,
+        10,
+        100,
+        111,
+        110,
+        101,
+        60,
+        65372,
+        65,
+        115,
+        115,
+        105,
+        115,
+        116,
+        97,
+        110,
+        116,
+        65372,
+        62,
+        60,
+        47,
+        116,
+        104,
+        105,
+        110,
+        107,
+        62,
+        60,
+        65372,
+        101,
+        110,
+        100,
+        9601,
+        111,
+        102,
+        9601,
+        115,
+        101,
+        110,
+        116,
+        101,
+        110,
+        99,
+        101,
+        65372,
+        62
+      ]
+    }
+  ],
+  "special_tokens": {
+    "user": "<｜User｜>",
+    "assistant": "<｜Assistant｜>",
+    "eos": "<｜end▁of▁sentence｜>"
+  },
+  "trust_remote_code": {
+    "unsupported": true,
+    "error": "trust_remote_code=true is not supported by the Rust tokenizer path; provide a model directory whose tokenizer loads without remote code (PLAN p13 / A-07)",
+    "python_reference": "transformers.AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)"
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "phase": "p8",
+  "reference": "motor/controller/core/instance_manager.py:InstanceManager.transitions",
+  "python_reference_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "transition_count": 19,
+  "states": [
+    "initial",
+    "inactive",
+    "active",
+    "paused",
+    "deleted"
+  ],
+  "events": [
+    "instance_init",
+    "instance_heartbeat_timeout",
+    "instance_normal",
+    "instance_abnormal",
+    "instance_paused",
+    "instance_resumed"
+  ],
+  "transitions": [
+    {
+      "from": "initial",
+      "event": "instance_init",
+      "to": "initial"
+    },
+    {
+      "from": "initial",
+      "event": "instance_normal",
+      "to": "active"
+    },
+    {
+      "from": "initial",
+      "event": "instance_abnormal",
+      "to": "inactive"
+    },
+    {
+      "from": "initial",
+      "event": "instance_heartbeat_timeout",
+      "to": "deleted"
+    },
+    {
+      "from": "active",
+      "event": "instance_normal",
+      "to": "active"
+    },
+    {
+      "from": "active",
+      "event": "instance_heartbeat_timeout",
+      "to": "inactive"
+    },
+    {
+      "from": "active",
+      "event": "instance_abnormal",
+      "to": "inactive"
+    },
+    {
+      "from": "inactive",
+      "event": "instance_abnormal",
+      "to": "inactive"
+    },
+    {
+      "from": "inactive",
+      "event": "instance_normal",
+      "to": "active"
+    },
+    {
+      "from": "inactive",
+      "event": "instance_init",
+      "to": "initial"
+    },
+    {
+      "from": "inactive",
+      "event": "instance_heartbeat_timeout",
+      "to": "deleted"
+    },
+    {
+      "from": "active",
+      "event": "instance_paused",
+      "to": "paused"
+    },
+    {
+      "from": "inactive",
+      "event": "instance_paused",
+      "to": "paused"
+    },
+    {
+      "from": "initial",
+      "event": "instance_paused",
+      "to": "paused"
+    },
+    {
+      "from": "paused",
+      "event": "instance_paused",
+      "to": "paused"
+    },
+    {
+      "from": "paused",
+      "event": "instance_resumed",
+      "to": "active"
+    },
+    {
+      "from": "paused",
+      "event": "instance_normal",
+      "to": "active"
+    },
+    {
+      "from": "paused",
+      "event": "instance_heartbeat_timeout",
+      "to": "deleted"
+    },
+    {
+      "from": "paused",
+      "event": "instance_abnormal",
+      "to": "inactive"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "provenance": {
+    "source": [
+      "motor/coordinator/scheduler/runtime/dp_stats.py"
+    ],
+    "git_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+    "generator": "scripts/gen_p12_batch2_goldens.py"
+  },
+  "window_sec": 60,
+  "worker_index": 2,
+  "emitted_lines": [
+    "dp_stats instance=10 dp_rank=0 requests=2 active_tokens=1.5 worker=2",
+    "dp_stats instance=7 dp_rank=2 requests=0 active_tokens=2.0 worker=2",
+    "dp_stats instance=9 dp_rank=1 requests=1 active_tokens=0.0 worker=2",
+    "dp_stats instance=10 dp_rank=0 requests=0 active_tokens=1.5 worker=2",
+    "dp_stats instance=9 dp_rank=1 requests=0 active_tokens=0.0 worker=2",
+    "dp_stats instance=10 dp_rank=0 requests=1 active_tokens=1.5 worker=2"
+  ],
+  "disabled_emitted_lines": null,
+  "max_tracked_keys": 4096,
+  "default_window_sec": 60
+}

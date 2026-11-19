@@ -23,5 +23,17 @@ else
     role=$2
 fi
 
-# Execute probe
-python3 "$CONFIGMAP_PATH/probe.py" "$role" "$probe_type"
+# Execute probe (p20: Rust binary is the default; MOTOR_RUNTIME_DEPLOYER=python
+# keeps the reference implementation available for rollback).
+if [ "${MOTOR_RUNTIME_DEPLOYER:-rust}" = "python" ]; then
+    exec python3 -I "${MOTOR_DEPLOYER_PY_ROOT:-/opt/motor/examples/deployer}/probe/probe.py" "$role" "$probe_type"
+fi
+if command -v motor-probe >/dev/null 2>&1; then
+    exec motor-probe "$role" "$probe_type"
+fi
+probe_bin="${MOTOR_RUNTIME_BIN_DIR:-/usr/local/bin}/motor-probe"
+if [ -x "$probe_bin" ]; then
+    exec "$probe_bin" "$role" "$probe_type"
+fi
+echo "probe.sh: motor-probe was not found" >&2
+exit 1

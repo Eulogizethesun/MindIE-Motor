@@ -51,6 +51,10 @@ pub(crate) use vllm::{
     apply_vllm_event, is_main_attention_kind, parse_vllm_batch, VllmEvent, VllmEventMap,
 };
 
+// Public golden-fixture surface (p7 `vllm_event_map_golden`). Keep the
+// internal map/decoder private; only the normalized view is exported.
+pub use vllm::{decode_vllm_event_batch, DecodedVllmBatch, DecodedVllmEvent};
+
 // Re-export types and functions needed by tests via `use super::*`.
 // Some are only consumed in test code; the `allow` prevents lib-build warnings.
 #[allow(unused_imports)]

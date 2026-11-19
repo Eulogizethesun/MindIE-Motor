@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "phase": "p20",
+  "description": "Startup-path asset inventory (PLAN §p20 细节 batch A). Every Python asset on the deployer startup path is classified as rust-bin, a17-exempt or p22-delete with a named owner. The ConfigMap .py set must equal fixtures/a17-exempt-path-set.txt.",
+  "assets": [
+    {
+      "path": "examples/deployer/probe/probe.sh",
+      "action": "rust-bin",
+      "owner": "p20: motor-probe",
+      "note": "Kubernetes exec hooks call probe.sh; the script execs motor-probe (MOTOR_RUNTIME_DEPLOYER=python keeps the rollback entry)."
+    },
+    {
+      "path": "examples/deployer/probe/probe.py",
+      "action": "p22-delete",
+      "owner": "p22",
+      "note": "Reference implementation; removed from the ConfigMap in p20 and deleted at cutover."
+    },
+    {
+      "path": "examples/deployer/prestop/prestop.sh",
+      "action": "rust-bin",
+      "owner": "p20: motor-prestop",
+      "note": "lifecycle.preStop calls prestop.sh; the script execs motor-prestop."
+    },
+    {
+      "path": "examples/deployer/prestop/prestop.py",
+      "action": "p22-delete",
+      "owner": "p22",
+      "note": "Reference implementation; rollback leg runs it from the repository."
+    },
+    {
+      "path": "examples/deployer/startup/common.sh",
+      "action": "rust-bin",
+      "owner": "p20: motor-tools",
+      "note": "Call points (hccl ranktable, mooncake pool config, hardware_type, patch_apply) now invoke motor-tools."
+    },
+    {
+      "path": "examples/deployer/startup/instance_config.py",
+      "action": "rust-bin",
+      "owner": "p20: motor-tools instance-config",
+      "note": "Per-instance config/marker and env adapters; a *.py override keeps the reference for rollback."
+    },
+    {
+      "path": "examples/deployer/startup/hccl_tools.py",
+      "action": "rust-bin",
+      "owner": "p20: motor-tools hccl-tools",
+      "note": "CANN ranktable assembly; command execution stays a hardware probe (not-proven on host/live users)."
+    },
+    {
+      "path": "examples/deployer/startup/set_env_docker.py",
+      "action": "rust-bin",
+      "owner": "p20: motor-tools set-env",
+      "note": "ConfigMap environment renderer; prepare_utils invokes motor-tools instead of importing the module."
+    },
+    {
+      "path": "examples/deployer/startup/roles/kv_store_backends/mooncake/mooncake_config.py",
+      "action": "rust-bin",
+      "owner": "p20: motor-tools mooncake-config",
+      "note": "Store/conductor JSON rewrite; the mooncake process itself stays a third-party payload (A36)."
+    },
+    {
+      "path": "examples/deployer/startup/roles/kv_store_backends/memcache/memcache_meta_service.py",
+      "action": "a17-exempt",
+      "owner": "A17: memcache_hybrid payload",
+      "note": "Imports the third-party memcache_hybrid MetaService; exact argv python3 <configmap>/kv_store_backends.memcache.memcache_meta_service.py, enabled only for KV_STORE_BACKEND=memcache."
+    },
+    {
+      "path": "examples/deployer/startup/roles/render.sh",
+      "action": "rust-bin",
+      "owner": "p20: motor-tools render",
+      "note": "exec_render_in_place is build_render_exec_argv + execvp; the Rust tool keeps the same env/argv."
+    },
+    {
+      "path": "examples/deployer/startup/roles/kv_conductor.sh",
+      "action": "rust-bin",
+      "owner": "p22 install state: /usr/local/bin/motor-kv-conductor",
+      "note": "p20 asserts the emitted path and the wheel ELF --version; p20 does not install into /usr/local/bin."
+    },
+    {
+      "path": "examples/deployer/startup/roles/controller.sh",
+      "action": "rust-bin",
+      "owner": "p20: scripts/motor-run --component controller",
+      "note": "Role scripts emit only the dispatcher (A16)."
+    },
+    {
+      "path": "examples/deployer/startup/roles/coordinator.sh",
+      "action": "rust-bin",
+      "owner": "p20: scripts/motor-run --component coordinator",
+      "note": "Role scripts emit only the dispatcher (A16)."
+    },
+    {
+      "path": "examples/deployer/startup/roles/coordinator_controller.sh",
+      "action": "rust-bin",
+      "owner": "p20: scripts/motor-run --component coordinator|controller",
+      "note": "Role scripts emit only the dispatcher (A16)."
+    },
+    {
+      "path": "examples/deployer/startup/roles/engine.sh",
+      "action": "rust-bin",
+      "owner": "p20: scripts/motor-run --component node-manager",
+      "note": "Role scripts emit only the dispatcher (A16)."
+    },
+    {
+      "path": "examples/deployer/startup/roles/all_combine_in_single_container.sh",
+      "action": "rust-bin",
+      "owner": "p20: scripts/motor-run --component coordinator|controller|node-manager",
+      "note": "Role scripts emit only the dispatcher (A16)."
+    }
+  ]
+}

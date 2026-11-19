@@ -1,0 +1,142 @@
+{
+  "provenance": {
+    "source": [
+      "motor/coordinator/scheduler/runtime/agent_hint_lifecycle.py"
+    ],
+    "git_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+    "generator": "scripts/gen_p12_batch2_goldens.py"
+  },
+  "bodies": {
+    "offload:session": {
+      "model": "m",
+      "messages": [
+        {
+          "role": "user",
+          "content": ""
+        }
+      ],
+      "max_tokens": 1,
+      "agent_hint": {
+        "session_id": "sid-1",
+        "context_management": {
+          "manage_request": true,
+          "edits": [
+            {
+              "type": "offload",
+              "target": "session"
+            }
+          ]
+        }
+      }
+    },
+    "prefetch:session": {
+      "model": "m",
+      "messages": [
+        {
+          "role": "user",
+          "content": ""
+        }
+      ],
+      "max_tokens": 1,
+      "agent_hint": {
+        "session_id": "sid-1",
+        "context_management": {
+          "manage_request": true,
+          "edits": [
+            {
+              "type": "prefetch",
+              "target": "session"
+            }
+          ]
+        }
+      }
+    },
+    "evict:messages": {
+      "model": "m",
+      "messages": [
+        {
+          "role": "user",
+          "content": ""
+        }
+      ],
+      "max_tokens": 1,
+      "agent_hint": {
+        "session_id": "sid-1",
+        "context_management": {
+          "manage_request": true,
+          "edits": [
+            {
+              "type": "evict",
+              "target": "messages",
+              "block_start": 4,
+              "block_end": 9
+            }
+          ]
+        }
+      }
+    }
+  },
+  "summary": {
+    "mixed": [
+      1,
+      1
+    ],
+    "empty": [
+      0,
+      0
+    ],
+    "none": [
+      0,
+      0
+    ]
+  },
+  "record_state_mapping": {
+    "pause": "idle",
+    "tool": "idle",
+    "suspend": "idle",
+    "resume": "resident",
+    "running": "resident",
+    "finalize": "finalized",
+    "bogus": "unknown"
+  },
+  "scenario": {
+    "calls": [
+      [
+        "s1",
+        "evict"
+      ]
+    ],
+    "timer_calls": [
+      [
+        "s2",
+        "offload"
+      ],
+      [
+        "s2",
+        "prefetch"
+      ]
+    ],
+    "stats_no_timer": {
+      "evict_total": 1,
+      "offload_total": 0,
+      "prefetch_total": 0,
+      "edit_success": 1,
+      "edit_fail": 0,
+      "send_fail": 0,
+      "gate_skip": 0,
+      "queue_full": 0,
+      "epoch_revive": 1
+    },
+    "stats_timer": {
+      "evict_total": 0,
+      "offload_total": 1,
+      "prefetch_total": 1,
+      "edit_success": 2,
+      "edit_fail": 0,
+      "send_fail": 0,
+      "gate_skip": 0,
+      "queue_full": 0,
+      "epoch_revive": 0
+    }
+  }
+}

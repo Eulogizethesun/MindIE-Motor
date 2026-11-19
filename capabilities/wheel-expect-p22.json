@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "description": "p22 pure-data wheel layout. Consumed by scripts/wheel_gate.sh (exact members + forbidden suffixes) and tools/deploy/check_wheel_layout_p22.py (setup.py packages=[]/no find_packages + forbidden member prefixes).",
+  "required_members": [
+    "motor-3.1.0.data/scripts/motor-kv-conductor",
+    "motor-3.1.0.data/scripts/motor-node-manager",
+    "motor-3.1.0.data/scripts/motor-kv-shim",
+    "motor-3.1.0.data/scripts/motor-controller",
+    "motor-3.1.0.data/scripts/motor-coordinator",
+    "motor-3.1.0.data/scripts/motor-register",
+    "motor-3.1.0.data/scripts/motor-deploy",
+    "motor-3.1.0.data/scripts/motor-probe",
+    "motor-3.1.0.data/scripts/motor-prestop",
+    "motor-3.1.0.data/scripts/motor-tools"
+  ],
+  "forbidden_member_prefixes": [
+    "motor/"
+  ],
+  "forbidden_members": [],
+  "forbidden_suffixes": [
+    ".py"
+  ],
+  "required_suffixes": [],
+  "notes": [
+    "p22 (PLAN §p22 细节 / A11): setup.py keeps name=\"motor\" with packages=[] and ships every motor-* ELF through scripts=[...]. The exact wheel member path is <distribution>-<version>.data/scripts/<binary> (setuptools bdist_wheel layout), hence the 3.1.0 literal.",
+    "p22 does NOT inherit the p0 member paths (motor/<component>/bin/motor-*): that layout creates a real motor/ directory in site-packages, and a PEP 420 namespace package makes `import motor` succeed falsely. A wheel carrying any motor/ member is rejected by check_wheel_layout_p22.py.",
+    "forbidden_suffixes [\".py\"] is the p0 A11 forbidden_suffixes reader: no Python module may be shipped.",
+    "scripts/wheel_gate.sh does exact member matching only; required_members must be updated in the same commit as a version change."
+  ]
+}

@@ -1,0 +1,218 @@
+#!/bin/bash
+# Copyright (c) Huawei Technologies Co., Ltd. 2025-2026. All rights reserved.
+# MindIE is licensed under Mulan PSL v2.
+# You can use this software according to the terms and conditions of the Mulan PSL v2.
+# You may obtain a copy of Mulan PSL v2 at:
+#         http://license.coscl.org.cn/MulanPSL2
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+# See the Mulan PSL v2 for more details.
+#
+# Startup dispatcher (A8/A16/A20), p22 cutover form: the only entry is a
+# Rust binary. The Python runtime was removed in p22, so a Python runtime
+# request fails closed instead of falling back.
+#
+#   bash scripts/motor-run --component coordinator [--role daemon|obs|mgmt|infer] [--print-entry] [-- args...]
+#   bash scripts/motor-run --component controller --print-entry
+#   bash scripts/motor-run --component node-manager
+#
+# Resolution order for the runtime: MOTOR_RUNTIME_<COMPONENT> -> MOTOR_RUNTIME -> rust.
+# MOTOR_RUNTIME_STRICT=1 turns a missing Rust binary into a hard failure; the
+# default 0 warns and keeps the resolution to the Rust binary (there is no
+# Python fallback anymore, so a missing binary is still an error at exec time).
+#
+# Deployer entries (motor-deploy / motor-probe / motor-prestop) do NOT go through
+# this dispatcher (A8); p19/p20 replace them directly.
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "${ROOT}"
+
+COMPONENT=""
+ROLE="rust"
+PRINT_ENTRY="false"
+EXTRA=()
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --component)
+            COMPONENT="${2:?--component requires a name}"
+            shift 2
+            ;;
+        --component=*)
+            COMPONENT="${1#--component=}"
+            shift
+            ;;
+        --role)
+            ROLE="${2:?--role requires a value}"
+            shift 2
+            ;;
+        --role=*)
+            ROLE="${1#--role=}"
+            shift
+            ;;
+        --print-entry)
+            PRINT_ENTRY="true"
+            shift
+            ;;
+        --)
+            shift
+            EXTRA=("$@")
+            break
+            ;;
+        --help | -h)
+            sed -n '11,24p' "${BASH_SOURCE[0]}"
+            exit 0
+            ;;
+        *)
+            echo "motor-run: unknown argument: $1" >&2
+            exit 2
+            ;;
+    esac
+done
+
+case "${COMPONENT}" in
+    coordinator) COMPONENT_ENV="MOTOR_RUNTIME_COORDINATOR" ;;
+    controller) COMPONENT_ENV="MOTOR_RUNTIME_CONTROLLER" ;;
+    node-manager) COMPONENT_ENV="MOTOR_RUNTIME_NODEMANAGER" ;;
+    "")
+        echo "motor-run: --component is required (coordinator|controller|node-manager)" >&2
+        exit 2
+        ;;
+    *)
+        echo "motor-run: unknown component: ${COMPONENT}" >&2
+        exit 2
+        ;;
+esac
+
+case "${ROLE}" in
+    rust | daemon | obs | mgmt | infer) ;;
+    python)
+        echo "motor-run: the python runtime was removed by the p22 cutover; use rust" >&2
+        exit 2
+        ;;
+    *)
+        echo "motor-run: --role must be rust|daemon|obs|mgmt|infer, got ${ROLE}" >&2
+        exit 2
+        ;;
+esac
+
+if [[ "${COMPONENT}" != "coordinator" && "${ROLE}" != "rust" ]]; then
+    echo "motor-run: --role only applies to the coordinator" >&2
+    exit 2
+fi
+
+# A8 single source: a coordinator role may only flip per
+# `coordinator_role_entries[<role>].rust` in the frozen dispatcher table.
+# Unregistered roles/components fail closed instead of guessing. The table is
+# read with awk so the startup path never needs a Python interpreter.
+if [[ "${COMPONENT}" == "coordinator" && "${ROLE}" != "rust" ]]; then
+    role_entry="$(awk -v role="${ROLE}" '
+        $0 ~ "\"" role "\"[[:space:]]*:" { inside = 1 }
+        inside && /"rust"[[:space:]]*:/ {
+            sub(/.*"rust"[[:space:]]*:[[:space:]]*"/, "")
+            sub(/".*/, "")
+            print
+            exit
+        }
+    ' capabilities/runtime-dispatch.json)"
+    case "${ROLE}:${role_entry}" in
+        daemon:rust_bin | obs:role_adapter_rust | mgmt:role_adapter_rust | infer:role_adapter_rust) ;;
+        *)
+            echo "motor-run: role ${ROLE} is not registered for a rust entry in capabilities/runtime-dispatch.json" >&2
+            exit 2
+            ;;
+    esac
+fi
+
+RUNTIME=""
+if [[ -n "${!COMPONENT_ENV:-}" ]]; then
+    RUNTIME="${!COMPONENT_ENV}"
+elif [[ -n "${MOTOR_RUNTIME:-}" ]]; then
+    RUNTIME="${MOTOR_RUNTIME}"
+else
+    RUNTIME="rust"
+fi
+case "${RUNTIME}" in
+    rust) ;;
+    python)
+        echo "motor-run: the python runtime was removed by the p22 cutover; set ${COMPONENT_ENV}=rust" >&2
+        exit 2
+        ;;
+    *)
+        echo "motor-run: runtime must be rust, got ${RUNTIME}" >&2
+        exit 2
+        ;;
+esac
+
+STRICT="${MOTOR_RUNTIME_STRICT:-0}"
+case "${STRICT}" in
+    0 | 1) ;;
+    *)
+        echo "motor-run: MOTOR_RUNTIME_STRICT must be 0 or 1, got ${STRICT}" >&2
+        exit 2
+        ;;
+esac
+
+case "${COMPONENT}" in
+    coordinator) RUST_BIN_NAME="motor-coordinator" ;;
+    controller) RUST_BIN_NAME="motor-controller" ;;
+    node-manager) RUST_BIN_NAME="motor-node-manager" ;;
+esac
+
+find_rust_bin() {
+    local name="$1"
+    local dir
+    local candidate
+    local suffix=""
+    if [[ "$(uname -s 2>/dev/null || echo unknown)" == MINGW* || "$(uname -s 2>/dev/null || echo unknown)" == MSYS* ]]; then
+        suffix=".exe"
+    fi
+    local dirs=()
+    # A8: an explicitly set MOTOR_RUNTIME_BIN_DIR (even empty) is authoritative;
+    # only an unset variable falls back to the repo build directories.
+    if [[ -n "${MOTOR_RUNTIME_BIN_DIR+x}" ]]; then
+        IFS=':' read -r -a dirs <<<"${MOTOR_RUNTIME_BIN_DIR}"
+    else
+        dirs+=("/usr/local/bin" "${ROOT}/target/release" "${ROOT}/target/debug")
+    fi
+    for dir in "${dirs[@]}"; do
+        [ -n "${dir}" ] || continue
+        candidate="${dir}/${name}${suffix}"
+        if [[ -f "${candidate}" && -x "${candidate}" ]]; then
+            printf '%s\n' "${candidate}"
+            return 0
+        fi
+    done
+    return 1
+}
+
+if ! rust_bin="$(find_rust_bin "${RUST_BIN_NAME}")"; then
+    if [[ "${STRICT}" == "1" ]]; then
+        echo "motor-run: ${COMPONENT_ENV}=rust with MOTOR_RUNTIME_STRICT=1 but ${RUST_BIN_NAME} was not found" >&2
+        exit 1
+    fi
+    echo "motor-run: ${RUST_BIN_NAME} was not found; the p22 cutover has no python fallback" >&2
+    exit 1
+fi
+
+ENTRY=("${rust_bin}")
+if [[ "${COMPONENT}" == "coordinator" && "${ROLE}" =~ ^(obs|mgmt|infer)$ ]]; then
+    ENTRY+=("--role" "${ROLE}")
+fi
+
+if [[ "${PRINT_ENTRY}" == "true" ]]; then
+    printf '%s' "${ENTRY[0]}"
+    for token in "${ENTRY[@]:1}"; do
+        printf ' %s' "${token}"
+    done
+    printf '\n'
+    exit 0
+fi
+
+if [[ ${#EXTRA[@]} -gt 0 ]]; then
+    exec "${ENTRY[@]}" "${EXTRA[@]}"
+fi
+exec "${ENTRY[@]}"

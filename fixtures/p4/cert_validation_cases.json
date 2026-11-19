@@ -1,0 +1,119 @@
+{
+  "cases": [
+    {
+      "id": "ca-ok",
+      "check": "ca",
+      "expected_passed": true,
+      "path": "certs/ca.crt",
+      "expected_error": null
+    },
+    {
+      "id": "ca-other-ok",
+      "check": "ca",
+      "expected_passed": true,
+      "path": "certs/ca_other.crt",
+      "expected_error": null
+    },
+    {
+      "id": "ca-is-leaf",
+      "check": "ca",
+      "expected_passed": false,
+      "path": "certs/server.crt",
+      "expected_error": "CA flag is not found in basic constraints"
+    },
+    {
+      "id": "cert-key-ok",
+      "check": "cert_key",
+      "expected_passed": true,
+      "cert": "certs/server.crt",
+      "key": "certs/keys/server.key",
+      "ca": "certs/ca.crt",
+      "expected_error": null
+    },
+    {
+      "id": "cert-key-mismatch",
+      "check": "cert_key",
+      "expected_passed": false,
+      "cert": "certs/server.crt",
+      "key": "certs/keys/other.key",
+      "ca": "certs/ca.crt",
+      "expected_error": "Certificate and private key mismatch"
+    },
+    {
+      "id": "cert-weak-rsa",
+      "check": "cert_key",
+      "expected_passed": false,
+      "cert": "certs/weak.crt",
+      "key": "certs/keys/weak.key",
+      "ca": "certs/ca.crt",
+      "expected_error": "Insecure RSA key length, required no less than: 3072"
+    },
+    {
+      "id": "cert-expired",
+      "check": "cert_key",
+      "expected_passed": false,
+      "cert": "certs/expired.crt",
+      "key": "certs/keys/other.key",
+      "ca": "certs/ca.crt",
+      "expected_error": "Server cert expired"
+    },
+    {
+      "id": "cert-not-yet-valid",
+      "check": "cert_key",
+      "expected_passed": false,
+      "cert": "certs/not_yet_valid.crt",
+      "key": "certs/keys/other.key",
+      "ca": "certs/ca.crt",
+      "expected_error": "Server cert expired"
+    },
+    {
+      "id": "cert-ecdsa-rejected",
+      "check": "cert_key",
+      "expected_passed": false,
+      "cert": "certs/ecdsa.crt",
+      "key": "certs/keys/ecdsa.key",
+      "ca": null,
+      "expected_error": "Certificate public key must use RSA"
+    },
+    {
+      "id": "cert-wrong-ca",
+      "check": "cert_key",
+      "expected_passed": false,
+      "cert": "certs/server.crt",
+      "key": "certs/keys/server.key",
+      "ca": "certs/ca_other.crt",
+      "expected_error": "not signed by the provided CA"
+    },
+    {
+      "id": "crl-ok",
+      "check": "revoke_list",
+      "expected_passed": true,
+      "path": "certs/crl.pem",
+      "expected_error": null
+    },
+    {
+      "id": "crl-missing",
+      "check": "revoke_list",
+      "expected_passed": false,
+      "path": "certs/no-such-crl.pem",
+      "expected_error": "CRL file does not exist"
+    },
+    {
+      "id": "ca-crl-ok",
+      "check": "ca_crl",
+      "expected_passed": true,
+      "ca": "certs/ca.crt",
+      "crl": "certs/crl.pem",
+      "expected_error": null
+    },
+    {
+      "id": "ca-crl-wrong-ca",
+      "check": "ca_crl",
+      "expected_passed": false,
+      "ca": "certs/ca_other.crt",
+      "crl": "certs/crl.pem",
+      "expected_error": "is not valid for CA"
+    }
+  ],
+  "generated_at": "2024-01-01T00:00:00Z"
+}

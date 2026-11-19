@@ -1,0 +1,59 @@
+# Copyright (c) Huawei Technologies Co., Ltd. 2025-2026. All rights reserved.
+# MindIE is licensed under Mulan PSL v2.
+# You can use this software according to the terms and conditions of the Mulan PSL v2.
+# You may obtain a copy of Mulan PSL v2 at:
+#         http://license.coscl.org.cn/MulanPSL2
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+# See the Mulan PSL v2 for more details.
+
+[package]
+name = "motor-node-manager"
+description = "NodeManager main chain: management API, daemon, register/heartbeat and engine supervision (phase p6)"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# p7 auxiliary surface (FT / virtual inference / KV launcher / yuanrong / DP proxy).
+aux = []
+
+[[bin]]
+name = "motor-node-manager"
+path = "src/main.rs"
+
+# p7: KV third-party payload launcher (PLAN A36). The `aux` feature is opt-in
+# so p6 stays independently verifiable.
+[[bin]]
+name = "motor-kv-shim"
+path = "src/bin/motor_kv_shim.rs"
+required-features = ["aux"]
+
+[[test]]
+name = "kv_launcher_argv"
+path = "tests/kv_launcher_argv.rs"
+required-features = ["aux"]
+
+[[test]]
+name = "yuanrong_lifecycle"
+path = "tests/yuanrong_lifecycle.rs"
+required-features = ["aux"]
+
+[[test]]
+name = "kv_shim_supervision"
+path = "tests/kv_shim_supervision.rs"
+required-features = ["aux"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+motor-types = { path = "../motor-types" }
+motor-protocol = { path = "../motor-protocol" }
+motor-config = { path = "../motor-config" }
+motor-rt = { path = "../motor-rt" }
+motor-api-client = { path = "../motor-api-client" }
+motor-sys = { path = "../motor-sys" }

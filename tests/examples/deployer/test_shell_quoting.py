@@ -28,6 +28,22 @@ python3() {
 COMMON_SETUP = "set_common_env() { :; }; source \"$1\"\n"
 
 
+def shim_env(tmp_path, *names):
+    """Put argv-recording executables named `names` on PATH.
+
+    The deployer scripts `exec` their entry (probe.sh) or call it in a child
+    shell, so a shell function cannot observe the argv. A PATH shim records the
+    exact token boundary the same way (`printf '%s\\0' "$@" > "$CAPTURE"`).
+    """
+    bin_dir = tmp_path / "shims"
+    bin_dir.mkdir(exist_ok=True)
+    for name in names:
+        path = bin_dir / name
+        path.write_text('#!/bin/bash\nprintf \'%s\\0\' "$@" > "$CAPTURE"\n', encoding="utf-8")
+        path.chmod(0o755)
+    return {"PATH": bin_dir.as_posix() + os.pathsep + os.environ.get("PATH", "")}
+
+
 def run_shell(tmp_path, command, *args, **env_overrides):
     """Run only shell orchestration; model processes are replaced with argv recorders."""
     bash = shutil.which("bash")
@@ -45,6 +61,12 @@ def run_shell(tmp_path, command, *args, **env_overrides):
             "SAVE_CORE_DUMP_FILE_ENABLE": "",
             "MOTOR_INSTANCE_CONFIG_ADAPTER": "",
             "MOTOR_INSTANCE_PORTS_ENABLE": "0",
+            # p20 made the Rust binaries the default entry. These tests pin the
+            # Python reference implementation so their frozen python-reference
+            # argv expectations stay meaningful (the Rust default is covered by
+            # the p20 exit-matrix fixtures).
+            "MOTOR_RUNTIME_DEPLOYER": "python",
+            "MOTOR_DEPLOYER_PY_ROOT": DEPLOYER_ROOT.as_posix(),
         }
         | env_overrides
     )
@@ -78,9 +100,15 @@ def test_probe_preserves_argument_boundaries(tmp_path, role, explicit_role):
         DEPLOYER_ROOT / "probe/probe.sh",
         *args,
         ROLE=role,
+        **shim_env(tmp_path, "python3"),
     )
     assert result.returncode == 0, result.stderr
-    assert argv == [(tmp_path / "config map[1]/probe.py").as_posix(), role, "readiness"]
+    assert argv == [
+        "-I",
+        (DEPLOYER_ROOT / "probe/probe.py").as_posix(),
+        role,
+        "readiness",
+    ]
 
 
 def test_probe_rejects_missing_type_without_starting_python(tmp_path):
@@ -100,23 +128,32 @@ apply_patches() { :; }; set_coordinator_env() { :; }; motor_track_helper() { :; 
 motor_track_child() { :; }; set_prefill_env() { :; }; set_decode_env() { :; }
 motor_supervise_children() { wait; }
 """
-    # In the single-container script several mocked Python jobs run concurrently.
-    capture_controller = CAPTURE_PYTHON.replace(
-        'if [[ "${2:-}" == ccae_reporter.run ]]',
-        'if [[ "${2:-}" != motor.controller.main ]]',
-    )
+    # p20: roles emit `scripts/motor-run`; the shim records the dispatcher argv
+    # (the python-reference entry is covered by the dispatcher contract tests).
+    shim = tmp_path / "motor-run"
+    shim.write_text('#!/bin/bash\nprintf \'%s\\0\' "$@" > "$MOTOR_RUN_CAPTURE"\n', encoding="utf-8")
+    shim.chmod(0o755)
+    run_capture = tmp_path / "motor-run-argv"
     filename = "all_combine_in_single_container.sh" if single_container else "controller.sh"
     result, argv = run_shell(
         tmp_path,
-        setup + capture_controller + 'source "$1"',
+        setup + CAPTURE_PYTHON + 'source "$1"',
         DEPLOYER_ROOT / "startup/roles" / filename,
         ROLE="SINGLE_CONTAINER" if single_container else "controller",
         USER_CONFIG_PATH=config.as_posix(),
         POD_IP="127.0.0.1",
         KV_STORE_BACKEND="",
+        MOTOR_RUN=shim.as_posix(),
+        MOTOR_RUN_CAPTURE=run_capture.as_posix(),
     )
     assert result.returncode == 0, result.stderr
-    assert argv == ["-m", "motor.controller.main", "--config", config.as_posix()]
+    assert run_capture.read_bytes().decode().split("\0")[:-1] == [
+        "--component",
+        "controller",
+        "--",
+        "--config",
+        config.as_posix(),
+    ]
 
 
 @pytest.mark.parametrize("library_path", ["", "/tmp/library with spaces/*:/tmp/next"])
@@ -126,6 +163,12 @@ mkdir() { printf '%s\\0' "$@" > "$MKDIR_CAPTURE"; command mkdir "$@"; }
 '''
     mkdir_capture = tmp_path / "mkdir-argv"
     library_capture = tmp_path / "library-path"
+    # p20 batch B: `gen_kv_store_config` delegates to `motor-tools
+    # mooncake-config`; the shim records its argv so the shell quoting is still
+    # asserted (the tool itself is covered by the p20 golden tests).
+    shim = tmp_path / "motor-tools"
+    shim.write_text('#!/bin/bash\nprintf \'%s\\0\' "$@" > "$CAPTURE"\n', encoding="utf-8")
+    shim.chmod(0o755)
     result, argv = run_shell(
         tmp_path,
         setup + COMMON_SETUP + 'gen_kv_store_config; printf %s "$LD_LIBRARY_PATH" > "$LIBRARY_CAPTURE"',
@@ -134,6 +177,7 @@ mkdir() { printf '%s\\0' "$@" > "$MKDIR_CAPTURE"; command mkdir "$@"; }
         LIBRARY_CAPTURE=library_capture.as_posix(),
         LD_LIBRARY_PATH=library_path,
         KVS_MASTER_SERVICE="127.0.0.1",
+        MOTOR_TOOLS_BIN=shim.as_posix(),
     )
     assert result.returncode == 0, result.stderr
     config = tmp_path / "config path[1]"
@@ -143,7 +187,7 @@ mkdir() { printf '%s\\0' "$@" > "$MKDIR_CAPTURE"; command mkdir "$@"; }
     )
     assert mkdir_capture.read_bytes().decode().split("\0")[:-1] == ["-p", config.as_posix()]
     assert argv == [
-        (tmp_path / "config map[1]/mooncake_config.py").as_posix(),
+        "mooncake-config",
         "pool",
         (config / "kv_cache_store_config.json").as_posix(),
         (tmp_path / "config map[1]/user_config.json").as_posix(),
@@ -220,6 +264,11 @@ kill() { printf '%s\\0' "$@" > "$KILL_CAPTURE"; }
         KILL_CAPTURE=kill_capture.as_posix(),
     )
     assert result.returncode == python_exit_code, result.stderr
-    assert argv == [(tmp_path / "config map[1]/prestop.py").as_posix(), "--max-wait", "0"]
+    assert argv == [
+        "-I",
+        (DEPLOYER_ROOT / "prestop/prestop.py").as_posix(),
+        "--max-wait",
+        "0",
+    ]
     assert kill_capture.exists(), "PreStop exited without sending SIGTERM to NodeManager"
     assert kill_capture.read_bytes().decode().split("\0")[:-1] == ["-TERM", "424242"]

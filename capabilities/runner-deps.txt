@@ -1,0 +1,62 @@
+# Linux gate runner dependency manifest (PLAN.md "执行面", 2026-11-16)
+#
+# Operator-provided gate machine. The session may run commands here but must
+# not rely on a CI pipeline. Tools are preinstalled by the operator; gated
+# runs execute tests/run_tests.sh with MOTOR_TEST_NO_INSTALL=1 and never pip
+# install. A missing entry is recorded as an open local not-proven item, not
+# as a code FAIL.
+#
+# runner: root@139.9.119.219:41842 (Ubuntu 22.04.5)
+# venv:   /srv/workspace/mindie-motor-gate/venv311 (uv-managed python 3.11.18)
+# collected_at: 2026-11-16T18:58Z
+# updated_at:   2026-11-15T20:50Z (iter-7 C1, R3 exception-tools-1 APPROVED)
+# index:  pypi.tuna.tsinghua.edu.cn (build.sh default); venv install used uv pip
+
+tool                 available  version
+-------------------- ---------- ------------------------------------------
+rustc                yes        1.95.0 (59807616e 2026-04-14)
+cargo                yes        1.95.0 (f2d3ce0bd 2026-03-21)
+g++                  yes        12.3.0 (Ubuntu 12.3.0-1ubuntu1~22.04.3)
+pkg-config           yes        0.29.2
+python               yes        3.11.18 (venv311)
+pytest               yes        9.2.0
+pytest-xdist         yes        3.8.0
+grpcio               yes        1.85.1
+grpcio-tools         yes        1.85.1
+protobuf             yes        7.36.2
+wheel                yes        0.48.0
+libzmq               yes        4.3.4 (apt libzmq3-dev 4.3.4-2)
+zmq.h                yes        /usr/include/zmq.h
+
+# C1 additions (R3 exception-tools-1, 2026-11-16; uv pip into venv311 only)
+opentelemetry-sdk                      yes  1.45.2
+opentelemetry-exporter-otlp-proto-grpc yes  1.45.2
+opentelemetry-exporter-otlp-proto-http yes  1.45.2
+kubernetes                             yes  35.0.0
+confluent-kafka                        yes  2.16.1
+tqdm                                   yes  4.67.1
+
+sha256
+------
+0ed647adecd9675ee571b518f17b0980f2904ad46b6e271c62bdaedcbfed6cd6  /usr/include/zmq.h
+b8c56091244cc8a0ad37f60d3ecf4d7a2ca4a9127bb4bcb4c396a26e8ea46b68  /srv/workspace/mindie-motor-gate/venv311/bin/python3
+
+notes
+-----
+- python3 resolves to venv311/bin/python3 through per-command PATH injection
+  (`export PATH=<venv>/bin:$PATH; export PYTHON_BIN=<venv>/bin/python3`), not by
+  modifying the shared /srv/workspace/mindie-motor-gate/run.sh.
+- run.sh itself is untouched (sha256 pre == post, no .r3-venv-active marker).
+- The base uv-managed interpreter (3.11.18) has no pytest/grpcio-tools; all test
+  dependencies live in the isolated venv and are recorded in
+  out/r3-uv-freeze.post.txt @sha256 (see that file's .sha256 companion).
+- tqdm==4.67.1 is imported by tests directly (examples/deployer/lib/tui/step.py:30)
+  but is NOT declared in requirements.txt. Per R3 adjudication (iter-6
+  exception-tools-1 §3.4) it is preinstalled and pinned here; requirements.txt is
+  intentionally unchanged this round to avoid changing deps_lock.sha256 and the
+  fixture MANIFEST. This is a recorded exception to the deps_lock semantics; a
+  follow-up (phase decision) must decide whether to add the declaration.
+- C1 install evidence: out/r6-uv-freeze.pre.txt / .post.txt (pre == 48,
+  post == 67 packages), out/r6-uv-freeze.diff.txt, out/r6-uv-install.attempt1.log,
+  out/r6-version-assert.txt, out/r6-import-probe.txt, out/r6-pip-check.{pre,post,diff}.txt.
+  run.sh sha256 pre == post (c3258b32...), no .r3-venv-active marker.

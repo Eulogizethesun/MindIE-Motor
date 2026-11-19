@@ -1,0 +1,349 @@
+{
+  "schema": 1,
+  "reference_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "cases": [
+    {
+      "name": "strip-chat-token-ids",
+      "operation": "strip_stream",
+      "client_return_token_ids": false,
+      "input": "data: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hi\"},\"token_ids\":[1,2],\"prompt_token_ids\":[7],\"stop_reason\":\"recomputed\"}],\"prompt_token_ids\":[9,9]}\n\n",
+      "parsed": {
+        "id": "chatcmpl-1",
+        "object": "chat.completion.chunk",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "content": "hi"
+            },
+            "token_ids": [
+              1,
+              2
+            ],
+            "prompt_token_ids": [
+              7
+            ],
+            "stop_reason": "recomputed"
+          }
+        ],
+        "prompt_token_ids": [
+          9,
+          9
+        ]
+      },
+      "expected_cache": {
+        "cached_prompt_token_ids": [
+          9,
+          9
+        ],
+        "cached_output_token_ids": [
+          1,
+          2
+        ],
+        "cached_output_text_chunks": [
+          "hi"
+        ]
+      },
+      "expected_output": "data: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hi\"},\"stop_reason\":\"stop\"}]}\n\n"
+    },
+    {
+      "name": "strip-chat-keeps-requested-token-ids",
+      "operation": "strip_stream",
+      "client_return_token_ids": true,
+      "input": "data: {\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{},\"token_ids\":[1],\"prompt_token_ids\":[7],\"stop_reason\":\"recomputed\"}]}\n",
+      "parsed": {
+        "object": "chat.completion.chunk",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {},
+            "token_ids": [
+              1
+            ],
+            "prompt_token_ids": [
+              7
+            ],
+            "stop_reason": "recomputed"
+          }
+        ]
+      },
+      "expected_cache": {
+        "cached_prompt_token_ids": [
+          7
+        ],
+        "cached_output_token_ids": [
+          1
+        ]
+      },
+      "expected_output": "data: {\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{},\"token_ids\":[1],\"prompt_token_ids\":[7],\"stop_reason\":\"stop\"}]}\n"
+    },
+    {
+      "name": "strip-named-event-frame",
+      "operation": "strip_stream",
+      "client_return_token_ids": false,
+      "input": "event: response.output_text.delta\ndata: {\"object\":\"response.output_text.delta\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"x\"},\"token_ids\":[3]}]}\n\n",
+      "parsed": {
+        "object": "response.output_text.delta",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "content": "x"
+            },
+            "token_ids": [
+              3
+            ]
+          }
+        ]
+      },
+      "expected_cache": {
+        "cached_output_token_ids": [
+          3
+        ],
+        "cached_output_text_chunks": [
+          "x"
+        ]
+      },
+      "expected_output": "event: response.output_text.delta\ndata: {\"object\":\"response.output_text.delta\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"x\"}}]}\n\n"
+    },
+    {
+      "name": "strip-raw-json-line",
+      "operation": "strip_stream",
+      "client_return_token_ids": false,
+      "input": "{\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"y\"},\"prompt_token_ids\":[4]}]}\r\n",
+      "parsed": {
+        "object": "chat.completion.chunk",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "content": "y"
+            },
+            "prompt_token_ids": [
+              4
+            ]
+          }
+        ]
+      },
+      "expected_cache": {
+        "cached_prompt_token_ids": [
+          4
+        ],
+        "cached_output_text_chunks": [
+          "y"
+        ]
+      },
+      "expected_output": "{\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"y\"}}]}\r\n"
+    },
+    {
+      "name": "strip-done-terminator",
+      "operation": "strip_stream",
+      "client_return_token_ids": false,
+      "input": "data: [DONE]\n\n",
+      "parsed": null,
+      "expected_output": "data: [DONE]\n\n"
+    },
+    {
+      "name": "strip-invalid-json",
+      "operation": "strip_stream",
+      "client_return_token_ids": false,
+      "input": "data:  not-json\n\n",
+      "parsed": null,
+      "expected_output": ""
+    },
+    {
+      "name": "strip-completion-chunk",
+      "operation": "strip_stream",
+      "client_return_token_ids": false,
+      "input": "data: {\"object\":\"text_completion\",\"id\":\"cmpl-1\",\"choices\":[{\"index\":0,\"text\":\"Hi\",\"token_ids\":[11],\"finish_reason\":\"stop\"}],\"prompt_token_ids\":[3,4]}\n\n",
+      "parsed": {
+        "object": "text_completion",
+        "id": "cmpl-1",
+        "choices": [
+          {
+            "index": 0,
+            "text": "Hi",
+            "token_ids": [
+              11
+            ],
+            "finish_reason": "stop"
+          }
+        ],
+        "prompt_token_ids": [
+          3,
+          4
+        ]
+      },
+      "expected_cache": {
+        "cached_prompt_token_ids": [
+          3,
+          4
+        ],
+        "cached_output_token_ids": [
+          11
+        ],
+        "cached_output_text_chunks": [
+          "Hi"
+        ]
+      },
+      "expected_output": "data: {\"object\":\"text_completion\",\"id\":\"cmpl-1\",\"choices\":[{\"index\":0,\"text\":\"Hi\",\"finish_reason\":\"stop\"}]}\n\n"
+    },
+    {
+      "name": "adapt-completion-chunk",
+      "operation": "adapt_stream",
+      "request_id": "req1",
+      "input": "data: {\"object\":\"text_completion\",\"id\":\"cmpl-old\",\"choices\":[{\"index\":0,\"text\":\"Hi\",\"finish_reason\":null,\"prompt_token_ids\":[1,2]}]}\n\n",
+      "parsed": {
+        "object": "chat.completion.chunk",
+        "id": "chatcmpl-req1",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "role": "assistant",
+              "content": "Hi"
+            }
+          }
+        ],
+        "prompt_token_ids": [
+          1,
+          2
+        ]
+      },
+      "stream_state": {
+        "stream_role_sent": true
+      },
+      "expected_output": "data: {\"object\":\"chat.completion.chunk\",\"id\":\"chatcmpl-req1\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"Hi\"}}],\"prompt_token_ids\":[1,2]}\n\n"
+    },
+    {
+      "name": "adapt-completion-chunk-logprobs",
+      "operation": "adapt_stream",
+      "request_id": "req2",
+      "input": "data: {\"object\":\"text_completion\",\"id\":\"cmpl-1\",\"choices\":[{\"index\":0,\"text\":\"Hi\",\"logprobs\":{\"token_logprobs\":[-0.1,-0.2],\"top_logprobs\":[{\"token_id:101\":-0.1,\"token_id:102\":-0.5},{\"token_id:103\":-0.2,\"token_id:104\":-0.6}]}}]}\n\n",
+      "parsed": {
+        "object": "chat.completion.chunk",
+        "id": "chatcmpl-req2",
+        "choices": [
+          {
+            "index": 0,
+            "delta": {
+              "role": "assistant",
+              "content": "Hi"
+            },
+            "logprobs": {
+              "content": [
+                {
+                  "logprob": -0.1,
+                  "top_logprobs": [
+                    {
+                      "token": "token_id:101",
+                      "logprob": -0.1
+                    },
+                    {
+                      "token": "token_id:102",
+                      "logprob": -0.5
+                    }
+                  ]
+                },
+                {
+                  "logprob": -0.2,
+                  "top_logprobs": [
+                    {
+                      "token": "token_id:103",
+                      "logprob": -0.2
+                    },
+                    {
+                      "token": "token_id:104",
+                      "logprob": -0.6
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "stream_state": {
+        "stream_role_sent": true
+      },
+      "expected_output": "data: {\"object\":\"chat.completion.chunk\",\"id\":\"chatcmpl-req2\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"Hi\"},\"logprobs\":{\"content\":[{\"logprob\":-0.1,\"top_logprobs\":[{\"token\":\"token_id:101\",\"logprob\":-0.1},{\"token\":\"token_id:102\",\"logprob\":-0.5}]},{\"logprob\":-0.2,\"top_logprobs\":[{\"token\":\"token_id:103\",\"logprob\":-0.2},{\"token\":\"token_id:104\",\"logprob\":-0.6}]}]}}]}\n\n"
+    },
+    {
+      "name": "adapt-completion-nonstream",
+      "operation": "adapt_nonstream",
+      "request_id": "rid",
+      "input": "{\"object\":\"text_completion\",\"id\":\"cmpl-x\",\"choices\":[{\"index\":0,\"text\":\"Hello\",\"finish_reason\":\"stop\",\"prompt_token_ids\":[9,8],\"token_ids\":[1],\"logprobs\":{\"token_logprobs\":[-0.7]}}]}",
+      "parsed": {
+        "object": "chat.completion",
+        "id": "chatcmpl-rid",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "Hello"
+            },
+            "finish_reason": "stop",
+            "token_ids": [
+              1
+            ],
+            "logprobs": {
+              "content": [
+                {
+                  "logprob": -0.7
+                }
+              ]
+            }
+          }
+        ],
+        "prompt_token_ids": [
+          9,
+          8
+        ]
+      },
+      "expected_output": null
+    },
+    {
+      "name": "cache-chat-content",
+      "input": "{\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hello\"},\"token_ids\":[1,2]}]}",
+      "expected_cache": {
+        "cached_output_token_ids": [
+          1,
+          2
+        ],
+        "cached_output_text_chunks": [
+          "hello"
+        ]
+      }
+    },
+    {
+      "name": "cache-root-prompt",
+      "input": "{\"prompt_token_ids\":[7,8],\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\"},\"token_ids\":[3]}]}",
+      "expected_cache": {
+        "cached_prompt_token_ids": [
+          7,
+          8
+        ],
+        "cached_output_token_ids": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "cache-completion-choice-prompt-fallback",
+      "input": "{\"choices\":[{\"index\":0,\"text\":\"abc\",\"prompt_token_ids\":[5],\"token_ids\":[9,10]}]}",
+      "expected_cache": {
+        "cached_prompt_token_ids": [
+          5
+        ],
+        "cached_output_token_ids": [
+          9,
+          10
+        ],
+        "cached_output_text_chunks": [
+          "abc"
+        ]
+      }
+    }
+  ]
+}

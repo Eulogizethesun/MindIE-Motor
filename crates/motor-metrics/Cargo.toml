@@ -1,0 +1,34 @@
+# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# MindIE is licensed under Mulan PSL v2.
+# You can use this software according to the terms and conditions of the Mulan PSL v2.
+# You may obtain a copy of Mulan PSL v2 at:
+#         http://license.coscl.org.cn/MulanPSL2
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+# See the Mulan PSL v2 for more details.
+
+[package]
+name = "motor-metrics"
+description = "Metrics layer: /metrics five views, semantic aggregation, derived metrics and bucket boundaries (phase p16)"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+# A2 edges for motor-metrics (capabilities/deps-allowlist.toml). The whole
+# declared set is fixed by the allowlist; the HTTP scrape port uses
+# motor-rt/motor-api-client, the config types come from motor-config and the
+# DTOs from motor-types (Metric/MetricType sink, p2).
+motor-types = { path = "../motor-types" }
+motor-protocol = { path = "../motor-protocol" }
+motor-config = { path = "../motor-config" }
+motor-rt = { path = "../motor-rt" }
+motor-api-client = { path = "../motor-api-client" }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+serde_json = "1"

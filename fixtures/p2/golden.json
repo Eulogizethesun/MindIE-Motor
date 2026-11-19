@@ -1,0 +1,314 @@
+{
+  "request_small": "g6xyZXF1ZXN0X3R5cGW3Z2V0X2F2YWlsYWJsZV9pbnN0YW5jZXOqcmVxdWVzdF9pZKJyMaRkYXRhhKFhAaFiwKFjkgECoWSBoXiheQ==",
+  "response_null": "hK1yZXNwb25zZV90eXBlp3N1Y2Nlc3OqcmVxdWVzdF9pZKJyMaRkYXRhwKVlcnJvcsA=",
+  "response_error": "hK1yZXNwb25zZV90eXBlpWVycm9yqnJlcXVlc3RfaWSicjKkZGF0YcClZXJyb3KkYm9vbQ==",
+  "response_data": "hK1yZXNwb25zZV90eXBlp3N1Y2Nlc3OqcmVxdWVzdF9pZKJyM6RkYXRhgaFrkwECA6VlcnJvcsA=",
+  "request_zero_copy": "g6xyZXF1ZXN0X3R5cGWheKpyZXF1ZXN0X2lkonI0pGRhdGGCpGJsb2LaBEx4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eKVzbWFsbJIBAg==",
+  "conductor_query": "g6Vtb2RlbKFtqmJsb2NrX3NpemUQqXRva2VuX2lkc5MBAgM=",
+  "conductor_query_tenant": "hKVtb2RlbKFtqmJsb2NrX3NpemUQqXRva2VuX2lkc5MBAgOpdGVuYW50X2lkonQx",
+  "http_detail_body": "eyJkZXRhaWwiOiJub3QgZm91bmQifQ==",
+  "http_error_body": "eyJlcnJvciI6eyJtZXNzYWdlIjoiYm9vbSIsInR5cGUiOiJ1cHN0cmVhbV9odHRwX2Vycm9yIiwiY29kZSI6NTAwfX0=",
+  "required_fields": {
+    "Workload": [],
+    "DeviceInfo": [
+      "device_id",
+      "rank_id"
+    ],
+    "Endpoint": [
+      "business_port",
+      "id",
+      "ip"
+    ],
+    "NodeManagerInfo": [
+      "pod_ip",
+      "port"
+    ],
+    "FtCapabilitySnapshot": [],
+    "ParallelConfig": [],
+    "Instance": [
+      "id",
+      "job_name",
+      "model_name",
+      "role"
+    ],
+    "RequestResponse": [
+      "request_id",
+      "status"
+    ],
+    "ErrorResponse": [
+      "code",
+      "message",
+      "type"
+    ],
+    "TokenizedRequest": [
+      "prompt_token_ids",
+      "tokenizer_source"
+    ],
+    "DerenderedStreamChunk": [
+      "chunk",
+      "stream_state"
+    ],
+    "SchedulingConstraint": [],
+    "RequestInfo": [
+      "api",
+      "req_data",
+      "req_id",
+      "req_len"
+    ]
+  },
+  "wire_fields": {
+    "Workload": [
+      "active_tokens"
+    ],
+    "DeviceInfo": [
+      "device_ip",
+      "device_id",
+      "rank_id",
+      "super_device_id"
+    ],
+    "Endpoint": [
+      "id",
+      "ip",
+      "business_port",
+      "bootstrap_port",
+      "kv_events_port",
+      "kv_replay_port",
+      "status",
+      "device_infos",
+      "hb_timestamp",
+      "workload",
+      "headless",
+      "engine_rank"
+    ],
+    "NodeManagerInfo": [
+      "pod_ip",
+      "port",
+      "device_num"
+    ],
+    "FtCapabilitySnapshot": [
+      "enabled",
+      "scale_down_supported",
+      "external_lb",
+      "auto_recovery",
+      "fused_mc2_enabled",
+      "eplb_enabled",
+      "num_redundant_experts"
+    ],
+    "ParallelConfig": [
+      "dp_size",
+      "pcp_size",
+      "tp_size",
+      "ep_size",
+      "pp_size",
+      "world_size",
+      "local_world_size",
+      "dp_master_port"
+    ],
+    "Instance": [
+      "job_name",
+      "model_name",
+      "engine_type",
+      "dispatch_capabilities",
+      "ft_capability",
+      "id",
+      "role",
+      "status",
+      "parallel_config",
+      "enable_multi_endpoints",
+      "node_managers",
+      "endpoints",
+      "gathered_workload"
+    ],
+    "RequestResponse": [
+      "request_id",
+      "status",
+      "message",
+      "data"
+    ],
+    "ErrorResponse": [
+      "message",
+      "type",
+      "code"
+    ],
+    "TokenizedRequest": [
+      "prompt_token_ids",
+      "engine_prompt_token_ids",
+      "tokenizer_source",
+      "metadata"
+    ],
+    "DerenderedStreamChunk": [
+      "chunk",
+      "stream_state"
+    ],
+    "SchedulingConstraint": [
+      "pinned_instances",
+      "reason"
+    ],
+    "RequestInfo": [
+      "req_id",
+      "req_data",
+      "req_len",
+      "token_ids",
+      "api",
+      "entry_api",
+      "recompute_engine_mode",
+      "client_expects_token_ids",
+      "client_expects_chat_shape",
+      "state",
+      "status",
+      "trace_obj",
+      "prompt_tokens_details",
+      "prompt_token_ids",
+      "cached_token_ids",
+      "scheduling_constraint",
+      "agent_hint_info"
+    ]
+  },
+  "enums": {
+    "InsStatus": [
+      "initial",
+      "inactive",
+      "active",
+      "paused",
+      "deleted"
+    ],
+    "PDRole": [
+      "encode",
+      "prefill",
+      "decode",
+      "union"
+    ],
+    "PDRole_both": "union",
+    "InsConditionEvent": [
+      "instance_init",
+      "instance_heartbeat_timeout",
+      "instance_normal",
+      "instance_abnormal",
+      "instance_paused",
+      "instance_resumed"
+    ],
+    "ObserverEvent": {
+      "INSTANCE_INITIAL": 0,
+      "INSTANCE_READY": 1,
+      "INSTANCE_SEPARATED": 2,
+      "INSTANCE_REMOVED": 3,
+      "INSTANCE_PAUSED": 4,
+      "INSTANCE_RESUMED": 5
+    },
+    "EndpointStatus": [
+      "initial",
+      "normal",
+      "abnormal",
+      "paused",
+      "wait2start"
+    ],
+    "MetricType": {
+      "GAUGE": "gauge",
+      "COUNTER": "counter",
+      "HISTOGRAM": "histogram",
+      "SUMMARY": "summary",
+      "NONE": ""
+    },
+    "DispatchProfile": [
+      "trigger",
+      "handoff",
+      "bootstrap",
+      "unknown"
+    ],
+    "RequestType": {
+      "OPENAI": "openai",
+      "ANTHROPIC": "anthropic",
+      "TRITON": "triton",
+      "TGI": "tgi",
+      "VLLM": "vllm",
+      "MINDIE": "mindie"
+    },
+    "ReqState": {
+      "ARRIVE": "Arrive",
+      "E_SCHEDULING": "E_Scheduling",
+      "E_ALLOCATED": "E_Allocated",
+      "P_SCHEDULING": "P_Scheduling",
+      "P_ALLOCATED": "P_Allocated",
+      "PREFILL_END": "Prefill End",
+      "FIRST_TOKEN_FINISH": "First Token Finish",
+      "D_SCHEDULING": "D_Scheduling",
+      "D_ALLOCATED": "D_Allocated",
+      "DECODE_END": "Decode End",
+      "INVALID": "Invalid",
+      "TIMEOUT": "Timeout",
+      "EXCEPTION": "Exception",
+      "RECOMPUTE": "Recompute"
+    }
+  },
+  "constants": {
+    "CLEAR_INSTANCE_TIMEOUT": 300,
+    "DEFAULT_ACTIVE_HEARTBEAT_TIMEOUT": 10,
+    "HEARTBEAT_TIMEOUT": 5,
+    "ZERO_COPY_REF_KEY": "__ref__",
+    "DEFAULT_ZERO_COPY_THRESHOLD": 1024,
+    "MOTOR_ENDPOINT_STATE_METRIC": "motor:endpoint_state",
+    "MOTOR_ENDPOINT_STATE_HELP": "Per-endpoint scheduling state (request_count / fresh_load / active_tokens / total_cnt / kv_usage / kv_hit_tokens / kv_input_tokens / kv_hit_rate / running / waiting)"
+  },
+  "topics": {
+    "INSTANCE_CHANGE_TOPIC": "aW5zdGFuY2VzX2NoYW5nZWQ=",
+    "CIRCUIT_BREAKER_TOPIC": "Y2lyY3VpdF9icmVha2Vy",
+    "AGENT_STATUS_TOPIC": "YWdlbnRfc3RhdHVz"
+  },
+  "dispatch": {
+    "explicit_handoff": "handoff",
+    "explicit_trigger": "trigger",
+    "connector_handoff": "handoff",
+    "connector_trigger": "trigger",
+    "multi_handoff": "handoff",
+    "unknown": "unknown",
+    "explicit_bogus": "ValueError"
+  },
+  "image": {
+    "png_hex": "89504e470d0a1a0a0000000d4948445200000280000001e00000000000000000",
+    "png_size": [
+      640,
+      480
+    ],
+    "jpeg_hex": "ffd8ffe000100000000000000000000000000000ffc0000b0800f0014003000000000000000000",
+    "jpeg_size": [
+      320,
+      240
+    ]
+  },
+  "metric": {
+    "fields": [
+      "name",
+      "help",
+      "type",
+      "label",
+      "value"
+    ],
+    "sample": {
+      "name": "motor:endpoint_state",
+      "help": "h",
+      "type": "gauge",
+      "label": [
+        "a",
+        "b"
+      ],
+      "value": [
+        1.0,
+        2.0
+      ]
+    }
+  },
+  "json_samples": {
+    "Workload": "{\"active_tokens\":0.0}",
+    "DeviceInfo": "{\"device_ip\":null,\"device_id\":\"dev\",\"rank_id\":\"0\",\"super_device_id\":null}",
+    "Endpoint": "{\"id\":1,\"ip\":\"127.0.0.1\",\"business_port\":\"8000\",\"bootstrap_port\":null,\"kv_events_port\":null,\"kv_replay_port\":null,\"status\":\"initial\",\"device_infos\":[],\"hb_timestamp\":0.0,\"workload\":{\"active_tokens\":0.0},\"headless\":false,\"engine_rank\":null}",
+    "NodeManagerInfo": "{\"pod_ip\":\"10.0.0.1\",\"port\":\"8080\",\"device_num\":0}",
+    "FtCapabilitySnapshot": "{\"enabled\":false,\"scale_down_supported\":false,\"external_lb\":false,\"auto_recovery\":false,\"fused_mc2_enabled\":false,\"eplb_enabled\":false,\"num_redundant_experts\":0}",
+    "ParallelConfig": "{\"dp_size\":1,\"pcp_size\":1,\"tp_size\":1,\"ep_size\":1,\"pp_size\":1,\"world_size\":1,\"local_world_size\":1,\"dp_master_port\":29500}",
+    "Instance": "{\"job_name\":\"job\",\"model_name\":\"model\",\"engine_type\":null,\"dispatch_capabilities\":[],\"ft_capability\":{\"enabled\":false,\"scale_down_supported\":false,\"external_lb\":false,\"auto_recovery\":false,\"fused_mc2_enabled\":false,\"eplb_enabled\":false,\"num_redundant_experts\":0},\"id\":1,\"role\":\"prefill\",\"status\":\"initial\",\"parallel_config\":null,\"enable_multi_endpoints\":true,\"node_managers\":[],\"endpoints\":{},\"gathered_workload\":{\"active_tokens\":0.0}}",
+    "RequestResponse": "{\"request_id\":\"r\",\"status\":\"ok\",\"message\":null,\"data\":null}",
+    "ErrorResponse": "{\"message\":\"m\",\"type\":\"t\",\"code\":1}",
+    "TokenizedRequest": "{\"prompt_token_ids\":[1],\"engine_prompt_token_ids\":null,\"tokenizer_source\":\"render\",\"metadata\":{}}",
+    "DerenderedStreamChunk": "{\"chunk\":{\"choices\":[]},\"stream_state\":{}}",
+    "SchedulingConstraint": "{\"pinned_instances\":{},\"reason\":\"internal\"}"
+  }
+}

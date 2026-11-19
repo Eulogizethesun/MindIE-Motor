@@ -1,0 +1,1242 @@
+{
+  "schema": 1,
+  "reference_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "cases": [
+    {
+      "name": "vllm-chat-prefill",
+      "engine": "vllm",
+      "kind": "build_prefill_request",
+      "context": {
+        "engine_request_id": "engine-1",
+        "pair_id": "pair-1",
+        "attempt_seq": 2,
+        "api": "/v1/chat/completions",
+        "endpoint": {
+          "host": "prefill.local",
+          "bootstrap_port": 8998
+        },
+        "peer_endpoint": null
+      },
+      "input": {
+        "model": "glm",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hello"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_tokens": 128,
+        "max_completion_tokens": 96,
+        "request_id": "client-request-id",
+        "rid": "wrong-engine-id",
+        "extra": {
+          "nested": [
+            1,
+            2
+          ]
+        }
+      },
+      "expected": {
+        "api": "/v1/chat/completions",
+        "body": {
+          "model": "glm",
+          "messages": [
+            {
+              "role": "user",
+              "content": "hello"
+            }
+          ],
+          "stream": false,
+          "max_tokens": 1,
+          "max_completion_tokens": 1,
+          "request_id": "engine-1",
+          "extra": {
+            "nested": [
+              1,
+              2
+            ]
+          },
+          "min_tokens": 1,
+          "kv_transfer_params": {
+            "do_remote_decode": true,
+            "do_remote_prefill": false,
+            "remote_engine_id": null,
+            "remote_block_ids": null,
+            "remote_host": null,
+            "remote_port": null
+          }
+        }
+      }
+    },
+    {
+      "name": "vllm-completions-prefill",
+      "engine": "vllm",
+      "kind": "build_prefill_request",
+      "context": {
+        "engine_request_id": "engine-1",
+        "pair_id": "pair-1",
+        "attempt_seq": 2,
+        "api": "/v1/completions",
+        "endpoint": {
+          "host": "prefill.local",
+          "bootstrap_port": 8998
+        },
+        "peer_endpoint": null
+      },
+      "input": {
+        "model": "glm",
+        "prompt": "hello",
+        "max_tokens": 32,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "expected": {
+        "api": "/v1/completions",
+        "body": {
+          "model": "glm",
+          "prompt": "hello",
+          "max_tokens": 1,
+          "stream": false,
+          "request_id": "engine-1",
+          "min_tokens": 1,
+          "kv_transfer_params": {
+            "do_remote_decode": true,
+            "do_remote_prefill": false,
+            "remote_engine_id": null,
+            "remote_block_ids": null,
+            "remote_host": null,
+            "remote_port": null
+          }
+        }
+      }
+    },
+    {
+      "name": "vllm-responses-prefill",
+      "engine": "vllm",
+      "kind": "build_prefill_request",
+      "context": {
+        "engine_request_id": "engine-1",
+        "pair_id": "pair-1",
+        "attempt_seq": 2,
+        "api": "/v1/responses",
+        "endpoint": {
+          "host": "prefill.local",
+          "bootstrap_port": 8998
+        },
+        "peer_endpoint": null
+      },
+      "input": {
+        "max_output_tokens": 32,
+        "max_tokens": 16,
+        "max_completion_tokens": 8,
+        "min_tokens": 2,
+        "stream": true,
+        "background": true,
+        "model": "glm"
+      },
+      "expected": {
+        "api": "/v1/responses",
+        "body": {
+          "max_output_tokens": 1,
+          "min_tokens": 1,
+          "stream": false,
+          "background": false,
+          "model": "glm",
+          "request_id": "engine-1",
+          "kv_transfer_params": {
+            "do_remote_decode": true,
+            "do_remote_prefill": false,
+            "remote_engine_id": null,
+            "remote_block_ids": null,
+            "remote_host": null,
+            "remote_port": null
+          }
+        }
+      }
+    },
+    {
+      "name": "vllm-decode",
+      "engine": "vllm",
+      "kind": "build_decode_request",
+      "context": {
+        "engine_request_id": "engine-1",
+        "pair_id": "pair-1",
+        "attempt_seq": 2,
+        "api": "/v1/chat/completions",
+        "endpoint": {
+          "host": "prefill.local",
+          "bootstrap_port": 8998
+        },
+        "peer_endpoint": null
+      },
+      "input": {
+        "request": {
+          "stream": true,
+          "max_tokens": 128,
+          "max_completion_tokens": 96,
+          "extra": {
+            "nested": [
+              1
+            ]
+          }
+        },
+        "prefill": {
+          "handoff_ticket": {
+            "do_remote_prefill": true,
+            "remote_host": "10.0.0.1",
+            "private": {
+              "blocks": [
+                7
+              ]
+            }
+          }
+        }
+      },
+      "expected": {
+        "api": "/v1/chat/completions",
+        "body": {
+          "stream": true,
+          "max_tokens": 128,
+          "max_completion_tokens": 96,
+          "extra": {
+            "nested": [
+              1
+            ]
+          },
+          "request_id": "engine-1",
+          "kv_transfer_params": {
+            "do_remote_prefill": true,
+            "remote_host": "10.0.0.1",
+            "private": {
+              "blocks": [
+                7
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "vllm-trigger-decode",
+      "engine": "vllm",
+      "kind": "build_trigger_decode_request",
+      "context": {
+        "engine_request_id": "engine-1",
+        "pair_id": "pair-1",
+        "attempt_seq": 2,
+        "api": "/v1/chat/completions",
+        "endpoint": {
+          "host": "prefill.local",
+          "bootstrap_port": 8998
+        },
+        "peer_endpoint": null
+      },
+      "input": {
+        "request": {
+          "model": "glm",
+          "messages": [
+            {
+              "role": "user",
+              "content": "hello"
+            }
+          ],
+          "stream": true,
+          "max_tokens": 128,
+          "rid": "wrong"
+        },
+        "metaserver": "http://127.0.0.1:12000/v1/metaserver"
+      },
+      "expected": {
+        "api": "/v1/chat/completions",
+        "body": {
+          "model": "glm",
+          "messages": [
+            {
+              "role": "user",
+              "content": "hello"
+            }
+          ],
+          "stream": true,
+          "max_tokens": 128,
+          "request_id": "engine-1",
+          "kv_transfer_params": {
+            "do_remote_decode": false,
+            "do_remote_prefill": true,
+            "metaserver": "http://127.0.0.1:12000/v1/metaserver"
+          }
+        }
+      }
+    },
+    {
+      "name": "vllm-trigger-prefill",
+      "engine": "vllm",
+      "kind": "build_trigger_prefill_request",
+      "context": {
+        "engine_request_id": "engine-1",
+        "pair_id": "pair-1",
+        "attempt_seq": 2,
+        "api": "/v1/chat/completions",
+        "endpoint": {
+          "host": "prefill.local",
+          "bootstrap_port": 8998
+        },
+        "peer_endpoint": null
+      },
+      "input": {
+        "request": {
+          "model": "glm",
+          "messages": [],
+          "stream": true,
+          "max_tokens": 32,
+          "max_completion_tokens": 16
+        },
+        "kv_transfer_params": {
+          "request_id": "engine-1",
+          "do_remote_decode": true,
+          "remote_block_ids": [
+            1,
+            2
+          ],
+          "remote_host": "10.0.0.2",
+          "metaserver": "http://ignored"
+        }
+      },
+      "expected": {
+        "api": "/v1/chat/completions",
+        "body": {
+          "model": "glm",
+          "messages": [],
+          "stream": false,
+          "max_tokens": 1,
+          "max_completion_tokens": 1,
+          "request_id": "engine-1",
+          "min_tokens": 1,
+          "kv_transfer_params": {
+            "request_id": "engine-1",
+            "do_remote_decode": true,
+            "remote_block_ids": [
+              1,
+              2
+            ],
+            "remote_host": "10.0.0.2",
+            "do_remote_prefill": false
+          }
+        }
+      }
+    },
+    {
+      "name": "vllm-tokenized-prefill",
+      "engine": "vllm",
+      "kind": "build_tokenized_request",
+      "context": {
+        "engine_request_id": "engine-1",
+        "pair_id": "pair-1",
+        "attempt_seq": 2,
+        "api": "/v1/chat/completions",
+        "endpoint": {
+          "host": "prefill.local",
+          "bootstrap_port": 8998
+        },
+        "peer_endpoint": null
+      },
+      "input": {
+        "prompt_token_ids": [
+          10,
+          20
+        ],
+        "metadata": {
+          "request_id": "render-request",
+          "model": "glm",
+          "sampling_params": {
+            "max_tokens": 8,
+            "temperature": 0.2,
+            "extra_args": {
+              "render_flag": "keep"
+            }
+          },
+          "features": {
+            "mm_hashes": {
+              "image": [
+                "hash"
+              ]
+            }
+          },
+          "kv_transfer_params": {
+            "stale": true
+          }
+        },
+        "leg": {
+          "phase": "prefill",
+          "max_tokens": 1,
+          "min_tokens": 1,
+          "stream": false,
+          "kv": {
+            "do_remote_decode": true,
+            "do_remote_prefill": false
+          }
+        }
+      },
+      "expected": {
+        "api": "inference/v1/generate",
+        "body": {
+          "request_id": "engine-1",
+          "model": "glm",
+          "sampling_params": {
+            "max_tokens": 1,
+            "temperature": 0.2,
+            "extra_args": {
+              "render_flag": "keep",
+              "kv_transfer_params": {
+                "do_remote_decode": true,
+                "do_remote_prefill": false
+              }
+            },
+            "min_tokens": 1
+          },
+          "features": {
+            "mm_hashes": {
+              "image": [
+                "hash"
+              ]
+            }
+          },
+          "kv_transfer_params": {
+            "do_remote_decode": true,
+            "do_remote_prefill": false
+          },
+          "token_ids": [
+            10,
+            20
+          ],
+          "stream": false
+        }
+      }
+    },
+    {
+      "name": "vllm-tokenized-decode",
+      "engine": "vllm",
+      "kind": "build_tokenized_request",
+      "context": {
+        "engine_request_id": "engine-1",
+        "pair_id": "pair-1",
+        "attempt_seq": 2,
+        "api": "/v1/chat/completions",
+        "endpoint": {
+          "host": "prefill.local",
+          "bootstrap_port": 8998
+        },
+        "peer_endpoint": null
+      },
+      "input": {
+        "prompt_token_ids": [
+          10,
+          20
+        ],
+        "metadata": {
+          "request_id": "render-request",
+          "model": "glm",
+          "sampling_params": {
+            "max_tokens": 8,
+            "temperature": 0.2,
+            "extra_args": {
+              "render_flag": "keep"
+            }
+          },
+          "features": {
+            "mm_hashes": {
+              "image": [
+                "hash"
+              ]
+            }
+          },
+          "kv_transfer_params": {
+            "stale": true
+          }
+        },
+        "leg": {
+          "phase": "decode",
+          "max_tokens": null,
+          "min_tokens": null,
+          "stream": false,
+          "kv": {
+            "do_remote_prefill": true,
+            "remote_host": "10.0.0.1"
+          }
+        }
+      },
+      "expected": {
+        "api": "inference/v1/generate",
+        "body": {
+          "request_id": "engine-1",
+          "model": "glm",
+          "sampling_params": {
+            "max_tokens": 8,
+            "temperature": 0.2,
+            "extra_args": {
+              "render_flag": "keep",
+              "kv_transfer_params": {
+                "do_remote_prefill": true,
+                "remote_host": "10.0.0.1"
+              }
+            }
+          },
+          "features": {
+            "mm_hashes": {
+              "image": [
+                "hash"
+              ]
+            }
+          },
+          "kv_transfer_params": {
+            "do_remote_prefill": true,
+            "remote_host": "10.0.0.1"
+          },
+          "token_ids": [
+            10,
+            20
+          ],
+          "stream": false
+        }
+      }
+    },
+    {
+      "name": "vllm-tokenized-no-kv",
+      "engine": "vllm",
+      "kind": "build_tokenized_request",
+      "context": {
+        "engine_request_id": "engine-1",
+        "pair_id": "pair-1",
+        "attempt_seq": 2,
+        "api": "/v1/chat/completions",
+        "endpoint": {
+          "host": "prefill.local",
+          "bootstrap_port": 8998
+        },
+        "peer_endpoint": null
+      },
+      "input": {
+        "prompt_token_ids": [
+          10,
+          20
+        ],
+        "metadata": {
+          "request_id": "render-request",
+          "model": "glm",
+          "sampling_params": {
+            "max_tokens": 8,
+            "temperature": 0.2,
+            "extra_args": {
+              "render_flag": "keep"
+            }
+          },
+          "features": {
+            "mm_hashes": {
+              "image": [
+                "hash"
+              ]
+            }
+          },
+          "kv_transfer_params": {
+            "stale": true
+          }
+        },
+        "leg": {
+          "phase": "decode",
+          "max_tokens": null,
+          "min_tokens": null,
+          "stream": false,
+          "kv": null
+        }
+      },
+      "expected": {
+        "api": "inference/v1/generate",
+        "body": {
+          "request_id": "engine-1",
+          "model": "glm",
+          "sampling_params": {
+            "max_tokens": 8,
+            "temperature": 0.2,
+            "extra_args": {
+              "render_flag": "keep"
+            }
+          },
+          "features": {
+            "mm_hashes": {
+              "image": [
+                "hash"
+              ]
+            }
+          },
+          "token_ids": [
+            10,
+            20
+          ],
+          "stream": false
+        }
+      }
+    },
+    {
+      "name": "vllm-inject-render-tokens-chat",
+      "engine": "vllm",
+      "kind": "inject_render_prompt_tokens",
+      "context": {
+        "engine_request_id": "engine-1",
+        "pair_id": "pair-1",
+        "attempt_seq": 2,
+        "api": "/v1/chat/completions",
+        "endpoint": {
+          "host": "prefill.local",
+          "bootstrap_port": 8998
+        },
+        "peer_endpoint": null
+      },
+      "input": {
+        "api": "/v1/chat/completions",
+        "body": {
+          "model": "glm",
+          "kv_transfer_params": {
+            "keep": true
+          }
+        },
+        "requests": [
+          {
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "engine_prompt_token_ids": [
+              7,
+              8
+            ],
+            "tokenizer_source": "render"
+          }
+        ]
+      },
+      "expected": {
+        "accepted": true,
+        "body": {
+          "model": "glm",
+          "kv_transfer_params": {
+            "keep": true,
+            "prompt_token_ids": [
+              7,
+              8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "vllm-inject-render-tokens-completions",
+      "engine": "vllm",
+      "kind": "inject_render_prompt_tokens",
+      "context": {
+        "engine_request_id": "engine-1",
+        "pair_id": "pair-1",
+        "attempt_seq": 2,
+        "api": "/v1/chat/completions",
+        "endpoint": {
+          "host": "prefill.local",
+          "bootstrap_port": 8998
+        },
+        "peer_endpoint": null
+      },
+      "input": {
+        "api": "/v1/completions",
+        "body": {
+          "model": "glm",
+          "kv_transfer_params": {
+            "keep": true
+          }
+        },
+        "requests": [
+          {
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render"
+          }
+        ]
+      },
+      "expected": {
+        "accepted": true,
+        "body": {
+          "model": "glm",
+          "kv_transfer_params": {
+            "keep": true
+          },
+          "prompt": [
+            5,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "name": "sglang-prefill",
+      "engine": "sglang",
+      "kind": "build_prefill_request",
+      "context": {
+        "engine_request_id": "engine-1",
+        "pair_id": "pair-1",
+        "attempt_seq": 2,
+        "api": "/v1/chat/completions",
+        "endpoint": {
+          "host": "prefill.local",
+          "bootstrap_port": 8998
+        },
+        "peer_endpoint": {
+          "host": "2001:db8::1",
+          "bootstrap_port": 65535
+        }
+      },
+      "input": {
+        "model": "glm",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hello"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_tokens": 32,
+        "max_completion_tokens": 16,
+        "request_id": "wrong-engine-id",
+        "rid": "client-request-id"
+      },
+      "expected": {
+        "api": "/v1/chat/completions",
+        "body": {
+          "model": "glm",
+          "messages": [
+            {
+              "role": "user",
+              "content": "hello"
+            }
+          ],
+          "stream": false,
+          "max_tokens": 32,
+          "max_completion_tokens": 16,
+          "rid": "engine-1",
+          "bootstrap_host": "prefill.local",
+          "bootstrap_port": 8998,
+          "bootstrap_room": 8723940071599505206
+        }
+      }
+    },
+    {
+      "name": "sglang-decode",
+      "engine": "sglang",
+      "kind": "build_decode_request",
+      "context": {
+        "engine_request_id": "engine-1",
+        "pair_id": "pair-1",
+        "attempt_seq": 2,
+        "api": "/v1/chat/completions",
+        "endpoint": {
+          "host": "2001:db8::1",
+          "bootstrap_port": 65535
+        },
+        "peer_endpoint": {
+          "host": "prefill.local",
+          "bootstrap_port": 8998
+        }
+      },
+      "input": {
+        "model": "glm",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hello"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_tokens": 32,
+        "max_completion_tokens": 16,
+        "request_id": "wrong-engine-id",
+        "rid": "client-request-id"
+      },
+      "expected": {
+        "api": "/v1/chat/completions",
+        "body": {
+          "model": "glm",
+          "messages": [
+            {
+              "role": "user",
+              "content": "hello"
+            }
+          ],
+          "stream": true,
+          "stream_options": {
+            "include_usage": true
+          },
+          "max_tokens": 32,
+          "max_completion_tokens": 16,
+          "rid": "engine-1",
+          "bootstrap_host": "prefill.local",
+          "bootstrap_port": 8998,
+          "bootstrap_room": 8723940071599505206
+        }
+      }
+    },
+    {
+      "name": "sglang-abort",
+      "engine": "sglang",
+      "kind": "build_abort_request",
+      "context": {
+        "engine_request_id": "engine-1",
+        "pair_id": "pair-1",
+        "attempt_seq": 2,
+        "api": "/v1/chat/completions",
+        "endpoint": {
+          "host": "prefill.local",
+          "bootstrap_port": 8998
+        },
+        "peer_endpoint": {
+          "host": "2001:db8::1",
+          "bootstrap_port": 65535
+        }
+      },
+      "input": {},
+      "expected": {
+        "api": "abort_request",
+        "body": {
+          "rid": "engine-1"
+        }
+      }
+    },
+    {
+      "name": "vllm-prefill-response-ok",
+      "engine": "vllm",
+      "kind": "parse_prefill_response",
+      "input": {
+        "kv_transfer_params": {
+          "do_remote_prefill": true,
+          "remote_host": "10.0.0.1",
+          "connector_private": {
+            "blocks": [
+              1,
+              2
+            ]
+          }
+        },
+        "usage": {
+          "prompt_tokens": 8,
+          "details": {
+            "cached_tokens": 4
+          }
+        }
+      },
+      "expected": {
+        "handoff_ticket": {
+          "do_remote_prefill": true,
+          "remote_host": "10.0.0.1",
+          "connector_private": {
+            "blocks": [
+              1,
+              2
+            ]
+          }
+        },
+        "usage": {
+          "prompt_tokens": 8,
+          "details": {
+            "cached_tokens": 4
+          }
+        }
+      }
+    },
+    {
+      "name": "vllm-prefill-response-missing",
+      "engine": "vllm",
+      "kind": "parse_prefill_response",
+      "input": {},
+      "expected": {
+        "error": "Missing kv_transfer_params",
+        "phase": "prefill",
+        "engine_type": "vllm"
+      }
+    },
+    {
+      "name": "vllm-prefill-response-false",
+      "engine": "vllm",
+      "kind": "parse_prefill_response",
+      "input": {
+        "kv_transfer_params": {
+          "do_remote_prefill": false
+        }
+      },
+      "expected": {
+        "error": "do_remote_prefill must be true",
+        "phase": "prefill",
+        "engine_type": "vllm"
+      }
+    },
+    {
+      "name": "sglang-prefill-response",
+      "engine": "sglang",
+      "kind": "parse_prefill_response",
+      "input": {
+        "usage": {
+          "prompt_tokens": 8,
+          "details": {
+            "cached_tokens": 4
+          }
+        }
+      },
+      "expected": {
+        "handoff_ticket": null,
+        "usage": {
+          "prompt_tokens": 8,
+          "details": {
+            "cached_tokens": 4
+          }
+        }
+      }
+    },
+    {
+      "name": "sglang-prefill-response-invalid-usage",
+      "engine": "sglang",
+      "kind": "parse_prefill_response",
+      "input": {
+        "usage": "invalid"
+      },
+      "expected": {
+        "handoff_ticket": null,
+        "usage": null
+      }
+    },
+    {
+      "name": "vllm-decode-response-ok",
+      "engine": "vllm",
+      "kind": "validate_tokenized_decode_response",
+      "input": {
+        "choices": [
+          {
+            "token_ids": [
+              1,
+              2,
+              0
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "body": {
+          "choices": [
+            {
+              "token_ids": [
+                1,
+                2,
+                0
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "vllm-decode-response-invalid-choices",
+      "engine": "vllm",
+      "kind": "validate_tokenized_decode_response",
+      "input": {
+        "choices": "invalid"
+      },
+      "expected": {
+        "error": "Token-only response has invalid choices"
+      }
+    },
+    {
+      "name": "vllm-decode-response-bool",
+      "engine": "vllm",
+      "kind": "validate_tokenized_decode_response",
+      "input": {
+        "choices": [
+          {
+            "token_ids": [
+              1,
+              true
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "Token-only response has invalid token_ids"
+      }
+    },
+    {
+      "name": "vllm-decode-response-negative",
+      "engine": "vllm",
+      "kind": "validate_tokenized_decode_response",
+      "input": {
+        "choices": [
+          {
+            "token_ids": [
+              -1
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "error": "Token-only response has invalid token_ids"
+      }
+    },
+    {
+      "name": "sglang-missing-port",
+      "engine": "sglang",
+      "kind": "engine_protocol_error",
+      "input": {
+        "call": "build_prefill_request",
+        "input": {},
+        "context": {
+          "engine_request_id": "engine-1",
+          "pair_id": "pair-1",
+          "attempt_seq": 2,
+          "api": "/v1/chat/completions",
+          "endpoint": {
+            "host": "prefill.local",
+            "bootstrap_port": null
+          },
+          "peer_endpoint": null
+        }
+      },
+      "expected": {
+        "message": "Missing or invalid prefill bootstrap port",
+        "phase": "prefill",
+        "display": "sglang prefill protocol error: Missing or invalid prefill bootstrap port"
+      }
+    },
+    {
+      "name": "sglang-invalid-port",
+      "engine": "sglang",
+      "kind": "engine_protocol_error",
+      "input": {
+        "call": "build_prefill_request",
+        "input": {},
+        "context": {
+          "engine_request_id": "engine-1",
+          "pair_id": "pair-1",
+          "attempt_seq": 2,
+          "api": "/v1/chat/completions",
+          "endpoint": {
+            "host": "prefill.local",
+            "bootstrap_port": 65536
+          },
+          "peer_endpoint": null
+        }
+      },
+      "expected": {
+        "message": "Missing or invalid prefill bootstrap port",
+        "phase": "prefill",
+        "display": "sglang prefill protocol error: Missing or invalid prefill bootstrap port"
+      }
+    },
+    {
+      "name": "sglang-empty-host",
+      "engine": "sglang",
+      "kind": "engine_protocol_error",
+      "input": {
+        "call": "build_prefill_request",
+        "input": {},
+        "context": {
+          "engine_request_id": "engine-1",
+          "pair_id": "pair-1",
+          "attempt_seq": 2,
+          "api": "/v1/chat/completions",
+          "endpoint": {
+            "host": "",
+            "bootstrap_port": 8998
+          },
+          "peer_endpoint": null
+        }
+      },
+      "expected": {
+        "message": "Missing prefill bootstrap host",
+        "phase": "prefill",
+        "display": "sglang prefill protocol error: Missing prefill bootstrap host"
+      }
+    },
+    {
+      "name": "sglang-missing-decode-peer",
+      "engine": "sglang",
+      "kind": "engine_protocol_error",
+      "input": {
+        "call": "build_decode_request",
+        "input": {},
+        "context": {
+          "engine_request_id": "engine-1",
+          "pair_id": "pair-1",
+          "attempt_seq": 2,
+          "api": "/v1/chat/completions",
+          "endpoint": {
+            "host": "prefill.local",
+            "bootstrap_port": 8998
+          },
+          "peer_endpoint": null
+        }
+      },
+      "expected": {
+        "message": "Missing prefill endpoint metadata",
+        "phase": "decode",
+        "display": "sglang decode protocol error: Missing prefill endpoint metadata"
+      }
+    },
+    {
+      "name": "vllm-missing-handoff",
+      "engine": "vllm",
+      "kind": "engine_protocol_error",
+      "input": {
+        "call": "build_decode_request",
+        "input": {},
+        "context": {
+          "engine_request_id": "engine-1",
+          "pair_id": "pair-1",
+          "attempt_seq": 2,
+          "api": "/v1/chat/completions",
+          "endpoint": {
+            "host": "prefill.local",
+            "bootstrap_port": 8998
+          },
+          "peer_endpoint": null
+        }
+      },
+      "expected": {
+        "message": "Missing handoff ticket",
+        "phase": "decode",
+        "display": "vllm decode protocol error: Missing handoff ticket"
+      }
+    },
+    {
+      "name": "vllm-tokenized-missing-sampling",
+      "engine": "vllm",
+      "kind": "engine_protocol_error",
+      "input": {
+        "call": "build_tokenized_request",
+        "prompt_token_ids": [
+          10
+        ],
+        "metadata": {},
+        "leg": {
+          "phase": "prefill",
+          "max_tokens": 1,
+          "min_tokens": 1,
+          "stream": false,
+          "kv": {
+            "do_remote_decode": true,
+            "do_remote_prefill": false
+          }
+        },
+        "context": {
+          "engine_request_id": "engine-1",
+          "pair_id": "pair-1",
+          "attempt_seq": 2,
+          "api": "/v1/chat/completions",
+          "endpoint": {
+            "host": "prefill.local",
+            "bootstrap_port": 8998
+          },
+          "peer_endpoint": null
+        }
+      },
+      "expected": {
+        "message": "Render metadata is missing sampling_params",
+        "phase": "prefill",
+        "display": "vllm prefill protocol error: Render metadata is missing sampling_params"
+      }
+    },
+    {
+      "name": "vllm-tokenized-invalid-extra-args",
+      "engine": "vllm",
+      "kind": "engine_protocol_error",
+      "input": {
+        "call": "build_tokenized_request",
+        "prompt_token_ids": [
+          10
+        ],
+        "metadata": {
+          "sampling_params": {
+            "extra_args": []
+          }
+        },
+        "leg": {
+          "phase": "decode",
+          "max_tokens": null,
+          "min_tokens": null,
+          "stream": false,
+          "kv": {
+            "do_remote_prefill": true,
+            "remote_host": "10.0.0.1"
+          }
+        },
+        "context": {
+          "engine_request_id": "engine-1",
+          "pair_id": "pair-1",
+          "attempt_seq": 2,
+          "api": "/v1/chat/completions",
+          "endpoint": {
+            "host": "prefill.local",
+            "bootstrap_port": 8998
+          },
+          "peer_endpoint": null
+        }
+      },
+      "expected": {
+        "message": "Render metadata has invalid sampling_params.extra_args",
+        "phase": "decode",
+        "display": "vllm decode protocol error: Render metadata has invalid sampling_params.extra_args"
+      }
+    }
+  ],
+  "request_ids": [
+    {
+      "input": "chatcmpl-abc",
+      "expected": "abc"
+    },
+    {
+      "input": "cmpl-abc-0",
+      "expected": "abc"
+    },
+    {
+      "input": "cmpl-abc-1",
+      "expected": "abc"
+    },
+    {
+      "input": "cmpl-abc-12",
+      "expected": "abc"
+    },
+    {
+      "input": "cmpl-abc-x",
+      "expected": "cmpl-abc-x"
+    },
+    {
+      "input": "generate-tokens-abc#p0",
+      "expected": "abc#p0"
+    },
+    {
+      "input": "generate-tokens-chatcmpl-abc",
+      "expected": "abc"
+    },
+    {
+      "input": "raw-id",
+      "expected": "raw-id"
+    },
+    {
+      "input": "  padded-id  ",
+      "expected": "padded-id"
+    }
+  ]
+}

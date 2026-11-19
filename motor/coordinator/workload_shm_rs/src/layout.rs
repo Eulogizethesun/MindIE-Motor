@@ -11,7 +11,7 @@
 //! Byte layout for the workload shared-memory segment.
 //!
 //! This mirrors, byte-for-byte, the Python layout in
-//! `motor/coordinator/scheduler/runtime/workload_shm/layout.py` (SCHEMA_VERSION 4):
+//! `motor/coordinator/scheduler/runtime/workload_shm/layout.py` (SCHEMA_VERSION 5):
 //! a 64-byte header followed by N 24-byte entries, little-endian. Membership is seqlock-
 //! published by Mgmt; per-slot `active_tokens` is an AtomicU64 CAS'd by Infer Workers.
 
@@ -48,7 +48,7 @@ pub const ROLE_HYBRID: u8 = 2;
 pub const ROLE_ENCODE: u8 = 3;
 
 // ---------------------------------------------------------------------------
-// Schema 4: per-slot atomic CAS layout. Header is 64B; seqlock covers only membership
+// Schema 5: per-slot atomic CAS layout. Header is 64B; seqlock covers only membership
 // (token CAS does NOT bump it), so readers must atomic-load tokens on every scoring pass.
 // ---------------------------------------------------------------------------
 
@@ -59,10 +59,10 @@ pub const ROLE_ENCODE: u8 = 3;
 // aarch64 / Ascend hosts, where a misaligned 8-byte atomic faults). total_requests sits at
 // offset 24 (8-aligned too): the cumulative allocation counter, monotonic while the slot lives.
 //
-// NOTE: schema 4 placed active_tokens at offset 16 within a 24B stride for the same alignment
+// NOTE: the previous 24-byte layout placed active_tokens at offset 16 for the same alignment
 // reason; design §5.2's original offset-12 layout was never shippable (4-byte aligned only).
-// Schema 5 keeps every schema-4 field at its offset and appends total_requests, so the first
-// 24 bytes of each entry are byte-identical to schema 4.
+// Schema 5 keeps every pre-schema-5 field at its offset and appends total_requests, so the
+// first 24 bytes of each entry are byte-identical to the previous 24-byte layout.
 pub const ENTRY_V4_OFF_INSTANCE_ID: usize = 0; // i32 (written on snapshot only)
 pub const ENTRY_V4_OFF_ENDPOINT_ID: usize = 4; // i32 (written on snapshot only)
 pub const ENTRY_V4_OFF_ROLE: usize = 8; // u8 (written on snapshot only)

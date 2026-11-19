@@ -86,5 +86,15 @@ sed -i '/./,$!d' ./startup/common.sh
 if pkill -f "log_monitor:$NAMESPACE" 2>/dev/null; then
     echo "Stopped log_monitor for namespace '$NAMESPACE'."
 fi
+# p20 batch B: the Rust collector cannot rewrite its cmdline, so it records a
+# PID file instead of a setproctitle.
+PID_FILE="./log_collect/.log_monitor_${NAMESPACE}.pid"
+if [ -f "${PID_FILE}" ]; then
+    PID=$(cat "${PID_FILE}" 2>/dev/null || true)
+    if [ -n "${PID}" ] && kill "${PID}" 2>/dev/null; then
+        echo "Stopped motor-tools log-collect for namespace '$NAMESPACE'."
+    fi
+    rm -f "${PID_FILE}"
+fi
 
 echo "Delete completed."

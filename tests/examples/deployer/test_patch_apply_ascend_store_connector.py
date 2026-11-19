@@ -9,6 +9,7 @@
 # See the Mulan PSL v2 for more details.
 
 import ast
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -98,7 +99,7 @@ def test_cpu_event_grain_patch_applies_and_is_idempotent(tmp_path):
 
 
 @pytest.mark.parametrize("patch_status", [0, 1])
-def test_engine_applies_patches_before_starting_node_manager(patch_status):
+def test_engine_applies_patches_before_starting_node_manager(patch_status, tmp_path):
     """A failed patch must prevent engine startup; a successful patch precedes it."""
     import subprocess
 
@@ -110,8 +111,16 @@ def test_engine_applies_patches_before_starting_node_manager(patch_status):
     stub = "\n".join(f"{name}() {{ :; }}" for name in helpers.split())
     stub += '\nis_a5_hardware() { return 1; }\nROLE=prefill\n'
     stub += f'apply_patches() {{ echo PATCH; return {patch_status}; }}\n'
-    stub += 'python3() { echo ENGINE; }\n'
-    result = subprocess.run(["bash"], input=stub + script.read_text(), text=True, capture_output=True, check=False)
+    # p20: the engine role enters through `scripts/motor-run`; a dispatcher shim
+    # keeps the ordering assertion without starting a real node-manager.
+    shim = tmp_path / "motor-run"
+    shim.write_text("#!/bin/bash\necho ENGINE\n", encoding="utf-8")
+    shim.chmod(0o755)
+    env = os.environ | {"MOTOR_RUN": shim.as_posix()}
+    result = subprocess.run(
+        ["bash"], input=stub + script.read_text(), text=True, capture_output=True,
+        check=False, env=env,
+    )
     steps = [line for line in result.stdout.splitlines() if line in {"PATCH", "ENGINE"}]
     assert steps == (["PATCH", "ENGINE"] if patch_status == 0 else ["PATCH"])
     assert result.returncode == patch_status

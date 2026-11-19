@@ -1,0 +1,1482 @@
+{
+  "schema": 1,
+  "reference_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "client": [
+    {
+      "name": "render-success",
+      "steps": [
+        {
+          "op": "render",
+          "api": "/v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 200,
+            "body": "[{\"token_ids\":[1,2],\"sampling_params\":{\"temperature\":0.1}},{\"token_ids\":[3],\"sampling_params\":{},\"features\":{\"a\":1}}]"
+          },
+          "expected": {
+            "kind": "ok",
+            "tokenized": [
+              {
+                "prompt_token_ids": [
+                  1,
+                  2
+                ],
+                "engine_prompt_token_ids": null,
+                "tokenizer_source": "render",
+                "metadata": {
+                  "sampling_params": {
+                    "temperature": 0.1
+                  }
+                }
+              },
+              {
+                "prompt_token_ids": [
+                  3
+                ],
+                "engine_prompt_token_ids": null,
+                "tokenizer_source": "render",
+                "metadata": {
+                  "sampling_params": {},
+                  "features": {
+                    "a": 1
+                  }
+                }
+              }
+            ]
+          },
+          "circuit_open": false,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "render-single-object",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/completions",
+          "advance_ms": 0,
+          "request": {
+            "prompt": "hi"
+          },
+          "response": {
+            "status": 200,
+            "body": "{\"token_ids\":[4],\"sampling_params\":{}}"
+          },
+          "expected": {
+            "kind": "ok",
+            "tokenized": [
+              {
+                "prompt_token_ids": [
+                  4
+                ],
+                "engine_prompt_token_ids": null,
+                "tokenizer_source": "render",
+                "metadata": {
+                  "sampling_params": {}
+                }
+              }
+            ]
+          },
+          "circuit_open": false,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "render-empty",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 200,
+            "body": "[]"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderInvalidResponseError",
+            "message": "Render response must not be empty"
+          },
+          "circuit_open": true,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "render-invalid-sampling-params",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 200,
+            "body": "[{\"token_ids\":[1],\"sampling_params\":[]}]"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderInvalidResponseError",
+            "message": "Render response contains invalid GenerateRequest items"
+          },
+          "circuit_open": true,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "render-invalid-token-ids",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 200,
+            "body": "[{\"token_ids\":[],\"sampling_params\":{}}]"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderInvalidResponseError",
+            "message": "Render response contains invalid GenerateRequest items"
+          },
+          "circuit_open": true,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "render-item-not-object",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 200,
+            "body": "[1]"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderInvalidResponseError",
+            "message": "Render response contains invalid GenerateRequest items"
+          },
+          "circuit_open": true,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "render-invalid-json",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 200,
+            "body": "not-json"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderInvalidResponseError",
+            "message": "Render response is not valid JSON"
+          },
+          "circuit_open": true,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "render-scalar-payload",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 200,
+            "body": "\"x\""
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderInvalidResponseError",
+            "message": "Render response must be a JSON object or array"
+          },
+          "circuit_open": true,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "status-400-detail",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 400,
+            "body": "{\"detail\":\"bad input\"}"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderRequestError",
+            "message": "Render returned HTTP 400",
+            "status_code": 400,
+            "detail": "bad input"
+          },
+          "circuit_open": false,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "status-422-error-object",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 422,
+            "body": "{\"error\":{\"message\":\"invalid\",\"type\":\"ValidationError\",\"code\":422}}"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderRequestError",
+            "message": "Render returned HTTP 422",
+            "status_code": 422,
+            "detail": {
+              "message": "invalid",
+              "type": "ValidationError",
+              "code": 422
+            }
+          },
+          "circuit_open": false,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "status-404-structured",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 404,
+            "body": "{\"error\":{\"message\":\"no route\"}}"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderRequestError",
+            "message": "Render returned HTTP 404",
+            "status_code": 404,
+            "detail": {
+              "message": "no route"
+            }
+          },
+          "circuit_open": false,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "status-404-plain",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 404,
+            "body": "{\"detail\":\"not found\"}"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderUnsupportedError",
+            "message": "Render returned HTTP 404: {\"detail\":\"not found\"}"
+          },
+          "circuit_open": false,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "status-501",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 501,
+            "body": "unsupported"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderUnsupportedError",
+            "message": "Render returned HTTP 501: unsupported"
+          },
+          "circuit_open": true,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "status-500-opens-circuit",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 500,
+            "body": "boom"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderUnavailableError",
+            "message": "Render returned HTTP 500: boom"
+          },
+          "circuit_open": true,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "timeout-opens-circuit",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "raise": "ReadTimeout"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderTimeoutError",
+            "message": "Render request timed out"
+          },
+          "circuit_open": true,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "connect-error",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "raise": "ConnectError"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderUnavailableError",
+            "message": "Render request failed: ConnectError"
+          },
+          "circuit_open": true,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "circuit-skip-and-recover",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 500,
+            "body": "boom"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderUnavailableError",
+            "message": "Render returned HTTP 500: boom"
+          },
+          "circuit_open": true,
+          "probe_in_flight": false
+        },
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": null,
+          "expected": {
+            "kind": "error",
+            "error": "RenderUnavailableError",
+            "message": "Render skipped while Render circuit is open"
+          },
+          "circuit_open": true,
+          "probe_in_flight": false
+        },
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 5000,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 200,
+            "body": "[{\"token_ids\":[10],\"sampling_params\":{}}]"
+          },
+          "expected": {
+            "kind": "ok",
+            "tokenized": [
+              {
+                "prompt_token_ids": [
+                  10
+                ],
+                "engine_prompt_token_ids": null,
+                "tokenizer_source": "render",
+                "metadata": {
+                  "sampling_params": {}
+                }
+              }
+            ]
+          },
+          "circuit_open": false,
+          "probe_in_flight": false
+        },
+        {
+          "op": "render",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": {
+            "status": 200,
+            "body": "[{\"token_ids\":[11],\"sampling_params\":{}}]"
+          },
+          "expected": {
+            "kind": "ok",
+            "tokenized": [
+              {
+                "prompt_token_ids": [
+                  11
+                ],
+                "engine_prompt_token_ids": null,
+                "tokenizer_source": "render",
+                "metadata": {
+                  "sampling_params": {}
+                }
+              }
+            ]
+          },
+          "circuit_open": false,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "health",
+      "steps": [
+        {
+          "op": "health",
+          "api": null,
+          "advance_ms": 0,
+          "request": null,
+          "response": {
+            "status": 200,
+            "body": "{}"
+          },
+          "expected": {
+            "kind": "ok",
+            "value": true
+          },
+          "circuit_open": false,
+          "probe_in_flight": false
+        },
+        {
+          "op": "health",
+          "api": null,
+          "advance_ms": 0,
+          "request": null,
+          "response": {
+            "status": 500,
+            "body": "down"
+          },
+          "expected": {
+            "kind": "ok",
+            "value": false
+          },
+          "circuit_open": true,
+          "probe_in_flight": false
+        },
+        {
+          "op": "health",
+          "api": null,
+          "advance_ms": 5000,
+          "request": null,
+          "response": {
+            "status": 200,
+            "body": "{}"
+          },
+          "expected": {
+            "kind": "ok",
+            "value": true
+          },
+          "circuit_open": false,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "derender-invalid-choices",
+      "steps": [
+        {
+          "op": "derender",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "stream": false
+          },
+          "response": {
+            "status": 200,
+            "body": "{}"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderInvalidResponseError",
+            "message": "Derender response contains invalid choices"
+          },
+          "circuit_open": true,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "streaming-chunk-ok",
+      "steps": [
+        {
+          "op": "streaming",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "generate_chunk": {}
+          },
+          "response": {
+            "status": 200,
+            "body": "{\"chunk\":{\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hi\"}}]},\"stream_state\":{\"cursor\":1}}"
+          },
+          "expected": {
+            "kind": "ok",
+            "chunk": {
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "content": "hi"
+                  }
+                }
+              ]
+            },
+            "stream_state": {
+              "cursor": 1
+            }
+          },
+          "circuit_open": false,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "streaming-chunk-invalid",
+      "steps": [
+        {
+          "op": "streaming",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "generate_chunk": {}
+          },
+          "response": {
+            "status": 200,
+            "body": "{\"chunk\":{},\"stream_state\":null}"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderInvalidResponseError",
+            "message": "Streaming Derender response is invalid"
+          },
+          "circuit_open": false,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "streaming-transport-error-opens-circuit",
+      "steps": [
+        {
+          "op": "streaming",
+          "api": "v1/chat/completions",
+          "advance_ms": 0,
+          "request": {
+            "generate_chunk": {}
+          },
+          "response": {
+            "raise": "ReadError"
+          },
+          "expected": {
+            "kind": "error",
+            "error": "RenderUnavailableError",
+            "message": "Streaming Derender request failed: ReadError"
+          },
+          "circuit_open": true,
+          "probe_in_flight": false
+        }
+      ]
+    },
+    {
+      "name": "unsupported-apis",
+      "steps": [
+        {
+          "op": "render",
+          "api": "v1/unknown",
+          "advance_ms": 0,
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ]
+          },
+          "response": null,
+          "expected": {
+            "kind": "error",
+            "error": "RenderUnsupportedError",
+            "message": "unsupported Render API: v1/unknown"
+          },
+          "circuit_open": false,
+          "probe_in_flight": false
+        },
+        {
+          "op": "derender",
+          "api": "v1/unknown",
+          "advance_ms": 0,
+          "request": {},
+          "response": null,
+          "expected": {
+            "kind": "error",
+            "error": "RenderUnsupportedError",
+            "message": "unsupported Derender API: v1/unknown"
+          },
+          "circuit_open": false,
+          "probe_in_flight": false
+        }
+      ]
+    }
+  ],
+  "response": {
+    "cases": [
+      {
+        "name": "chat-single",
+        "api": "/v1/chat/completions",
+        "request_id": "req-1",
+        "model": "glm",
+        "tokenized": [
+          {
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {}
+          }
+        ],
+        "request_data": {
+          "model": "glm",
+          "messages": [
+            {
+              "role": "user",
+              "content": "hi"
+            }
+          ]
+        },
+        "generate_responses": [
+          {
+            "choices": [
+              {
+                "index": 0,
+                "token_ids": [
+                  11,
+                  12
+                ]
+              }
+            ]
+          }
+        ],
+        "fake_response": {
+          "id": "old-id",
+          "object": "chat.completion",
+          "created": 1,
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "hi"
+              }
+            }
+          ]
+        },
+        "error": null,
+        "operation": "Derender",
+        "expected": {
+          "kind": "ok",
+          "value": {
+            "id": "req-1",
+            "object": "chat.completion",
+            "created": 1,
+            "choices": [
+              {
+                "index": 0,
+                "message": {
+                  "role": "assistant",
+                  "content": "hi"
+                },
+                "token_ids": [
+                  11,
+                  12
+                ]
+              }
+            ],
+            "prompt_token_ids": [
+              5,
+              6
+            ]
+          }
+        },
+        "calls": [
+          {
+            "api": "/v1/chat/completions",
+            "payload": {
+              "stream": false,
+              "model": "glm",
+              "generate_response": {
+                "choices": [
+                  {
+                    "index": 0,
+                    "token_ids": [
+                      11,
+                      12
+                    ]
+                  }
+                ]
+              },
+              "prompt_tokens": 2,
+              "chat_request": {
+                "model": "glm",
+                "messages": [
+                  {
+                    "role": "user",
+                    "content": "hi"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "completions-batch",
+        "api": "/v1/completions",
+        "request_id": "req-1",
+        "model": "glm",
+        "tokenized": [
+          {
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {}
+          },
+          {
+            "prompt_token_ids": [
+              7,
+              8,
+              9
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {}
+          }
+        ],
+        "request_data": {
+          "model": "glm",
+          "prompt": [
+            "a",
+            "b"
+          ]
+        },
+        "generate_responses": [
+          {
+            "choices": [
+              {
+                "index": 0,
+                "token_ids": [
+                  11
+                ]
+              },
+              {
+                "index": 1,
+                "token_ids": [
+                  12
+                ]
+              }
+            ]
+          },
+          {
+            "choices": [
+              {
+                "index": 0,
+                "token_ids": [
+                  13
+                ]
+              }
+            ]
+          }
+        ],
+        "fake_response": {
+          "id": "old-id",
+          "object": "text_completion",
+          "choices": [
+            {
+              "index": 0,
+              "text": "a"
+            },
+            {
+              "index": 1,
+              "text": "b"
+            },
+            {
+              "index": 2,
+              "text": "c"
+            }
+          ]
+        },
+        "error": null,
+        "operation": "Derender",
+        "expected": {
+          "kind": "ok",
+          "value": {
+            "id": "req-1",
+            "object": "text_completion",
+            "choices": [
+              {
+                "index": 0,
+                "text": "a",
+                "token_ids": [
+                  11
+                ]
+              },
+              {
+                "index": 1,
+                "text": "b",
+                "token_ids": [
+                  12
+                ]
+              },
+              {
+                "index": 2,
+                "text": "c",
+                "token_ids": [
+                  13
+                ]
+              }
+            ],
+            "prompt_token_ids": [
+              [
+                5,
+                6
+              ],
+              [
+                7,
+                8,
+                9
+              ]
+            ]
+          }
+        },
+        "calls": [
+          {
+            "api": "/v1/completions",
+            "payload": {
+              "stream": false,
+              "model": "glm",
+              "generate_responses": [
+                {
+                  "choices": [
+                    {
+                      "index": 0,
+                      "token_ids": [
+                        11
+                      ]
+                    },
+                    {
+                      "index": 1,
+                      "token_ids": [
+                        12
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "choices": [
+                    {
+                      "index": 0,
+                      "token_ids": [
+                        13
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "prompt_tokens": [
+                2,
+                3
+              ],
+              "completion_request": {
+                "model": "glm",
+                "prompt": [
+                  "a",
+                  "b"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "chat-batch-rejected",
+        "api": "/v1/chat/completions",
+        "request_id": "req-1",
+        "model": "glm",
+        "tokenized": [
+          {
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {}
+          },
+          {
+            "prompt_token_ids": [
+              7,
+              8,
+              9
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {}
+          }
+        ],
+        "request_data": {
+          "messages": []
+        },
+        "generate_responses": [
+          {
+            "choices": []
+          },
+          {
+            "choices": []
+          }
+        ],
+        "fake_response": {
+          "choices": []
+        },
+        "error": null,
+        "operation": "Derender",
+        "expected": {
+          "kind": "error",
+          "error": "RuntimeError",
+          "message": "Chat Derender requires exactly one prompt and GenerateResponse"
+        },
+        "calls": []
+      },
+      {
+        "name": "error-request",
+        "api": "/v1/chat/completions",
+        "request_id": "req-1",
+        "model": "glm",
+        "tokenized": [
+          {
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {}
+          }
+        ],
+        "request_data": {
+          "messages": []
+        },
+        "generate_responses": [
+          {
+            "choices": []
+          }
+        ],
+        "fake_response": null,
+        "error": {
+          "kind": "error",
+          "error": "RenderRequestError",
+          "message": "Derender returned HTTP 400",
+          "status_code": 400,
+          "detail": {
+            "detail": "bad"
+          }
+        },
+        "operation": "Derender",
+        "expected": {
+          "kind": "http_exception",
+          "status_code": 400,
+          "detail": {
+            "detail": "bad"
+          }
+        },
+        "calls": [
+          {
+            "api": "/v1/chat/completions",
+            "payload": {
+              "stream": false,
+              "model": "glm",
+              "generate_response": {
+                "choices": []
+              },
+              "prompt_tokens": 2,
+              "chat_request": {
+                "messages": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "error-timeout",
+        "api": "/v1/chat/completions",
+        "request_id": "req-1",
+        "model": "glm",
+        "tokenized": [
+          {
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {}
+          }
+        ],
+        "request_data": {
+          "messages": []
+        },
+        "generate_responses": [
+          {
+            "choices": []
+          }
+        ],
+        "fake_response": null,
+        "error": {
+          "kind": "error",
+          "error": "RenderTimeoutError",
+          "message": "Derender request timed out"
+        },
+        "operation": "Derender",
+        "expected": {
+          "kind": "http_exception",
+          "status_code": 504,
+          "detail": "Derender request timed out"
+        },
+        "calls": [
+          {
+            "api": "/v1/chat/completions",
+            "payload": {
+              "stream": false,
+              "model": "glm",
+              "generate_response": {
+                "choices": []
+              },
+              "prompt_tokens": 2,
+              "chat_request": {
+                "messages": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "error-unsupported",
+        "api": "/v1/chat/completions",
+        "request_id": "req-1",
+        "model": "glm",
+        "tokenized": [
+          {
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {}
+          }
+        ],
+        "request_data": {
+          "messages": []
+        },
+        "generate_responses": [
+          {
+            "choices": []
+          }
+        ],
+        "fake_response": null,
+        "error": {
+          "kind": "error",
+          "error": "RenderUnsupportedError",
+          "message": "Derender returned HTTP 404"
+        },
+        "operation": "Derender",
+        "expected": {
+          "kind": "http_exception",
+          "status_code": 501,
+          "detail": "Derender returned HTTP 404"
+        },
+        "calls": [
+          {
+            "api": "/v1/chat/completions",
+            "payload": {
+              "stream": false,
+              "model": "glm",
+              "generate_response": {
+                "choices": []
+              },
+              "prompt_tokens": 2,
+              "chat_request": {
+                "messages": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "error-unavailable",
+        "api": "/v1/chat/completions",
+        "request_id": "req-1",
+        "model": "glm",
+        "tokenized": [
+          {
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {}
+          }
+        ],
+        "request_data": {
+          "messages": []
+        },
+        "generate_responses": [
+          {
+            "choices": []
+          }
+        ],
+        "fake_response": null,
+        "error": {
+          "kind": "error",
+          "error": "RenderUnavailableError",
+          "message": "Derender returned HTTP 502"
+        },
+        "operation": "Derender",
+        "expected": {
+          "kind": "http_exception",
+          "status_code": 502,
+          "detail": "Derender returned HTTP 502"
+        },
+        "calls": [
+          {
+            "api": "/v1/chat/completions",
+            "payload": {
+              "stream": false,
+              "model": "glm",
+              "generate_response": {
+                "choices": []
+              },
+              "prompt_tokens": 2,
+              "chat_request": {
+                "messages": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "error-invalid",
+        "api": "/v1/chat/completions",
+        "request_id": "req-1",
+        "model": "glm",
+        "tokenized": [
+          {
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {}
+          }
+        ],
+        "request_data": {
+          "messages": []
+        },
+        "generate_responses": [
+          {
+            "choices": []
+          }
+        ],
+        "fake_response": null,
+        "error": {
+          "kind": "error",
+          "error": "RenderInvalidResponseError",
+          "message": "Derender response contains invalid choices"
+        },
+        "operation": "Derender",
+        "expected": {
+          "kind": "http_exception",
+          "status_code": 502,
+          "detail": "Derender response contains invalid choices"
+        },
+        "calls": [
+          {
+            "api": "/v1/chat/completions",
+            "payload": {
+              "stream": false,
+              "model": "glm",
+              "generate_response": {
+                "choices": []
+              },
+              "prompt_tokens": 2,
+              "chat_request": {
+                "messages": []
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "http_mapping": [
+      {
+        "name": "request",
+        "status_code": 422,
+        "detail": {
+          "detail": "bad"
+        }
+      },
+      {
+        "name": "timeout",
+        "status_code": 504,
+        "detail": "Derender request timed out"
+      },
+      {
+        "name": "unsupported",
+        "status_code": 501,
+        "detail": "Derender returned HTTP 404"
+      },
+      {
+        "name": "unavailable",
+        "status_code": 502,
+        "detail": "Derender returned HTTP 502"
+      },
+      {
+        "name": "invalid",
+        "status_code": 502,
+        "detail": "Derender response contains invalid choices"
+      }
+    ]
+  }
+}

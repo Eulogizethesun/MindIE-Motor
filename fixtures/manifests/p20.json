@@ -1,0 +1,30 @@
+{
+  "schema": 2,
+  "phase": "p20",
+  "corpus": [
+    {
+      "id": "p20/probe-exit-matrix",
+      "component": "deployer-tools",
+      "kind": "contract",
+      "path": "probe/exit_codes.json",
+      "sha256": "6920e86cff984621033ca74e0713ead369105f0bd83d0f732cffbe78b12720bc",
+      "provenance": "frozen p20 probe exit-code matrix; rows cover controller/coordinator/engine/kv-store probes, argv/config validation and the TLS fail-closed branch; replayed by bin/motor-probe --check-exit-matrix (Rust) and scripts/p20_python_matrix.py against examples/deployer/probe/probe.py"
+    },
+    {
+      "id": "p20/prestop-exit-matrix",
+      "component": "deployer-tools",
+      "kind": "contract",
+      "path": "prestop/exit_codes.json",
+      "sha256": "7aa38f95fb18c57465cace642296cb6f9d959b5c03e8e2283544634b141233f8",
+      "provenance": "frozen p20 PreStop exit-code matrix; PreStop always exits 0 except argparse usage errors; rows cover pause 200/500, drain/no-drain, instance-marker validation and argv errors; replayed by bin/motor-prestop --check-exit-matrix and scripts/p20_python_matrix.py against examples/deployer/prestop/prestop.py"
+    },
+    {
+      "id": "p20/startup-assets",
+      "component": "deployer-tools",
+      "kind": "contract",
+      "path": "p20/startup-assets.json",
+      "sha256": "41e86c76a7c92fbe5c05cf79efee708bcf6cf2bda46ef917761786fc88177707",
+      "provenance": "startup-path asset inventory (path/action/owner); consumed by motor-tools startup-audit together with fixtures/a17-exempt-path-set.txt for the ConfigMap .py set equality"
+    }
+  ]
+}

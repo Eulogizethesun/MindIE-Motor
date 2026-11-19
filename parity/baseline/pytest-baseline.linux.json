@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "platform": "linux",
+  "python_version": "3.11.18",
+  "total": 487,
+  "collection_errors": 0,
+  "failures": [],
+  "phrase": "487 passed in 1.82s",
+  "source": "out/pytest-linux-1.xml",
+  "source_scope": "tests/config tests/common",
+  "captured_tree": "e0d084ac4a638da48fbd271630d681c86a07e81d",
+  "captured_commit": "46f84df704ca7c74656db7e5715799ab21275524",
+  "uv_freeze_sha256": "552101badfa0f3577c0a555f09e759529afe5d3e0ddddf5e7e50d55e8b9b6560",
+  "apt_libzmq_version": "4.3.4-2",
+  "index_url": "https://pypi.tuna.tsinghua.edu.cn/simple",
+  "tls_trusted_host": "pypi.tuna.tsinghua.edu.cn",
+  "recorded_at": "2026-11-16T19:05:00Z"
+}

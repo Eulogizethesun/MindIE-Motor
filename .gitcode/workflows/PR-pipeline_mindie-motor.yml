@@ -178,6 +178,15 @@ stages:
           runs_on_arch: "arm64"
           pr_id: "${{ atomgit.event.pull_request.number }}"
 
+      Rust_CI:
+        name: Rust_CI
+        if: ${{ jobs.Detect_file_changes.outputs.need_build == 'yes' }}
+        uses: .gitcode/workflows/rust_ci.yml
+        with:
+          CP_DOCKER_IMG: "swr.cn-north-4.myhuaweicloud.com/inference/mindie_motor_x86:20261009"
+          runs_on_arch: "x86"
+          pr_id: "${{ atomgit.event.pull_request.number }}"
+
 post:
   jobs:
     query_pipeline:

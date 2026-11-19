@@ -33,20 +33,24 @@ apply_patches || exit 1
 
 set_coordinator_env
 
-# not necessary if no ccae
-python3 -m ccae_reporter.run Coordinator &
-motor_track_helper $!
+# not necessary if no ccae (p20: opt-in guard, default off)
+if [ "${ENABLE_CCAE_REPORTER:-0}" = "1" ]; then
+    python3 -m ccae_reporter.run Coordinator &
+    motor_track_helper $!
+fi
 
-ROLE=coordinator python3 -m motor.coordinator.main &
+ROLE=coordinator bash "${MOTOR_RUN:-/opt/motor/scripts/motor-run}" --component coordinator &
 motor_track_child $!
 
 set_controller_env
 
-# not necessary if no ccae
-python3 -m ccae_reporter.run Controller &
-motor_track_helper $!
+# not necessary if no ccae (p20: opt-in guard, default off)
+if [ "${ENABLE_CCAE_REPORTER:-0}" = "1" ]; then
+    python3 -m ccae_reporter.run Controller &
+    motor_track_helper $!
+fi
 
-ROLE=controller python3 -m motor.controller.main --config "$USER_CONFIG_PATH" &
+ROLE=controller bash "${MOTOR_RUN:-/opt/motor/scripts/motor-run}" --component controller -- --config "$USER_CONFIG_PATH" &
 motor_track_child $!
 
 case "${KV_STORE_BACKEND:-}" in
@@ -62,6 +66,10 @@ case "${KV_STORE_BACKEND:-}" in
     memcache)
         sync_mmc_local_config
         set_kv_store_env
+        if [ "${MOTOR_A17_EXEMPT_DISABLE:-0}" = "1" ]; then
+            echo "A17_EXEMPT_DISABLED: kv_store_backends.memcache.memcache_meta_service.py (capabilities/python-exempt.txt)" >&2
+            exit 1
+        fi
         ROLE=kv_store python3 "$CONFIGMAP_PATH/kv_store_backends.memcache.memcache_meta_service.py" &
         motor_track_child $!
         ;;
@@ -76,9 +84,9 @@ if grep -q '"motor_engine_union_config"' "$USER_CONFIG_PATH"; then
 
     set_union_env
     for i in $(seq 0 $((hybrid_instances_num - 1))); do
-        ROLE=union INDEX=$i JOB_NAME=u$i RANKTABLE_PATH=$CONFIG_PATH/ranktable_u${i}.json python3 -m motor.node_manager.main &
+        ROLE=union INDEX=$i JOB_NAME=u$i RANKTABLE_PATH=$CONFIG_PATH/ranktable_u${i}.json bash "${MOTOR_RUN:-/opt/motor/scripts/motor-run}" --component node-manager &
         motor_track_child $!
-        echo "pull up instance: ROLE=union INDEX=$i JOB_NAME=u$i RANKTABLE_PATH=$CONFIG_PATH/ranktable_u${i}.json python3 -m motor.node_manager.main &"
+        echo "pull up instance: ROLE=union INDEX=$i JOB_NAME=u$i RANKTABLE_PATH=$CONFIG_PATH/ranktable_u${i}.json bash \"${MOTOR_RUN:-/opt/motor/scripts/motor-run}\" --component node-manager &"
     done
 else
     p_instances_num=$(grep '"p_instances_num"' "$USER_CONFIG_PATH" | sed 's/.*:[[:space:]]*\([0-9.]*\).*/\1/')
@@ -86,16 +94,16 @@ else
 
     set_prefill_env
     for i in $(seq 0 $((p_instances_num - 1))); do
-        ROLE=prefill INDEX=$i JOB_NAME=p$i RANKTABLE_PATH=$CONFIG_PATH/ranktable_p${i}.json python3 -m motor.node_manager.main &
+        ROLE=prefill INDEX=$i JOB_NAME=p$i RANKTABLE_PATH=$CONFIG_PATH/ranktable_p${i}.json bash "${MOTOR_RUN:-/opt/motor/scripts/motor-run}" --component node-manager &
         motor_track_child $!
-        echo "pull up instance: ROLE=prefill INDEX=$i JOB_NAME=p$i RANKTABLE_PATH=$CONFIG_PATH/ranktable_p${i}.json python3 -m motor.node_manager.main &"
+        echo "pull up instance: ROLE=prefill INDEX=$i JOB_NAME=p$i RANKTABLE_PATH=$CONFIG_PATH/ranktable_p${i}.json bash \"${MOTOR_RUN:-/opt/motor/scripts/motor-run}\" --component node-manager &"
     done
 
     set_decode_env
     for i in $(seq 0 $((d_instances_num - 1))); do
-        ROLE=decode INDEX=$i JOB_NAME=d$i RANKTABLE_PATH=$CONFIG_PATH/ranktable_d${i}.json python3 -m motor.node_manager.main &
+        ROLE=decode INDEX=$i JOB_NAME=d$i RANKTABLE_PATH=$CONFIG_PATH/ranktable_d${i}.json bash "${MOTOR_RUN:-/opt/motor/scripts/motor-run}" --component node-manager &
         motor_track_child $!
-        echo "pull up instance: ROLE=decode INDEX=$i JOB_NAME=d$i RANKTABLE_PATH=$CONFIG_PATH/ranktable_d${i}.json python3 -m motor.node_manager.main &"
+        echo "pull up instance: ROLE=decode INDEX=$i JOB_NAME=d$i RANKTABLE_PATH=$CONFIG_PATH/ranktable_d${i}.json bash \"${MOTOR_RUN:-/opt/motor/scripts/motor-run}\" --component node-manager &"
     done
 fi
 

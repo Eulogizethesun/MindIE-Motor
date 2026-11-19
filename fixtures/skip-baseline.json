@@ -1,0 +1,349 @@
+{
+  "schema": 2,
+  "source": "python -m pytest tests -q --continue-on-collection-errors --junitxml=<run>",
+  "platforms": {
+    "linux": {
+      "python_version": "3.11.18",
+      "test_files": 235,
+      "skip_count": 0,
+      "skips": [],
+      "scope": "tests/config tests/common",
+      "captured_tree": "e0d084ac4a638da48fbd271630d681c86a07e81d"
+    },
+    "win32": {
+      "python_version": "3.14.4",
+      "test_files": 235,
+      "skip_count": 82,
+      "skips": [
+        {
+          "nodeid": "tests/coordinator/scheduler/test_scheduler_metrics.py::TestSchedulerMetricsShm::test_attached_reader_process_exit_does_not_unlink_segment",
+          "reason": "POSIX shared memory only"
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_attach_refuses_foreign_schema",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_blocked_flag_is_final_gate",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_cas_add_ok_then_changed",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_cas_add_until_ok_retries_on_changed",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_cas_sub_floor0",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_generation_mismatch_is_slot_invalid",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_heartbeat_stale_detected_even_when_sequence_stuck_odd",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_load_entries_matches_per_slot_and_cas_uses_slot",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_load_entries_scales_with_live_slot_count[1000]",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_load_entries_scales_with_live_slot_count[100]",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_load_entries_scales_with_live_slot_count[10240]",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_load_entries_scales_with_live_slot_count[1]",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_multiprocess_cas_conserves_total",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_native_create_v4_recovers_from_orphan",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_native_odd_sequence_is_rejected_then_accepted",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_native_reports_abi",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_native_writer_roundtrips_to_python_reader",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_schema_mismatch_is_refused",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_snapshot_preserves_total_requests_across_refresh_and_moves",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_snapshot_v4_copies_tokens_when_pair_moves_slot",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_snapshot_v4_does_not_clobber_cas_tokens",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_native.py::test_total_requests_is_monotonic",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_writer.py::test_read_endpoint_workload_returns_cas_updated_tokens_and_request_count",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_writer.py::test_read_endpoint_workload_total_requests_survives_snapshot_refresh",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_writer.py::test_writer_set_blocked",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_writer.py::test_writer_snapshot_and_heartbeat",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_workload_shm_writer.py::test_writer_snapshot_preserves_cas_tokens",
+          "reason": "native workload-shm library not built: Could not load libmindie_workload_shm.so (build it via build.sh / `cargo build --release` in motor/coordinator/workload_shm_rs, or set WORKLOAD_SHM_LIB). Tried: "
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_zmq_protocol.py::test_deserialize_request_invalid_index_fails",
+          "reason": "Known bug: invalid ref index silently pass through instead of raising"
+        },
+        {
+          "nodeid": "tests/coordinator/scheduler/test_zmq_protocol.py::test_deserialize_request_missing_aux_fails",
+          "reason": "Known bug: missing aux frames silently pass through instead of raising"
+        },
+        {
+          "nodeid": "tests/e2e/test_native_pd_smoke.py::test_real_native_pd_openai_smoke[v1/chat/completions-request_payload2-False]",
+          "reason": "set MOTOR_RUN_NATIVE_PD_SMOKE=1 to run real native P/D smoke tests"
+        },
+        {
+          "nodeid": "tests/e2e/test_native_pd_smoke.py::test_real_native_pd_openai_smoke[v1/chat/completions-request_payload3-True]",
+          "reason": "set MOTOR_RUN_NATIVE_PD_SMOKE=1 to run real native P/D smoke tests"
+        },
+        {
+          "nodeid": "tests/e2e/test_native_pd_smoke.py::test_real_native_pd_openai_smoke[v1/completions-request_payload0-False]",
+          "reason": "set MOTOR_RUN_NATIVE_PD_SMOKE=1 to run real native P/D smoke tests"
+        },
+        {
+          "nodeid": "tests/e2e/test_native_pd_smoke.py::test_real_native_pd_openai_smoke[v1/completions-request_payload1-True]",
+          "reason": "set MOTOR_RUN_NATIVE_PD_SMOKE=1 to run real native P/D smoke tests"
+        },
+        {
+          "nodeid": "tests/e2e/test_standalone_coordinator_smoke.py::test_standalone_membership_events_inference_and_restart_replay",
+          "reason": "set MOTOR_RUN_STANDALONE_COORDINATOR_SMOKE=1 to run"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_helm_policy_update.py::test_helm_rejects_invalid_argument_types[--skip-check-deploy]",
+          "reason": "Helm is required for chart rendering tests"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_helm_policy_update.py::test_helm_rejects_invalid_argument_types[--skip-check-scale]",
+          "reason": "Helm is required for chart rendering tests"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_helm_policy_update.py::test_helm_rejects_invalid_argument_types[args1-deploy]",
+          "reason": "Helm is required for chart rendering tests"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_helm_policy_update.py::test_helm_rejects_invalid_argument_types[args1-scale]",
+          "reason": "Helm is required for chart rendering tests"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_helm_policy_update.py::test_helm_rejects_invalid_argument_types[args2-deploy]",
+          "reason": "Helm is required for chart rendering tests"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_helm_policy_update.py::test_helm_rejects_invalid_argument_types[args2-scale]",
+          "reason": "Helm is required for chart rendering tests"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_helm_policy_update.py::test_helm_renders_argument_arrays[args0-deploy]",
+          "reason": "Helm is required for chart rendering tests"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_helm_policy_update.py::test_helm_renders_argument_arrays[args0-scale]",
+          "reason": "Helm is required for chart rendering tests"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_helm_policy_update.py::test_helm_renders_argument_arrays[args1-deploy]",
+          "reason": "Helm is required for chart rendering tests"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_helm_policy_update.py::test_helm_renders_argument_arrays[args1-scale]",
+          "reason": "Helm is required for chart rendering tests"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_helm_policy_update.py::test_policy_update_job_runs_image_script_and_allows_slow_image_pulls",
+          "reason": "Helm is required for chart rendering tests"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_patch_apply_ascend_store_connector.py::test_cpu_event_grain_patch_applies_and_is_idempotent",
+          "reason": "upstream kv_transfer not in workspace: C:\\myprogram\\code\\motor\\vllm-ascend\\vllm_ascend\\distributed\\kv_transfer\\kv_pool\\ascend_store\\kv_transfer.py"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_patch_apply_ascend_store_connector.py::test_patch_applies_unique_union_and_is_idempotent",
+          "reason": "upstream connector not in workspace: C:\\myprogram\\code\\motor\\vllm-ascend\\vllm_ascend\\distributed\\kv_transfer\\kv_pool\\ascend_store\\ascend_store_connector.py"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_patch_apply_ascend_store_connector.py::test_v030_unique_union_and_cpu_grain_patches_apply",
+          "reason": "vllm-ascend 0.30.0 repo not available"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_patch_apply_ascend_store_connector.py::test_v032_unique_union_metadata_and_cpu_grain_patches_apply",
+          "reason": "vllm-ascend repo not available"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/__init__.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/config_validator.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/constant.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/container_ipc.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/generator/__init__.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/generator/controller.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/generator/coordinator.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/generator/infer_service.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/generator/kv_cache_store.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/generator/kv_conductor.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/generator/mf_store.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/generator/single_container.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/generator/storage.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/tui/__init__.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/tui/state.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/tui/step.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/update_config_whitelist.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[lib/utils.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[patch/patch_apply.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[patch/patch_apply_ascend_multi_connector.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[patch/patch_apply_ascend_store_connector.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[patch/patch_apply_shuffle_safetensors.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[prestop/prestop.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[probe/probe.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[slurm_deploy.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[startup/hccl_tools.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[startup/instance_config.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[startup/roles/kv_store_backends/memcache/memcache_meta_service.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[startup/roles/kv_store_backends/mooncake/mooncake_config.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/examples/deployer/test_pep604_future_annotations.py::test_pep604_annotations_require_future_import[startup/set_env_docker.py]",
+          "reason": "no PEP 604 union annotations"
+        },
+        {
+          "nodeid": "tests/node_manager/core/services/native_engine/test_supervisor.py::test_cleanup_uses_cached_process_group_when_leader_has_exited",
+          "reason": "POSIX process groups only"
+        },
+        {
+          "nodeid": "tests/node_manager/core/services/native_engine/test_supervisor.py::test_stop_kills_remaining_group_after_leader_exits",
+          "reason": "POSIX process groups only"
+        }
+      ]
+    }
+  }
+}

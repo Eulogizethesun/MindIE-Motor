@@ -1,0 +1,75 @@
+# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# MindIE is licensed under Mulan PSL v2.
+# You can use this software according to the terms and conditions of the Mulan PSL v2.
+# You may obtain a copy of Mulan PSL v2 at:
+#         http://license.coscl.org.cn/MulanPSL2
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+# See the Mulan PSL v2 for more details.
+
+[package]
+name = "motor-deployer"
+description = "Deployer main chain: config_tool conversion, manifest generation and node-port conflict checks (phase p19)"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# p20 tools surface (probe/prestop/startup helpers) lands in p20 batch A;
+# p19 only declares it default-off (owner_phase = p20, A5/A39).
+tools = []
+# p20 optional Kafka reporter; must stay opt-in (never link librdkafka by default).
+kafka = []
+
+[dependencies]
+motor-types = { path = "../motor-types" }
+motor-protocol = { path = "../motor-protocol" }
+motor-config = { path = "../motor-config" }
+motor-rt = { path = "../motor-rt" }
+motor-api-client = { path = "../motor-api-client" }
+motor-sys = { path = "../motor-sys" }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[[bin]]
+name = "motor-deploy"
+path = "src/bin/motor_deploy.rs"
+
+# PLAN §p20 细节 / §Phases p20 batch A: Pod probe/prestop entries and the
+# startup-path helper set. All of them live behind `tools` (owner = p20).
+[[bin]]
+name = "motor-probe"
+path = "src/bin/motor_probe.rs"
+required-features = ["tools"]
+
+[[bin]]
+name = "motor-prestop"
+path = "src/bin/motor_prestop.rs"
+required-features = ["tools"]
+
+[[bin]]
+name = "motor-tools"
+path = "src/bin/motor_tools.rs"
+required-features = ["tools"]
+
+# p20 integration tests live behind `tools` (same shape as motor-node-manager
+# `aux` / motor-controller `k8s`): the target is skipped in the default build
+# and check_test_targets.py lists it with `--features tools`.
+[[test]]
+name = "pod_hooks"
+path = "tests/pod_hooks.rs"
+required-features = ["tools"]
+
+[[test]]
+name = "log_collect"
+path = "tests/log_collect.rs"
+required-features = ["tools"]
+
+[[test]]
+name = "patch_apply"
+path = "tests/patch_apply.rs"
+required-features = ["tools"]

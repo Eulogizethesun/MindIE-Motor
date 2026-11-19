@@ -48,6 +48,7 @@ rm -rf htmlcov
 
 # Initialize variables
 PYTEST_ARGS=""
+META_FILE=""
 COVERAGE_ENABLED=false
 COVERAGE_REPORT="term"
 COVERAGE_EXCLUDE=()
@@ -89,6 +90,14 @@ while [[ $# -gt 0 ]]; do
             DISABLE_PARALLEL=true
             shift
             ;;
+        --meta)
+            META_FILE="$2"
+            shift 2
+            ;;
+        --meta=*)
+            META_FILE="${1#*=}"
+            shift
+            ;;
         --cov)
             COVERAGE_ENABLED=true
             shift
@@ -112,29 +121,54 @@ done
 check_dependencies() {
     echo "Checking test dependencies..."
 
-    # Check pytest related packages
-    python3 -c "import pytest" 2>/dev/null || { echo "Installing pytest..."; pip install pytest; }
-    python3 -c "import pytest_cov" 2>/dev/null || { echo "Installing pytest-cov..."; pip install pytest-cov; }
-    python3 -c "import pytest_asyncio" 2>/dev/null || { echo "Installing pytest-asyncio..."; pip install pytest-asyncio; }
-    python3 -c "import pytest_xdist" 2>/dev/null || { echo "Installing pytest-xdist..."; pip install pytest-xdist; }
+    local missing=()
+    local check label packages
+    local -a checks=(
+        "pytest|import pytest|pytest"
+        "pytest-cov|import pytest_cov|pytest-cov"
+        "pytest-asyncio|import pytest_asyncio|pytest-asyncio"
+        "pytest-xdist|import xdist|pytest-xdist"
+        "fastapi|import fastapi; assert tuple(map(int, fastapi.__version__.split('.')[:2])) >= (0, 100)|fastapi>=0.100.0"
+        "uvicorn|import uvicorn|uvicorn[standard]>=0.15.0"
+        "grpcio|import grpc|grpcio>=1.82.1"
+        "grpcio-tools|import grpc_tools|grpcio-tools>=1.82.1 protobuf>=7.35.1,<8.0.0"
+        "pydantic|import pydantic; assert int(pydantic.__version__.split('.', 1)[0]) == 2|pydantic>=2.0.0,<3.0.0"
+        "pyOpenSSL|from OpenSSL import crypto|pyOpenSSL>=21.0.0"
+        "requests|import requests|requests>=2.25.0"
+        "httpx|import httpx|httpx>=0.24.0"
+        "opentelemetry-sdk|import opentelemetry.sdk|opentelemetry-sdk"
+        "kubernetes|import kubernetes|kubernetes"
+        "confluent-kafka|import confluent_kafka|confluent-kafka"
+        "tqdm|import tqdm|tqdm"
+    )
 
-    # Check project core dependencies
-    echo "Checking project core dependencies..."
-    python3 -c "import fastapi; assert tuple(map(int, fastapi.__version__.split('.')[:2])) >= (0, 100)" 2>/dev/null || { echo "Installing fastapi..."; pip install 'fastapi>=0.100.0'; }
-    python3 -c "import uvicorn" 2>/dev/null || { echo "Installing uvicorn..."; pip install "uvicorn[standard]>=0.15.0"; }
-    python3 -c "import grpc" 2>/dev/null || { echo "Installing grpcio..."; pip install 'grpcio>=1.82.1'; }
-    python3 -c "import grpc_tools" 2>/dev/null || { echo "Installing grpcio-tools..."; pip install 'grpcio-tools>=1.82.1' 'protobuf>=7.35.1,<8.0.0'; }
-    python3 -c "import pydantic; assert int(pydantic.__version__.split('.', 1)[0]) == 2" 2>/dev/null || { echo "Installing pydantic..."; pip install 'pydantic>=2.0.0,<3.0.0'; }
-    python3 -c "from OpenSSL import crypto" 2>/dev/null || { echo "Installing pyOpenSSL..."; pip install pyOpenSSL>=21.0.0; }
+    for check in "${checks[@]}"; do
+        label="${check%%|*}"
+        packages="${check##*|}"
+        check="${check#*|}"
+        check="${check%%|*}"
+        if ! python3 -c "${check}" 2>/dev/null; then
+            if [ "${MOTOR_TEST_NO_INSTALL:-0}" = "1" ]; then
+                echo "[MISSING] ${label} (needed: ${packages})"
+                missing+=("${label}")
+            else
+                echo "Installing ${label}..."
+                # shellcheck disable=SC2086
+                pip install ${packages} || true
+            fi
+        fi
+    done
 
-    # Check HTTP client libraries
-    echo "Checking HTTP client dependencies..."
-    python3 -c "import requests" 2>/dev/null || { echo "Installing requests..."; pip install requests>=2.25.0; }
-    python3 -c "import httpx" 2>/dev/null || { echo "Installing httpx..."; pip install httpx>=0.24.0; }
-
-    # Check other potentially needed test dependencies
+    # Check other potentially needed test dependencies (never installed).
     python3 -c "import asyncio" 2>/dev/null || { echo "asyncio is not available, this may affect async tests"; }
     python3 -c "import tempfile" 2>/dev/null || { echo "tempfile is not available, this may affect temporary file tests"; }
+
+    if [ "${#missing[@]}" -gt 0 ]; then
+        echo "[FAIL] missing test dependencies (MOTOR_TEST_NO_INSTALL=1): ${missing[*]}" >&2
+        echo "[FAIL] preinstall them on this runner; pip install is forbidden in gated runs" >&2
+        echo "Dependency check completed"
+        exit 1
+    fi
 
     echo "Dependency check completed"
 }
@@ -377,6 +411,91 @@ TEST_EXIT_CODE=${PIPESTATUS[0]}
 
 # Display test result summary
 show_test_summary $TEST_EXIT_CODE "$OUTPUT_FILE"
+
+# JUnit commit binding (PLAN.md A12.10): write the meta file next to the JUnit.
+# A12.10 (19th revision): python_version/platform must come from the same
+# interpreter that ran pytest, not a side-channel python3 on PATH.
+META_PYTHON=""
+_pytest_exe="$(command -v pytest 2>/dev/null || true)"
+if [ -n "$_pytest_exe" ] && [ -f "$_pytest_exe" ]; then
+    _shebang="$(head -n 1 "$_pytest_exe" 2>/dev/null || true)"
+    case "$_shebang" in
+        '#!'*)
+            _interp="${_shebang#\#!}"
+            _interp="${_interp%% *}"
+            if [ "$(basename "$_interp")" = "env" ]; then
+                _interp="${_shebang#\#! }"
+                _interp="${_interp#* }"
+                _interp="${_interp%% *}"
+            fi
+            if command -v "$_interp" >/dev/null 2>&1; then
+                META_PYTHON="$_interp"
+            fi
+            ;;
+    esac
+fi
+if [ -z "$META_PYTHON" ]; then
+    for _candidate in python python3; do
+        command -v "$_candidate" >/dev/null 2>&1 || continue
+        if "$_candidate" -c 'import pytest' >/dev/null 2>&1; then
+            META_PYTHON="$_candidate"
+            break
+        fi
+    done
+fi
+META_PYTHON="${META_PYTHON:-python3}"
+if [ -n "$META_FILE" ]; then
+    JUNIT_XML=""
+    read -r -a _pytest_arg_list <<< "$PYTEST_ARGS"
+    for ((_i = 0; _i < ${#_pytest_arg_list[@]}; _i++)); do
+        case "${_pytest_arg_list[$_i]}" in
+            --junitxml=*) JUNIT_XML="${_pytest_arg_list[$_i]#--junitxml=}" ;;
+            --junitxml) JUNIT_XML="${_pytest_arg_list[$((_i + 1))]:-}" ;;
+        esac
+    done
+    RBT_META_FILE="$META_FILE" RBT_JUNIT="$JUNIT_XML" RBT_ARGV="$CMD" \
+    RBT_PYTEST_EXE="$(command -v pytest 2>/dev/null || true)" \
+    RBT_COMMIT_SHA="$(git -C "$ROOT_DIR" rev-parse HEAD 2>/dev/null || true)" \
+    RBT_TESTED_TREE="$(git -C "$ROOT_DIR" rev-parse 'HEAD^{tree}' 2>/dev/null || true)" \
+    "${META_PYTHON}" -I - <<'PY'
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import sys
+import tempfile
+
+target = pathlib.Path(os.environ["RBT_META_FILE"])
+junit = os.environ.get("RBT_JUNIT") or ""
+document = {
+    "commit_sha": os.environ.get("RBT_COMMIT_SHA") or None,
+    "tested_tree": os.environ.get("RBT_TESTED_TREE") or None,
+    "generated_at": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+    "argv": os.environ.get("RBT_ARGV"),
+    "python_version": sys.version.split()[0],
+    "platform": sys.platform,
+    "pytest_python": sys.executable,
+    "pytest_executable": os.environ.get("RBT_PYTEST_EXE") or None,
+    "junit": junit or None,
+    "junit_sha256": (
+        hashlib.sha256(pathlib.Path(junit).read_bytes()).hexdigest()
+        if junit and pathlib.Path(junit).is_file()
+        else None
+    ),
+}
+target.parent.mkdir(parents=True, exist_ok=True)
+handle_fd, tmp_path = tempfile.mkstemp(dir=str(target.parent), prefix=".meta-", suffix=".tmp")
+try:
+    with os.fdopen(handle_fd, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(document, indent=2, ensure_ascii=False) + "\n")
+    os.replace(tmp_path, target)
+finally:
+    if os.path.exists(tmp_path):
+        os.unlink(tmp_path)
+print("[OK] wrote %s (commit_sha=%s platform=%s)" % (target, document["commit_sha"], document["platform"]))
+PY
+fi
 
 if [ $TEST_EXIT_CODE -eq 0 ]; then
     echo ""

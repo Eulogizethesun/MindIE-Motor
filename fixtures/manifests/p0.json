@@ -1,0 +1,66 @@
+{
+  "schema": 2,
+  "phase": "p0",
+  "corpus": [
+    {
+      "id": "config/sglang__models__deepseek_v4_flash_0731__A3__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/sglang__models__deepseek_v4_flash_0731__A3__user_config.json",
+      "sha256": "7b434470d15300173a7b9ac9f3a0dd2d934f3af272e7a7cbd593cf82d90a313f",
+      "provenance": "copied from model_configs/sglang/models/deepseek_v4_flash_0731/A3/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/sglang__models__glm5.1__A3__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/sglang__models__glm5.1__A3__user_config.json",
+      "sha256": "e7ff664d685fb233fb866def8f0137d79941ab3a5ed6bbb24a6b97a4108d5899",
+      "provenance": "copied from model_configs/sglang/models/glm5.1/A3/user_config.json (Python reference input)"
+    },
+    {
+      "id": "config/sglang__pd_hybrid__deepseek_v4_flash__A3__user_config",
+      "component": "config",
+      "kind": "config",
+      "path": "config/sglang__pd_hybrid__deepseek_v4_flash__A3__user_config.json",
+      "sha256": "f34f86c58e8748647aab3abae268de6757500e2334ea58c4bc015aa02f93ab76",
+      "provenance": "copied from model_configs/sglang/pd_hybrid/deepseek_v4_flash/A3/user_config.json (Python reference input)"
+    },
+    {
+      "id": "zmq/frame-0001",
+      "component": "protocol",
+      "kind": "zmq",
+      "path": "zmq/frame-0001.hex",
+      "sha256": "2a583f5aa590a7ed8e60fb18e5b1eddaae4d48813483723c02a35ada2369a493",
+      "provenance": "bootstrap frame (msgpack map, null retained); re-recorded in p2 from msgspec"
+    },
+    {
+      "id": "shm/layout-schema5",
+      "component": "workload-shm",
+      "kind": "shm",
+      "path": "shm/layout-schema5.hex",
+      "sha256": "8bef1db9c3c569d928cebc5a3eb887cfee0b913cf56c7b5ef12fa613d23bcd62",
+      "provenance": "packed by the frozen Python layout.py (pack_header/pack_entry)"
+    },
+    {
+      "id": "stream/chat-transcript",
+      "component": "router",
+      "kind": "stream",
+      "path": "stream/chat-transcript.json",
+      "sha256": "ad1cef3b74766ccc2064991eeadfd7b5128fbed5dff8e3921bbd824505114a24",
+      "provenance": "bootstrap transcript; superseded by the p14 recording"
+    }
+  ],
+  "min_corpus": {
+    "config": 3,
+    "zmq": 1,
+    "shm": 1,
+    "stream": 1
+  },
+  "allowlist": {
+    "config": [],
+    "zmq": [],
+    "shm": [],
+    "stream": []
+  }
+}

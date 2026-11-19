@@ -1,0 +1,108 @@
+{
+  "data": {
+    "ins_id_cnt": 3,
+    "instances": {
+      "job-a": {
+        "instance": {
+          "job_name": "job-a",
+          "model_name": "model-a",
+          "engine_type": "vllm",
+          "dispatch_capabilities": [],
+          "ft_capability": {
+            "enabled": false,
+            "scale_down_supported": false,
+            "external_lb": false,
+            "auto_recovery": false,
+            "fused_mc2_enabled": false,
+            "eplb_enabled": false,
+            "num_redundant_experts": 0
+          },
+          "id": 2,
+          "role": "union",
+          "status": "initial",
+          "parallel_config": {
+            "dp_size": 2,
+            "pcp_size": 1,
+            "tp_size": 1,
+            "ep_size": 1,
+            "pp_size": 1,
+            "world_size": 2,
+            "local_world_size": 1,
+            "dp_master_port": 29500
+          },
+          "enable_multi_endpoints": true,
+          "node_managers": [
+            {
+              "pod_ip": "10.0.0.1",
+              "port": "1025",
+              "device_num": 2
+            }
+          ],
+          "endpoints": {
+            "10.0.0.1": {
+              "0": {
+                "id": 0,
+                "ip": "10.0.0.1",
+                "business_port": "8000",
+                "bootstrap_port": 8998,
+                "kv_events_port": null,
+                "kv_replay_port": null,
+                "status": "initial",
+                "device_infos": [
+                  {
+                    "device_ip": null,
+                    "device_id": "0",
+                    "rank_id": "0",
+                    "super_device_id": null
+                  }
+                ],
+                "hb_timestamp": 1794815430.515901,
+                "workload": {
+                  "active_tokens": 0.0
+                },
+                "headless": false,
+                "engine_rank": null
+              },
+              "1": {
+                "id": 1,
+                "ip": "10.0.0.1",
+                "business_port": "8001",
+                "bootstrap_port": 8998,
+                "kv_events_port": null,
+                "kv_replay_port": null,
+                "status": "initial",
+                "device_infos": [
+                  {
+                    "device_ip": null,
+                    "device_id": "1",
+                    "rank_id": "1",
+                    "super_device_id": null
+                  }
+                ],
+                "hb_timestamp": 1794815430.5163436,
+                "workload": {
+                  "active_tokens": 0.0
+                },
+                "headless": false,
+                "engine_rank": null
+              }
+            }
+          },
+          "gathered_workload": {
+            "active_tokens": 0.0
+          }
+        },
+        "register_status": "ASSEMBLING",
+        "start_command_send_times": 1,
+        "register_timestamp": 1699999999.5,
+        "is_reregister": true,
+        "ranktable": null,
+        "nnodes": 1,
+        "snapshot_dp_master_ip": "10.0.0.1"
+      }
+    }
+  },
+  "version": 7,
+  "timestamp": 1700000000.25,
+  "checksum": "c3c80ea77dfd37f6e5c74e9c59e25818e46a8f4f4871185456b0be099ded6cfd"
+}

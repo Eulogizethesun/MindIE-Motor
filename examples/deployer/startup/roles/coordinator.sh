@@ -26,7 +26,9 @@ fi
 
  set_cann_env
 
-# not necessary if no ccae
-python3 -m ccae_reporter.run Coordinator &
+# not necessary if no ccae (p20: opt-in guard, default off)
+if [ "${ENABLE_CCAE_REPORTER:-0}" = "1" ]; then
+    python3 -m ccae_reporter.run Coordinator &
+fi
 
-python3 -m motor.coordinator.main
+bash "${MOTOR_RUN:-/opt/motor/scripts/motor-run}" --component coordinator

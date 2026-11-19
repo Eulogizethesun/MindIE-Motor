@@ -1,0 +1,1123 @@
+{
+  "schema": 1,
+  "reference_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "tokenization": [
+    {
+      "name": "render-chat-defaults-and-budget",
+      "api": "v1/chat/completions",
+      "enable": true,
+      "context_budget": "on",
+      "request": {
+        "model": "glm",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "thinking": {
+          "type": "enabled"
+        },
+        "max_completion_tokens": 10
+      },
+      "expected": {
+        "kind": "ok",
+        "tokenized": [
+          {
+            "prompt_token_ids": [
+              11,
+              12
+            ],
+            "engine_prompt_token_ids": [
+              111,
+              112
+            ],
+            "tokenizer_source": "render",
+            "metadata": {
+              "sampling_params": {
+                "max_tokens": 8
+              },
+              "features": {
+                "kwargs_data": {
+                  "a": 1,
+                  "b": 2
+                },
+                "obfuscated": true
+              }
+            }
+          }
+        ]
+      },
+      "setup": {
+        "render_client_present": true,
+        "render_result": [
+          {
+            "prompt_token_ids": [
+              11,
+              12
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {
+              "sampling_params": {
+                "max_tokens": 8
+              },
+              "features": {
+                "kwargs_data": {
+                  "a": 1,
+                  "b": 2
+                }
+              }
+            }
+          }
+        ],
+        "render_error": null,
+        "obfuscation": true,
+        "image_obfuscation": true,
+        "local": {
+          "chat_result": [
+            1,
+            2,
+            3
+          ],
+          "encode_result": [
+            4,
+            5
+          ],
+          "chat_error": null,
+          "encode_error": null
+        }
+      },
+      "render_calls": [
+        {
+          "api": "v1/chat/completions",
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ],
+            "thinking": {
+              "type": "enabled"
+            },
+            "max_completion_tokens": 1,
+            "chat_template_kwargs": {
+              "enable_thinking": true
+            }
+          }
+        }
+      ],
+      "local_calls": [],
+      "request_after": {
+        "model": "glm",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "thinking": {
+          "type": "enabled"
+        },
+        "max_completion_tokens": 10,
+        "chat_template_kwargs": {
+          "enable_thinking": true
+        }
+      }
+    },
+    {
+      "name": "render-completions-budget",
+      "api": "v1/completions",
+      "enable": true,
+      "context_budget": "on",
+      "request": {
+        "model": "glm",
+        "prompt": "hi",
+        "max_tokens": 5
+      },
+      "expected": {
+        "kind": "ok",
+        "tokenized": [
+          {
+            "prompt_token_ids": [
+              21
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {
+              "sampling_params": {}
+            }
+          }
+        ]
+      },
+      "setup": {
+        "render_client_present": true,
+        "render_result": [
+          {
+            "prompt_token_ids": [
+              21
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "render",
+            "metadata": {
+              "sampling_params": {}
+            }
+          }
+        ],
+        "render_error": null,
+        "obfuscation": false,
+        "image_obfuscation": false,
+        "local": {
+          "chat_result": [
+            1,
+            2,
+            3
+          ],
+          "encode_result": [
+            4,
+            5
+          ],
+          "chat_error": null,
+          "encode_error": null
+        }
+      },
+      "render_calls": [
+        {
+          "api": "v1/completions",
+          "request": {
+            "model": "glm",
+            "prompt": "hi",
+            "max_tokens": 1
+          }
+        }
+      ],
+      "local_calls": [],
+      "request_after": {
+        "model": "glm",
+        "prompt": "hi",
+        "max_tokens": 5
+      }
+    },
+    {
+      "name": "render-disabled-local-chat",
+      "api": "v1/chat/completions",
+      "enable": false,
+      "context_budget": "off",
+      "request": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function"
+          }
+        ]
+      },
+      "expected": {
+        "kind": "ok",
+        "tokenized": [
+          {
+            "prompt_token_ids": [
+              1,
+              2,
+              3
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "local",
+            "metadata": {}
+          }
+        ]
+      },
+      "setup": {
+        "render_client_present": false,
+        "render_result": null,
+        "render_error": null,
+        "obfuscation": false,
+        "image_obfuscation": false,
+        "local": {
+          "chat_result": [
+            1,
+            2,
+            3
+          ],
+          "encode_result": [
+            4,
+            5
+          ],
+          "chat_error": null,
+          "encode_error": null
+        }
+      },
+      "render_calls": [],
+      "local_calls": [
+        {
+          "op": "chat",
+          "messages": [
+            {
+              "role": "user",
+              "content": "hi"
+            }
+          ],
+          "tools": [
+            {
+              "type": "function"
+            }
+          ]
+        }
+      ],
+      "request_after": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function"
+          }
+        ]
+      }
+    },
+    {
+      "name": "render-unavailable-fallback-local",
+      "api": "v1/chat/completions",
+      "enable": true,
+      "context_budget": "off",
+      "request": {
+        "model": "glm",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "thinking": {
+          "type": "enabled"
+        },
+        "max_completion_tokens": 10
+      },
+      "expected": {
+        "kind": "ok",
+        "tokenized": [
+          {
+            "prompt_token_ids": [
+              1,
+              2,
+              3
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "local",
+            "metadata": {}
+          }
+        ]
+      },
+      "setup": {
+        "render_client_present": true,
+        "render_result": null,
+        "render_error": {
+          "kind": "error",
+          "error": "RenderUnavailableError",
+          "message": "down"
+        },
+        "obfuscation": false,
+        "image_obfuscation": false,
+        "local": {
+          "chat_result": [
+            1,
+            2,
+            3
+          ],
+          "encode_result": [
+            4,
+            5
+          ],
+          "chat_error": null,
+          "encode_error": null
+        }
+      },
+      "render_calls": [
+        {
+          "api": "v1/chat/completions",
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ],
+            "thinking": {
+              "type": "enabled"
+            },
+            "max_completion_tokens": 10
+          }
+        }
+      ],
+      "local_calls": [
+        {
+          "op": "chat",
+          "messages": [
+            {
+              "role": "user",
+              "content": "hi"
+            }
+          ],
+          "tools": null
+        }
+      ],
+      "request_after": {
+        "model": "glm",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "thinking": {
+          "type": "enabled"
+        },
+        "max_completion_tokens": 10
+      }
+    },
+    {
+      "name": "render-unavailable-token-obfuscation",
+      "api": "v1/chat/completions",
+      "enable": true,
+      "context_budget": "off",
+      "request": {
+        "model": "glm",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "thinking": {
+          "type": "enabled"
+        },
+        "max_completion_tokens": 10
+      },
+      "expected": {
+        "kind": "error",
+        "error": "TokenObfuscationError",
+        "message": "Render is required for token-obfuscated inference"
+      },
+      "setup": {
+        "render_client_present": true,
+        "render_result": null,
+        "render_error": {
+          "kind": "error",
+          "error": "RenderUnavailableError",
+          "message": "down"
+        },
+        "obfuscation": true,
+        "image_obfuscation": false,
+        "local": {
+          "chat_result": [
+            1,
+            2,
+            3
+          ],
+          "encode_result": [
+            4,
+            5
+          ],
+          "chat_error": null,
+          "encode_error": null
+        }
+      },
+      "render_calls": [
+        {
+          "api": "v1/chat/completions",
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ],
+            "thinking": {
+              "type": "enabled"
+            },
+            "max_completion_tokens": 10,
+            "chat_template_kwargs": {
+              "enable_thinking": true
+            }
+          }
+        }
+      ],
+      "local_calls": [],
+      "request_after": {
+        "model": "glm",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "thinking": {
+          "type": "enabled"
+        },
+        "max_completion_tokens": 10,
+        "chat_template_kwargs": {
+          "enable_thinking": true
+        }
+      }
+    },
+    {
+      "name": "render-unavailable-image-obfuscation",
+      "api": "v1/chat/completions",
+      "enable": true,
+      "context_budget": "off",
+      "request": {
+        "model": "glm",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "thinking": {
+          "type": "enabled"
+        },
+        "max_completion_tokens": 10
+      },
+      "expected": {
+        "kind": "error",
+        "error": "ImageObfuscationError",
+        "message": "Render is required for image-obfuscated inference"
+      },
+      "setup": {
+        "render_client_present": true,
+        "render_result": null,
+        "render_error": {
+          "kind": "error",
+          "error": "RenderUnavailableError",
+          "message": "down"
+        },
+        "obfuscation": false,
+        "image_obfuscation": true,
+        "local": {
+          "chat_result": [
+            1,
+            2,
+            3
+          ],
+          "encode_result": [
+            4,
+            5
+          ],
+          "chat_error": null,
+          "encode_error": null
+        }
+      },
+      "render_calls": [
+        {
+          "api": "v1/chat/completions",
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ],
+            "thinking": {
+              "type": "enabled"
+            },
+            "max_completion_tokens": 10
+          }
+        }
+      ],
+      "local_calls": [],
+      "request_after": {
+        "model": "glm",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "thinking": {
+          "type": "enabled"
+        },
+        "max_completion_tokens": 10
+      }
+    },
+    {
+      "name": "render-client-missing-fallback-local",
+      "api": "v1/chat/completions",
+      "enable": true,
+      "context_budget": "off",
+      "request": {
+        "model": "glm",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "thinking": {
+          "type": "enabled"
+        },
+        "max_completion_tokens": 10
+      },
+      "expected": {
+        "kind": "ok",
+        "tokenized": [
+          {
+            "prompt_token_ids": [
+              1,
+              2,
+              3
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "local",
+            "metadata": {}
+          }
+        ]
+      },
+      "setup": {
+        "render_client_present": false,
+        "render_result": null,
+        "render_error": null,
+        "obfuscation": false,
+        "image_obfuscation": false,
+        "local": {
+          "chat_result": [
+            1,
+            2,
+            3
+          ],
+          "encode_result": [
+            4,
+            5
+          ],
+          "chat_error": null,
+          "encode_error": null
+        }
+      },
+      "render_calls": [],
+      "local_calls": [
+        {
+          "op": "chat",
+          "messages": [
+            {
+              "role": "user",
+              "content": "hi"
+            }
+          ],
+          "tools": null
+        }
+      ],
+      "request_after": {
+        "model": "glm",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "thinking": {
+          "type": "enabled"
+        },
+        "max_completion_tokens": 10
+      }
+    },
+    {
+      "name": "render-request-error",
+      "api": "v1/chat/completions",
+      "enable": true,
+      "context_budget": "off",
+      "request": {
+        "model": "glm",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "thinking": {
+          "type": "enabled"
+        },
+        "max_completion_tokens": 10
+      },
+      "expected": {
+        "kind": "http_exception",
+        "status_code": 422,
+        "detail": {
+          "detail": "bad"
+        }
+      },
+      "setup": {
+        "render_client_present": true,
+        "render_result": null,
+        "render_error": {
+          "kind": "error",
+          "error": "RenderRequestError",
+          "message": "Render returned HTTP 422",
+          "status_code": 422,
+          "detail": {
+            "detail": "bad"
+          }
+        },
+        "obfuscation": false,
+        "image_obfuscation": false,
+        "local": {
+          "chat_result": [
+            1,
+            2,
+            3
+          ],
+          "encode_result": [
+            4,
+            5
+          ],
+          "chat_error": null,
+          "encode_error": null
+        }
+      },
+      "render_calls": [
+        {
+          "api": "v1/chat/completions",
+          "request": {
+            "model": "glm",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hi"
+              }
+            ],
+            "thinking": {
+              "type": "enabled"
+            },
+            "max_completion_tokens": 10
+          }
+        }
+      ],
+      "local_calls": [],
+      "request_after": {
+        "model": "glm",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "thinking": {
+          "type": "enabled"
+        },
+        "max_completion_tokens": 10
+      }
+    },
+    {
+      "name": "local-prompt-array-ints",
+      "api": "v1/completions",
+      "enable": false,
+      "context_budget": "off",
+      "request": {
+        "prompt": [
+          3,
+          4
+        ]
+      },
+      "expected": {
+        "kind": "ok",
+        "tokenized": [
+          {
+            "prompt_token_ids": [
+              3,
+              4
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "local",
+            "metadata": {}
+          }
+        ]
+      },
+      "setup": {
+        "render_client_present": false,
+        "render_result": null,
+        "render_error": null,
+        "obfuscation": false,
+        "image_obfuscation": false,
+        "local": {
+          "chat_result": [
+            1,
+            2,
+            3
+          ],
+          "encode_result": [
+            4,
+            5
+          ],
+          "chat_error": null,
+          "encode_error": null
+        }
+      },
+      "render_calls": [],
+      "local_calls": [],
+      "request_after": {
+        "prompt": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "name": "local-prompt-array-mixed",
+      "api": "v1/completions",
+      "enable": false,
+      "context_budget": "off",
+      "request": {
+        "prompt": [
+          "hello",
+          [
+            7,
+            8
+          ]
+        ]
+      },
+      "expected": {
+        "kind": "ok",
+        "tokenized": [
+          {
+            "prompt_token_ids": [
+              4,
+              5
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "local",
+            "metadata": {}
+          },
+          {
+            "prompt_token_ids": [
+              7,
+              8
+            ],
+            "engine_prompt_token_ids": null,
+            "tokenizer_source": "local",
+            "metadata": {}
+          }
+        ]
+      },
+      "setup": {
+        "render_client_present": false,
+        "render_result": null,
+        "render_error": null,
+        "obfuscation": false,
+        "image_obfuscation": false,
+        "local": {
+          "chat_result": [
+            1,
+            2,
+            3
+          ],
+          "encode_result": [
+            4,
+            5
+          ],
+          "chat_error": null,
+          "encode_error": null
+        }
+      },
+      "render_calls": [],
+      "local_calls": [
+        {
+          "op": "encode",
+          "prompt": "hello"
+        }
+      ],
+      "request_after": {
+        "prompt": [
+          "hello",
+          [
+            7,
+            8
+          ]
+        ]
+      }
+    },
+    {
+      "name": "local-prompt-array-invalid",
+      "api": "v1/completions",
+      "enable": false,
+      "context_budget": "off",
+      "request": {
+        "prompt": [
+          {
+            "x": 1
+          }
+        ]
+      },
+      "expected": {
+        "kind": "ok",
+        "tokenized": null
+      },
+      "setup": {
+        "render_client_present": false,
+        "render_result": null,
+        "render_error": null,
+        "obfuscation": false,
+        "image_obfuscation": false,
+        "local": {
+          "chat_result": [
+            1,
+            2,
+            3
+          ],
+          "encode_result": [
+            4,
+            5
+          ],
+          "chat_error": null,
+          "encode_error": null
+        }
+      },
+      "render_calls": [],
+      "local_calls": [],
+      "request_after": {
+        "prompt": [
+          {
+            "x": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "local-empty-encode",
+      "api": "v1/completions",
+      "enable": false,
+      "context_budget": "off",
+      "request": {
+        "prompt": "hi"
+      },
+      "expected": {
+        "kind": "ok",
+        "tokenized": null
+      },
+      "setup": {
+        "render_client_present": false,
+        "render_result": null,
+        "render_error": null,
+        "obfuscation": false,
+        "image_obfuscation": false,
+        "local": {
+          "chat_result": [
+            1,
+            2,
+            3
+          ],
+          "encode_result": [],
+          "chat_error": null,
+          "encode_error": null
+        }
+      },
+      "render_calls": [],
+      "local_calls": [
+        {
+          "op": "encode",
+          "prompt": "hi"
+        }
+      ],
+      "request_after": {
+        "prompt": "hi"
+      }
+    },
+    {
+      "name": "local-encode-error",
+      "api": "v1/completions",
+      "enable": false,
+      "context_budget": "off",
+      "request": {
+        "prompt": "hi"
+      },
+      "expected": {
+        "kind": "ok",
+        "tokenized": null
+      },
+      "setup": {
+        "render_client_present": false,
+        "render_result": null,
+        "render_error": null,
+        "obfuscation": false,
+        "image_obfuscation": false,
+        "local": {
+          "chat_result": [
+            1,
+            2,
+            3
+          ],
+          "encode_result": [
+            4,
+            5
+          ],
+          "chat_error": null,
+          "encode_error": "RuntimeError"
+        }
+      },
+      "render_calls": [],
+      "local_calls": [
+        {
+          "op": "encode",
+          "prompt": "hi"
+        }
+      ],
+      "request_after": {
+        "prompt": "hi"
+      }
+    }
+  ],
+  "sync_sampling": [
+    {
+      "name": "sync-chat-uses-max-completion-tokens",
+      "request": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "hi"
+          }
+        ],
+        "max_completion_tokens": 7,
+        "max_tokens": 3
+      },
+      "obfuscation": false,
+      "sampling_params": {
+        "max_tokens": 5
+      },
+      "expected": [
+        {
+          "prompt_token_ids": [
+            1,
+            2
+          ],
+          "engine_prompt_token_ids": null,
+          "tokenizer_source": "render",
+          "metadata": {
+            "sampling_params": {
+              "max_tokens": 7
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "sync-completions-uses-max-tokens",
+      "request": {
+        "prompt": "hi",
+        "max_completion_tokens": 7,
+        "max_tokens": 3
+      },
+      "obfuscation": false,
+      "sampling_params": {
+        "max_tokens": 5
+      },
+      "expected": [
+        {
+          "prompt_token_ids": [
+            1,
+            2
+          ],
+          "engine_prompt_token_ids": null,
+          "tokenizer_source": "render",
+          "metadata": {
+            "sampling_params": {
+              "max_tokens": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "sync-obfuscated-thinking-forces-greedy",
+      "request": {
+        "messages": [],
+        "thinking": {
+          "type": "enabled"
+        }
+      },
+      "obfuscation": true,
+      "sampling_params": {
+        "max_tokens": 5
+      },
+      "expected": [
+        {
+          "prompt_token_ids": [
+            1,
+            2
+          ],
+          "engine_prompt_token_ids": null,
+          "tokenizer_source": "render",
+          "metadata": {
+            "sampling_params": {
+              "max_tokens": 5,
+              "temperature": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "sync-obfuscated-thinking-keeps-temperature",
+      "request": {
+        "messages": [],
+        "thinking": {
+          "type": "enabled"
+        },
+        "temperature": 0.7
+      },
+      "obfuscation": true,
+      "sampling_params": {
+        "max_tokens": 5
+      },
+      "expected": [
+        {
+          "prompt_token_ids": [
+            1,
+            2
+          ],
+          "engine_prompt_token_ids": null,
+          "tokenizer_source": "render",
+          "metadata": {
+            "sampling_params": {
+              "max_tokens": 5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "sync-thinking-disabled",
+      "request": {
+        "messages": [],
+        "reasoning_effort": "none"
+      },
+      "obfuscation": true,
+      "sampling_params": {
+        "max_tokens": 5
+      },
+      "expected": [
+        {
+          "prompt_token_ids": [
+            1,
+            2
+          ],
+          "engine_prompt_token_ids": null,
+          "tokenizer_source": "render",
+          "metadata": {
+            "sampling_params": {
+              "max_tokens": 5
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

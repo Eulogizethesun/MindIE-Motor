@@ -1,0 +1,40 @@
+# p22 runtime images (PLAN §p22 细节): every Dockerfile here installs the
+# pre-built dist/motor-*.whl and must not clone the repo, run build.sh or copy
+# the Python sources. tools/deploy/check_dockerfiles.py asserts set equality
+# between docker/**/Dockerfile minus exceptions and this list.
+docker/mindie-motor-vllm/3.0.0-800I-A2-py3.11-Ubuntu24.04-lts/Dockerfile
+docker/mindie-motor-vllm/3.0.0-800I-A2-py3.11-openEuler24.03-lts/Dockerfile
+docker/mindie-motor-vllm/3.0.0-800I-A3-py3.11-Ubuntu24.04-lts/Dockerfile
+docker/mindie-motor-vllm/3.0.0-800I-A3-py3.11-openEuler24.03-lts/Dockerfile
+docker/mindie-motor-vllm/3.0.0b1-800I-A2-py3.11-Ubuntu24.04-lts/Dockerfile
+docker/mindie-motor-vllm/3.0.0b1-800I-A2-py3.11-openEuler24.03-lts/Dockerfile
+docker/mindie-motor-vllm/3.0.0b1-800I-A3-py3.11-Ubuntu24.04-lts/Dockerfile
+docker/mindie-motor-vllm/3.0.0b1-800I-A3-py3.11-openEuler24.03-lts/Dockerfile
+docker/mindie-motor-vllm/3.0.0b2-800I-A2-py3.11-Ubuntu24.04-lts/Dockerfile
+docker/mindie-motor-vllm/3.0.0b2-800I-A2-py3.11-openEuler24.03-lts/Dockerfile
+docker/mindie-motor-vllm/3.0.0b2-800I-A3-py3.11-Ubuntu24.04-lts/Dockerfile
+docker/mindie-motor-vllm/3.0.0b2-800I-A3-py3.11-openEuler24.03-lts/Dockerfile
+docker/mindie-motor-vllm/3.1.0-vllm_ascend0.23.0-a2-openeuler24.03-py3.12/Dockerfile
+docker/mindie-motor-vllm/3.1.0-vllm_ascend0.23.0-a2-ubuntu22.04-py3.12/Dockerfile
+docker/mindie-motor-vllm/3.1.0-vllm_ascend0.23.0-a3-openeuler24.03-py3.12/Dockerfile
+docker/mindie-motor-vllm/3.1.0-vllm_ascend0.23.0-a3-ubuntu22.04-py3.12/Dockerfile
+docker/mindie-motor-vllm/3.1.0-vllm_ascend0.23.0-a5-openeuler24.03-py3.12/Dockerfile
+docker/mindie-motor-vllm/3.1.0-vllm_ascend0.23.0-a5-ubuntu22.04-py3.12/Dockerfile
+docker/mindie-motor-vllm/3.1.0b1-vllm_ascend0.23.0rc1-a2-openeuler24.03-py3.12/Dockerfile
+docker/mindie-motor-vllm/3.1.0b1-vllm_ascend0.23.0rc1-a2-ubuntu22.04-py3.12/Dockerfile
+docker/mindie-motor-vllm/3.1.0b1-vllm_ascend0.23.0rc1-a3-openeuler24.03-py3.12/Dockerfile
+docker/mindie-motor-vllm/3.1.0b1-vllm_ascend0.23.0rc1-a3-ubuntu22.04-py3.12/Dockerfile
+docker/mindie-motor-vllm/3.2.0b1-vllm_ascend0.26.0rc1-a2-openeuler24.03-py3.12/Dockerfile
+docker/mindie-motor-vllm/3.2.0b1-vllm_ascend0.26.0rc1-a2-ubuntu22.04-py3.12/Dockerfile
+docker/mindie-motor-vllm/3.2.0b1-vllm_ascend0.26.0rc1-a3-openeuler24.03-py3.12/Dockerfile
+docker/mindie-motor-vllm/3.2.0b1-vllm_ascend0.26.0rc1-a3-ubuntu22.04-py3.12/Dockerfile
+docker/mindie-motor-vllm/3.2.0b1-vllm_ascend0.26.0rc1-a5-openeuler24.03-py3.12/Dockerfile
+docker/mindie-motor-vllm/3.2.0b1-vllm_ascend0.26.0rc1-a5-ubuntu22.04-py3.12/Dockerfile
+docker/mindie-motor-vllm/vllm_ascend_deepseek_v4.1_flash-a2-openeuler24.03-py3.12/Dockerfile
+docker/mindie-motor-vllm/vllm_ascend_deepseek_v4.1_flash-a2-ubuntu22.04-py3.12/Dockerfile
+docker/mindie-motor-vllm/vllm_ascend_deepseek_v4.1_flash-a3-openeuler24.03-py3.12/Dockerfile
+docker/mindie-motor-vllm/vllm_ascend_deepseek_v4.1_flash-a3-ubuntu22.04-py3.12/Dockerfile
+docker/mindie-motor-vllm/vllm_ascend_kimi_k3-a2-openeuler24.03-py3.12/Dockerfile
+docker/mindie-motor-vllm/vllm_ascend_kimi_k3-a2-ubuntu22.04-py3.12/Dockerfile
+docker/mindie-motor-vllm/vllm_ascend_kimi_k3-a3-openeuler24.03-py3.12/Dockerfile
+docker/mindie-motor-vllm/vllm_ascend_kimi_k3-a3-ubuntu22.04-py3.12/Dockerfile

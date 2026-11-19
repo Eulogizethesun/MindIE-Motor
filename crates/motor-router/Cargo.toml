@@ -1,0 +1,45 @@
+# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# MindIE is licensed under Mulan PSL v2.
+# You can use this software according to the terms and conditions of the Mulan PSL v2.
+# You may obtain a copy of Mulan PSL v2 at:
+#         http://license.coscl.org.cn/MulanPSL2
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+# See the Mulan PSL v2 for more details.
+
+[package]
+name = "motor-router"
+description = "Router protocol layer: PD adapters, SSE stream handling, upstream error matrix and Render ports (phase p14)"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# A5 (21st revision, R21-7): the native `ai_asset_obfuscate` SDK has no Rust
+# equivalent. It stays opt-in and default-closed; configuring it without the
+# feature must fail closed. `obfuscation-reject` is the negative-test switch
+# that turns the documented failure into a test process exit.
+obfuscation-sdk = []
+obfuscation-reject = []
+
+[dependencies]
+# A2 edges for motor-router (capabilities/deps-allowlist.toml).
+motor-types = { path = "../motor-types" }
+motor-protocol = { path = "../motor-protocol" }
+motor-config = { path = "../motor-config" }
+motor-rt = { path = "../motor-rt" }
+motor-coordinator-domain = { path = "../motor-coordinator-domain" }
+# `_stable_bootstrap_room` is `hashlib.blake2b(digest_size=8)` over
+# `f"{pair_id}:{attempt_seq}"`; the digest must match the Python reference.
+blake2 = "0.10"
+# `motor.common.http.security_utils.sanitize_error_message` is a fixed regex
+# pipeline; the crate mirrors it literally.
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+serde_json = "1"

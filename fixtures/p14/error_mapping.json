@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "reference_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "cases": [
+    {
+      "name": "upstream-complete",
+      "error": {
+        "kind": "upstream",
+        "status_code": 400,
+        "body": "{\"error\": {\"message\": \"bad input\", \"type\": \"BadRequestError\", \"code\": 400}}",
+        "headers": {
+          "retry-after": "7",
+          "content-type": "application/json"
+        },
+        "phase": "non-stream",
+        "truncated": false
+      },
+      "precommit": {
+        "status_code": 400,
+        "headers": {
+          "retry-after": "7",
+          "content-type": "application/json"
+        },
+        "body": "{\"error\": {\"message\": \"bad input\", \"type\": \"BadRequestError\", \"code\": 400}}"
+      },
+      "committed_chunk": "data: {\"error\":{\"message\":\"bad input\",\"type\":\"BadRequestError\",\"code\":400}}\n\n",
+      "retryable": false,
+      "cb_reportable": false,
+      "message": "Upstream non-stream request failed with HTTP 400: {\"error\": {\"message\": \"bad input\", \"type\": \"BadRequestError\", \"code\": 400}}",
+      "infer_timeout": false
+    },
+    {
+      "name": "upstream-truncated",
+      "error": {
+        "kind": "upstream",
+        "status_code": 500,
+        "body": "{\"error\": {\"message\": \"partial",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "phase": "non-stream",
+        "truncated": true
+      },
+      "precommit": {
+        "status_code": 500,
+        "headers": {},
+        "body": "{\"error\":{\"message\":\"Upstream non-stream request failed with HTTP 500: {\\\"error\\\": {\\\"message\\\": \\\"partial\",\"type\":\"upstream_http_error\",\"code\":500}}"
+      },
+      "committed_chunk": "data: {\"error\":{\"message\":\"Upstream non-stream request failed with HTTP 500: {\\\"error\\\": {\\\"message\\\": \\\"partial\",\"type\":\"UpstreamHTTPError\",\"code\":500}}\n\n",
+      "retryable": true,
+      "cb_reportable": true,
+      "message": "Upstream non-stream request failed with HTTP 500: {\"error\": {\"message\": \"partial",
+      "infer_timeout": false
+    },
+    {
+      "name": "transport-connect",
+      "error": {
+        "kind": "transport",
+        "type": "ConnectError",
+        "message": "connection refused"
+      },
+      "precommit": {
+        "status_code": 502,
+        "headers": {},
+        "body": "{\"error\":{\"message\":\"connection refused\",\"type\":\"ConnectError\",\"code\":502}}"
+      },
+      "committed_chunk": "data: {\"error\":{\"message\":\"connection refused\",\"type\":\"ConnectError\",\"code\":502}}\n\n",
+      "retryable": true,
+      "cb_reportable": true,
+      "infer_timeout": false
+    },
+    {
+      "name": "transport-read-timeout",
+      "error": {
+        "kind": "transport",
+        "type": "ReadTimeout",
+        "message": "read timeout"
+      },
+      "precommit": {
+        "status_code": 504,
+        "headers": {},
+        "body": "{\"error\":{\"message\":\"read timeout\",\"type\":\"ReadTimeout\",\"code\":504}}"
+      },
+      "committed_chunk": "data: {\"error\":{\"message\":\"read timeout\",\"type\":\"ReadTimeout\",\"code\":504}}\n\n",
+      "retryable": true,
+      "cb_reportable": true,
+      "infer_timeout": false
+    },
+    {
+      "name": "http-exception",
+      "error": {
+        "kind": "http_exception",
+        "status_code": 429,
+        "detail": "engine busy",
+        "headers": {
+          "Retry-After": "5"
+        }
+      },
+      "precommit": {
+        "status_code": 429,
+        "headers": {
+          "Retry-After": "5"
+        },
+        "body": "{\"detail\":\"engine busy\"}"
+      },
+      "committed_chunk": "data: {\"error\":{\"message\":\"engine busy\",\"type\":\"HTTPException\",\"code\":429}}\n\n",
+      "retryable": false,
+      "cb_reportable": false,
+      "infer_timeout": false
+    },
+    {
+      "name": "timeout",
+      "error": {
+        "kind": "timeout",
+        "message": "Streaming request timed out after 30 seconds"
+      },
+      "precommit": {
+        "status_code": 504,
+        "headers": {},
+        "body": "{\"error\":{\"message\":\"Streaming request timed out after 30 seconds\",\"type\":\"TimeoutError\",\"code\":504}}"
+      },
+      "committed_chunk": "data: {\"error\":{\"message\":\"Streaming request timed out after 30 seconds\",\"type\":\"TimeoutError\",\"code\":504}}\n\n",
+      "retryable": false,
+      "cb_reportable": true,
+      "infer_timeout": false
+    },
+    {
+      "name": "cancelled-infer-timeout",
+      "error": {
+        "kind": "cancelled",
+        "reason": "Infer timeout"
+      },
+      "precommit": {
+        "status_code": 504,
+        "headers": {},
+        "body": "{\"error\":{\"message\":\"Request cancelled because of Infer timeout\",\"type\":\"TimeoutError\",\"code\":504}}"
+      },
+      "committed_chunk": "data: {\"error\":{\"message\":\"Request cancelled because of Infer timeout\",\"type\":\"RequestCancelledError\",\"code\":504}}\n\n",
+      "retryable": false,
+      "cb_reportable": true,
+      "infer_timeout": true
+    },
+    {
+      "name": "cancelled-other",
+      "error": {
+        "kind": "cancelled",
+        "reason": "Client disconnected"
+      },
+      "precommit": {
+        "status_code": 500,
+        "headers": {},
+        "body": "{\"error\":{\"message\":\"Request cancelled because of Client disconnected\",\"type\":\"RequestCancelledError\",\"code\":500}}"
+      },
+      "committed_chunk": "data: {\"error\":{\"message\":\"Request cancelled because of Client disconnected\",\"type\":\"RequestCancelledError\",\"code\":500}}\n\n",
+      "retryable": false,
+      "cb_reportable": true,
+      "infer_timeout": false
+    },
+    {
+      "name": "value-error",
+      "error": {
+        "kind": "other",
+        "type": "ValueError",
+        "message": "/srv/secret/config.json failed"
+      },
+      "precommit": {
+        "status_code": 500,
+        "headers": {},
+        "body": "{\"error\":{\"message\":\"[FILE_PATH] failed\",\"type\":\"ValueError\",\"code\":500}}"
+      },
+      "committed_chunk": "data: {\"error\":{\"message\":\"[FILE_PATH] failed\",\"type\":\"ValueError\",\"code\":500}}\n\n",
+      "retryable": false,
+      "cb_reportable": true,
+      "infer_timeout": false
+    },
+    {
+      "name": "http-status-error",
+      "error": {
+        "kind": "http_status_error",
+        "status_code": 418,
+        "message": "unexpected 418"
+      },
+      "precommit": {
+        "status_code": 500,
+        "headers": {},
+        "body": "{\"error\":{\"message\":\"unexpected 418\",\"type\":\"HTTPStatusError\",\"code\":500}}"
+      },
+      "committed_chunk": "data: {\"error\":{\"message\":\"unexpected 418\",\"type\":\"HTTPStatusError\",\"code\":418}}\n\n",
+      "retryable": false,
+      "cb_reportable": true,
+      "infer_timeout": false
+    }
+  ],
+  "sanitize": [
+    {
+      "input": "/srv/secret/config.json failed",
+      "expected": "[FILE_PATH] failed"
+    },
+    {
+      "input": "File \"/tmp/app.py\", line 42, in <module>",
+      "expected": "File \"[FILE_PATH] line 42, "
+    },
+    {
+      "input": "Traceback (most recent call last):\n  boom",
+      "expected": "An internal error occurred"
+    },
+    {
+      "input": "   ",
+      "expected": "An internal error occurred"
+    },
+    {
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expected": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..."
+    },
+    {
+      "input": "C:\\Users\\app\\main.py failed",
+      "expected": "[FILE_PATH] failed"
+    }
+  ]
+}

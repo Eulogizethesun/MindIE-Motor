@@ -1,0 +1,29 @@
+{
+  "routes": [
+    "GET /",
+    "GET /docs",
+    "GET /docs/oauth2-redirect",
+    "GET /health",
+    "GET /instance/metrics",
+    "GET /instances",
+    "GET /liveness",
+    "GET /metrics",
+    "GET /openapi.json",
+    "GET /readiness",
+    "GET /redoc",
+    "GET /startup",
+    "GET /v1/models",
+    "HEAD /docs",
+    "HEAD /docs/oauth2-redirect",
+    "HEAD /openapi.json",
+    "HEAD /redoc",
+    "POST /instances/refresh",
+    "POST /precision/alarm_cleared",
+    "POST /v1/chat/completions",
+    "POST /v1/completions",
+    "POST /v1/messages",
+    "POST /v1/messages/count_tokens",
+    "POST /v1/metaserver",
+    "POST /v1/responses"
+  ]
+}

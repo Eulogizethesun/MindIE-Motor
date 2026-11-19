@@ -1,0 +1,186 @@
+{
+  "provenance": {
+    "source": [
+      "motor/coordinator/scheduler/runtime/agent_hint_metrics.py",
+      "motor/coordinator/scheduler/runtime/dp_stats.py",
+      "motor/coordinator/scheduler/runtime/kv_usage.py",
+      "motor/coordinator/scheduler/runtime/scheduler_metrics.py"
+    ],
+    "git_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+    "generator": "scripts/gen_p12_metrics_golden.py"
+  },
+  "agent_hint_metrics": {
+    "counter_keys": [
+      "evict_total",
+      "offload_total",
+      "prefetch_total",
+      "edit_success",
+      "edit_fail",
+      "send_fail",
+      "gate_skip",
+      "queue_full",
+      "epoch_revive"
+    ],
+    "values": {
+      "evict_total": 11,
+      "offload_total": 22,
+      "prefetch_total": 33,
+      "edit_success": 44,
+      "edit_fail": 55,
+      "send_fail": 66,
+      "gate_skip": 77,
+      "queue_full": 88,
+      "epoch_revive": 99
+    },
+    "image_hex": "4d43564b010000000200000000000000090000000000000000000000000000000b00000000000000160000000000000021000000000000002c00000000000000370000000000000042000000000000004d0000000000000058000000000000006300000000000000",
+    "layout": {
+      "magic": 1263944525,
+      "schema_version": 1,
+      "header_size": 32,
+      "entry_size": 72,
+      "total_size": 104
+    }
+  },
+  "dp_stats": {
+    "window_sec": 60,
+    "worker_index": 2,
+    "emitted_lines": [
+      "dp_stats instance=10 dp_rank=0 requests=2 active_tokens=1.5 worker=2",
+      "dp_stats instance=7 dp_rank=2 requests=0 active_tokens=2.0 worker=2",
+      "dp_stats instance=9 dp_rank=1 requests=1 active_tokens=0.0 worker=2",
+      "dp_stats instance=10 dp_rank=0 requests=0 active_tokens=1.5 worker=2",
+      "dp_stats instance=9 dp_rank=1 requests=0 active_tokens=0.0 worker=2",
+      "dp_stats instance=10 dp_rank=0 requests=1 active_tokens=1.5 worker=2"
+    ],
+    "max_tracked_keys": 4096
+  },
+  "kv_usage": {
+    "layout": {
+      "magic": 1263949139,
+      "schema_version": 2,
+      "header_size": 64,
+      "entry_size": 16,
+      "total_size": 320
+    },
+    "usages": [
+      {
+        "instance_id": 3,
+        "endpoint_id": 30,
+        "usage": 0.125
+      },
+      {
+        "instance_id": 3,
+        "endpoint_id": 31,
+        "usage": 0.5
+      },
+      {
+        "instance_id": 9,
+        "endpoint_id": 90,
+        "usage": 0.75
+      }
+    ],
+    "image_hex": "5355564b020000000200000000000000030000001000000001000000000000000000000000000000000000000000000000000000000000000000000000000000030000001e000000000000000000c03f030000001f000000000000000000e03f090000005a000000000000000000e83f",
+    "extracted": [
+      {
+        "instance_id": 3,
+        "endpoint_id": 30,
+        "usage": 0.4
+      },
+      {
+        "instance_id": 3,
+        "endpoint_id": 31,
+        "usage": 0.6
+      }
+    ]
+  },
+  "scheduler_metrics": {
+    "layout": {
+      "magic": 1397247316,
+      "schema_version": 2,
+      "header_size": 64,
+      "entry_size": 48,
+      "total_size": 448,
+      "max_entries": 8,
+      "roles": {
+        "prefill": 0,
+        "decode": 1,
+        "hybrid": 2,
+        "encode": 3
+      },
+      "role_packing": {
+        "prefill": 0,
+        "decode": 1,
+        "union": 2,
+        "both": 2,
+        "encode": 3,
+        "unknown": 2
+      },
+      "default_max_entries": 10240
+    },
+    "snapshot": [
+      {
+        "instance_id": 3,
+        "endpoint_id": 30,
+        "role": 0,
+        "fresh_load": 1.25,
+        "active_tokens": 12.0,
+        "cnt": 5,
+        "total_cnt": 17
+      },
+      {
+        "instance_id": 3,
+        "endpoint_id": 31,
+        "role": 1,
+        "fresh_load": 0.5,
+        "active_tokens": 3.5,
+        "cnt": 2,
+        "total_cnt": 9
+      },
+      {
+        "instance_id": 9,
+        "endpoint_id": 90,
+        "role": 2,
+        "fresh_load": 0.0,
+        "active_tokens": 0.0,
+        "cnt": 0,
+        "total_cnt": 0
+      }
+    ],
+    "image_hex": "544d4853020000000200000000000000030000000800000001000000000000000000000000000000000000000000000000000000000000000000000000000000030000001e00000000000000000000000000f43f00000000000028400500000000000000110000000000000000000000030000001f00000001000000000000000000e03f0000000000000c400200000000000000090000000000000000000000090000005a00000002000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "metrics": [
+      {
+        "name": "motor:endpoint_state",
+        "help": "Per-endpoint scheduling state (request_count / fresh_load / active_tokens / total_cnt / kv_usage / kv_hit_tokens / kv_input_tokens / kv_hit_rate / running / waiting)",
+        "type": "gauge",
+        "label": [
+          "motor:endpoint_state{instance_id=\"3\",endpoint_id=\"30\",role=\"prefill\",stat=\"request_count\"}",
+          "motor:endpoint_state{instance_id=\"3\",endpoint_id=\"30\",role=\"prefill\",stat=\"fresh_load\"}",
+          "motor:endpoint_state{instance_id=\"3\",endpoint_id=\"30\",role=\"prefill\",stat=\"active_tokens\"}",
+          "motor:endpoint_state{instance_id=\"3\",endpoint_id=\"30\",role=\"prefill\",stat=\"total_cnt\"}",
+          "motor:endpoint_state{instance_id=\"3\",endpoint_id=\"31\",role=\"decode\",stat=\"request_count\"}",
+          "motor:endpoint_state{instance_id=\"3\",endpoint_id=\"31\",role=\"decode\",stat=\"fresh_load\"}",
+          "motor:endpoint_state{instance_id=\"3\",endpoint_id=\"31\",role=\"decode\",stat=\"active_tokens\"}",
+          "motor:endpoint_state{instance_id=\"3\",endpoint_id=\"31\",role=\"decode\",stat=\"total_cnt\"}",
+          "motor:endpoint_state{instance_id=\"9\",endpoint_id=\"90\",role=\"union\",stat=\"request_count\"}",
+          "motor:endpoint_state{instance_id=\"9\",endpoint_id=\"90\",role=\"union\",stat=\"fresh_load\"}",
+          "motor:endpoint_state{instance_id=\"9\",endpoint_id=\"90\",role=\"union\",stat=\"active_tokens\"}",
+          "motor:endpoint_state{instance_id=\"9\",endpoint_id=\"90\",role=\"union\",stat=\"total_cnt\"}"
+        ],
+        "value": [
+          5.0,
+          1.25,
+          12.0,
+          17.0,
+          2.0,
+          0.5,
+          3.5,
+          9.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

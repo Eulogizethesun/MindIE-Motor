@@ -33,6 +33,12 @@ touch "stop_log_${NAMESPACE}"
 sleep 2
 rm -f "stop_log_${NAMESPACE}"
 
-setsid nohup python3 -u log_monitor.py > output.log 2>&1 </dev/null &
+# p20 batch B: the Rust collector is the default; MOTOR_RUNTIME_DEPLOYER=python
+# keeps log_monitor.py available for rollback.
+if [ "${MOTOR_RUNTIME_DEPLOYER:-rust}" != "python" ] && command -v motor-tools >/dev/null 2>&1; then
+    setsid nohup motor-tools log-collect --config log_config.ini --script-dir . > output.log 2>&1 </dev/null &
+else
+    setsid nohup python3 -u log_monitor.py > output.log 2>&1 </dev/null &
+fi
 
 timeout 2 tail -f output.log

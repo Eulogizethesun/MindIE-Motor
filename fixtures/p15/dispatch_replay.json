@@ -1,0 +1,1068 @@
+{
+  "cluster_cases": [
+    {
+      "expected": {
+        "trigger": true
+      },
+      "input": {
+        "plans": {
+          "decode": [
+            [
+              2,
+              "concurrent_engine_sync"
+            ]
+          ],
+          "prefill": [
+            [
+              1,
+              "concurrent_engine_sync"
+            ]
+          ]
+        }
+      },
+      "name": "trigger-cluster"
+    },
+    {
+      "expected": {
+        "trigger": false
+      },
+      "input": {
+        "plans": {
+          "decode": [
+            [
+              2,
+              "prefill_handoff_decode"
+            ]
+          ],
+          "prefill": [
+            [
+              1,
+              "prefill_handoff_decode"
+            ]
+          ]
+        }
+      },
+      "name": "handoff-cluster"
+    },
+    {
+      "expected": {
+        "detail": "Mixed vLLM handoff and layerwise/trigger P/D instances are not supported",
+        "status": 503
+      },
+      "input": {
+        "plans": {
+          "decode": [
+            [
+              2,
+              "prefill_handoff_decode"
+            ]
+          ],
+          "prefill": [
+            [
+              1,
+              "concurrent_engine_sync"
+            ]
+          ]
+        }
+      },
+      "name": "mixed-cluster"
+    }
+  ],
+  "coordination_cases": [
+    {
+      "expected": {
+        "mode": "handoff"
+      },
+      "input": {
+        "capabilities": [],
+        "decode": "vllm",
+        "name": "vllm-handoff",
+        "pd_uses_trigger": null,
+        "prefill": "vllm"
+      },
+      "name": "vllm-handoff"
+    },
+    {
+      "expected": {
+        "mode": "bootstrap"
+      },
+      "input": {
+        "capabilities": [],
+        "decode": "sglang",
+        "name": "sglang-bootstrap",
+        "pd_uses_trigger": null,
+        "prefill": "sglang"
+      },
+      "name": "sglang-bootstrap"
+    },
+    {
+      "expected": {
+        "detail": "sglang bootstrap requires a decode instance",
+        "status": 500
+      },
+      "input": {
+        "capabilities": [],
+        "decode": null,
+        "name": "bootstrap-without-decode",
+        "pd_uses_trigger": null,
+        "prefill": "sglang"
+      },
+      "name": "bootstrap-without-decode"
+    },
+    {
+      "expected": {
+        "detail": "P/D engine types must match: prefill=sglang, decode='vllm'",
+        "status": 500
+      },
+      "input": {
+        "capabilities": [],
+        "decode": "vllm",
+        "name": "bootstrap-engine-mismatch",
+        "pd_uses_trigger": null,
+        "prefill": "sglang"
+      },
+      "name": "bootstrap-engine-mismatch"
+    },
+    {
+      "expected": {
+        "mode": "trigger"
+      },
+      "input": {
+        "capabilities": [],
+        "decode": "vllm",
+        "name": "trigger-by-cluster",
+        "pd_uses_trigger": true,
+        "prefill": "vllm"
+      },
+      "name": "trigger-by-cluster"
+    },
+    {
+      "expected": {
+        "mode": "trigger"
+      },
+      "input": {
+        "capabilities": [
+          "concurrent_engine_sync"
+        ],
+        "decode": "vllm",
+        "name": "trigger-by-capability",
+        "pd_uses_trigger": null,
+        "prefill": "vllm"
+      },
+      "name": "trigger-by-capability"
+    },
+    {
+      "expected": {
+        "detail": "Trigger P/D requires a decode instance; cluster detection and allocated instance capabilities are inconsistent",
+        "status": 503
+      },
+      "input": {
+        "capabilities": [],
+        "decode": null,
+        "name": "trigger-without-decode",
+        "pd_uses_trigger": true,
+        "prefill": "vllm"
+      },
+      "name": "trigger-without-decode"
+    },
+    {
+      "expected": {
+        "detail": "P/D engine types must match: prefill=vllm, decode='sglang'",
+        "status": 500
+      },
+      "input": {
+        "capabilities": [],
+        "decode": "sglang",
+        "name": "handoff-engine-mismatch",
+        "pd_uses_trigger": null,
+        "prefill": "vllm"
+      },
+      "name": "handoff-engine-mismatch"
+    }
+  ],
+  "generated_by": "scripts/gen_p15_fixtures.py",
+  "reference_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "rescheduler_cases": [
+    {
+      "expected": {
+        "api": "v1/completions",
+        "body": {
+          "max_tokens": 7,
+          "prompt": [
+            1,
+            2,
+            3
+          ]
+        },
+        "plan": {
+          "api": "v1/completions",
+          "cached_output_tokens": 1,
+          "prompt_token_ids": [
+            1,
+            2,
+            3
+          ],
+          "remove_chat_fields": false
+        }
+      },
+      "input": {
+        "api": "v1/completions",
+        "body": {
+          "max_tokens": 8,
+          "prompt": [
+            1
+          ]
+        },
+        "cached_token_ids": [
+          3
+        ],
+        "prompt_token_ids": [
+          1,
+          2
+        ]
+      },
+      "name": "completions-replay"
+    },
+    {
+      "expected": {
+        "api": "v1/completions",
+        "body": {
+          "max_tokens": 10,
+          "prompt": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "plan": {
+          "api": "v1/completions",
+          "cached_output_tokens": 2,
+          "prompt_token_ids": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "remove_chat_fields": true
+        }
+      },
+      "input": {
+        "api": "v1/chat/completions",
+        "body": {
+          "max_completion_tokens": 12,
+          "messages": [
+            {
+              "content": "hi",
+              "role": "user"
+            }
+          ]
+        },
+        "cached_token_ids": [
+          3,
+          4
+        ],
+        "prompt_token_ids": [
+          1,
+          2
+        ]
+      },
+      "name": "chat-to-completions"
+    },
+    {
+      "expected": {
+        "detail": "Rescheduling does not support parallel sampling (n>1).",
+        "status": 502
+      },
+      "input": {
+        "api": "v1/completions",
+        "body": {
+          "n": 2,
+          "prompt": [
+            1
+          ]
+        },
+        "cached_token_ids": [
+          2
+        ],
+        "prompt_token_ids": [
+          1
+        ]
+      },
+      "name": "parallel-sampling-refused"
+    },
+    {
+      "expected": {
+        "detail": "Rescheduling is not supported for this Chat request (tools, logprobs, top_logprobs, non-text multimodal content, structured response_format, or n>1). vLLM does not accept token-id arrays in Chat messages.",
+        "status": 502
+      },
+      "input": {
+        "api": "v1/chat/completions",
+        "body": {
+          "messages": [],
+          "tools": [
+            {
+              "type": "function"
+            }
+          ]
+        },
+        "cached_token_ids": [
+          2
+        ],
+        "prompt_token_ids": [
+          1
+        ]
+      },
+      "name": "chat-tools-refused"
+    },
+    {
+      "expected": {
+        "plan": null
+      },
+      "input": {
+        "api": "v1/completions",
+        "body": {
+          "prompt": [
+            1
+          ]
+        },
+        "cached_token_ids": [],
+        "prompt_token_ids": []
+      },
+      "name": "no-token-ids"
+    }
+  ],
+  "schema": 1,
+  "selection_cases": [
+    {
+      "expected": {
+        "class": "UnifiedPDRouter",
+        "route_degradation": null,
+        "trace_error_message": null
+      },
+      "input": {
+        "local": {
+          "decode": [
+            {
+              "dispatch_capabilities": [
+                "prefill_handoff_decode"
+              ],
+              "engine_type": "vllm",
+              "id": 2
+            }
+          ],
+          "prefill": [
+            {
+              "dispatch_capabilities": [
+                "prefill_handoff_decode"
+              ],
+              "engine_type": "vllm",
+              "id": 1
+            }
+          ]
+        },
+        "name": "compatible-unblocked-pair",
+        "roles": [
+          "prefill",
+          "decode"
+        ],
+        "unblocked": {
+          "decode": [
+            2
+          ],
+          "prefill": [
+            1
+          ]
+        }
+      },
+      "name": "compatible-unblocked-pair"
+    },
+    {
+      "expected": {
+        "class": "PDHybridRouter",
+        "route_degradation": "decode_co_location",
+        "trace_error_message": "PD separate service degraded to decode co-location"
+      },
+      "input": {
+        "local": {
+          "decode": [
+            {
+              "dispatch_capabilities": [
+                "decode_colocation"
+              ],
+              "engine_type": "vllm",
+              "id": 2
+            }
+          ],
+          "prefill": [
+            {
+              "dispatch_capabilities": [
+                "prefill_handoff_decode"
+              ],
+              "engine_type": "vllm",
+              "id": 1
+            }
+          ]
+        },
+        "name": "decode-colocation-degradation",
+        "roles": [
+          "prefill",
+          "decode"
+        ],
+        "unblocked": {
+          "decode": [
+            2
+          ],
+          "prefill": []
+        }
+      },
+      "name": "decode-colocation-degradation"
+    },
+    {
+      "expected": {
+        "class": "PDHybridRouter",
+        "route_degradation": null,
+        "trace_error_message": "P/D instances are unavailable; falling back to PDHybridRouter via union instances"
+      },
+      "input": {
+        "local": {
+          "union": [
+            {
+              "dispatch_capabilities": [
+                "prefill_handoff_decode"
+              ],
+              "engine_type": "vllm",
+              "id": 9
+            }
+          ]
+        },
+        "name": "union-fallback",
+        "roles": [
+          "prefill",
+          "decode",
+          "union"
+        ],
+        "unblocked": {
+          "decode": [],
+          "prefill": [],
+          "union": [
+            9
+          ]
+        }
+      },
+      "name": "union-fallback"
+    },
+    {
+      "expected": {
+        "detail": "No routable inference topology is currently available: all instances are circuit-broken or absent",
+        "status": 503
+      },
+      "input": {
+        "local": null,
+        "name": "all-circuit-broken",
+        "roles": [
+          "prefill",
+          "decode"
+        ],
+        "unblocked": {
+          "decode": [],
+          "prefill": []
+        }
+      },
+      "name": "all-circuit-broken"
+    },
+    {
+      "expected": {
+        "class": "PDHybridRouter",
+        "route_degradation": null,
+        "trace_error_message": "PD separate service degraded to hybrid: no compatible unblocked P/D pair"
+      },
+      "input": {
+        "local": {
+          "decode": [
+            {
+              "dispatch_capabilities": [
+                "prefill_handoff_decode"
+              ],
+              "engine_type": "sglang",
+              "id": 2
+            }
+          ],
+          "prefill": [
+            {
+              "dispatch_capabilities": [
+                "prefill_handoff_decode"
+              ],
+              "engine_type": "vllm",
+              "id": 1
+            }
+          ]
+        },
+        "name": "mixed-engine-types",
+        "roles": [
+          "prefill",
+          "decode"
+        ],
+        "unblocked": {
+          "decode": [
+            2
+          ],
+          "prefill": [
+            1
+          ]
+        }
+      },
+      "name": "mixed-engine-types"
+    },
+    {
+      "expected": {
+        "class": "PDHybridRouter",
+        "route_degradation": null,
+        "trace_error_message": "PD separate service degraded to hybrid: only prefill instances available"
+      },
+      "input": {
+        "local": {
+          "prefill": [
+            {
+              "dispatch_capabilities": [
+                "prefill_handoff_decode"
+              ],
+              "engine_type": "vllm",
+              "id": 1
+            }
+          ]
+        },
+        "name": "prefill-only",
+        "roles": [
+          "prefill"
+        ],
+        "unblocked": {
+          "prefill": [
+            1
+          ]
+        }
+      },
+      "name": "prefill-only"
+    },
+    {
+      "expected": {
+        "detail": "PD separate service has no circuit-breaker-available P/D pair and fallback is disabled",
+        "status": 503
+      },
+      "input": {
+        "fallback_enabled": false,
+        "local": {
+          "decode": [
+            {
+              "dispatch_capabilities": [
+                "prefill_handoff_decode"
+              ],
+              "engine_type": "sglang",
+              "id": 2
+            }
+          ],
+          "prefill": [
+            {
+              "dispatch_capabilities": [
+                "prefill_handoff_decode"
+              ],
+              "engine_type": "vllm",
+              "id": 1
+            }
+          ]
+        },
+        "name": "fallback-disabled-pair",
+        "roles": [
+          "prefill",
+          "decode"
+        ],
+        "unblocked": {
+          "decode": [
+            2
+          ],
+          "prefill": [
+            1
+          ]
+        }
+      },
+      "name": "fallback-disabled-pair"
+    },
+    {
+      "expected": {
+        "detail": "PD separate service is unavailable and fallback to hybrid is disabled",
+        "status": 503
+      },
+      "input": {
+        "fallback_enabled": false,
+        "local": null,
+        "name": "fallback-disabled-no-pd",
+        "roles": [
+          "union"
+        ],
+        "unblocked": {
+          "union": [
+            1
+          ]
+        }
+      },
+      "name": "fallback-disabled-no-pd"
+    },
+    {
+      "expected": {
+        "class": "PDHybridRouter",
+        "route_degradation": null,
+        "trace_error_message": null
+      },
+      "input": {
+        "fallback_enabled": false,
+        "hybrid_deploy": true,
+        "local": null,
+        "name": "hybrid-deploy-union",
+        "roles": [
+          "union"
+        ],
+        "unblocked": {
+          "union": [
+            1
+          ]
+        }
+      },
+      "name": "hybrid-deploy-union"
+    },
+    {
+      "expected": {
+        "class": "UnifiedPDRouter",
+        "route_degradation": null,
+        "trace_error_message": null
+      },
+      "input": {
+        "local": null,
+        "name": "missing-local-view",
+        "roles": [
+          "prefill",
+          "decode"
+        ],
+        "unblocked": {
+          "decode": [
+            2
+          ],
+          "prefill": [
+            1
+          ]
+        }
+      },
+      "name": "missing-local-view"
+    },
+    {
+      "expected": {
+        "class": "PDHybridRouter",
+        "route_degradation": null,
+        "trace_error_message": "PD separate service degraded to hybrid: no compatible unblocked P/D pair"
+      },
+      "input": {
+        "local": {
+          "decode": [
+            {
+              "dispatch_capabilities": [
+                "decode_colocation"
+              ],
+              "engine_type": "vllm",
+              "id": 2
+            }
+          ],
+          "prefill": [
+            {
+              "dispatch_capabilities": [
+                "decode_colocation"
+              ],
+              "engine_type": "vllm",
+              "id": 1
+            }
+          ]
+        },
+        "name": "decode-colocation-is-not-a-pair",
+        "roles": [
+          "prefill",
+          "decode"
+        ],
+        "unblocked": {
+          "decode": [
+            2
+          ],
+          "prefill": [
+            1
+          ]
+        }
+      },
+      "name": "decode-colocation-is-not-a-pair"
+    },
+    {
+      "expected": {
+        "class": "PDHybridRouter",
+        "route_degradation": null,
+        "trace_error_message": "PD separate service degraded to hybrid: no compatible unblocked P/D pair"
+      },
+      "input": {
+        "local": {
+          "decode": [
+            {
+              "dispatch_capabilities": [
+                "decode_colocation"
+              ],
+              "engine_type": "sglang",
+              "id": 2
+            }
+          ]
+        },
+        "name": "non-vllm-decode-only",
+        "roles": [
+          "prefill",
+          "decode"
+        ],
+        "unblocked": {
+          "decode": [
+            2
+          ],
+          "prefill": []
+        }
+      },
+      "name": "non-vllm-decode-only"
+    }
+  ],
+  "session_transitions": [
+    {
+      "accepted": true,
+      "final": "created",
+      "initial": "created",
+      "target": "created"
+    },
+    {
+      "accepted": true,
+      "final": "dispatching",
+      "initial": "created",
+      "target": "dispatching"
+    },
+    {
+      "accepted": true,
+      "final": "active",
+      "initial": "created",
+      "target": "active"
+    },
+    {
+      "accepted": true,
+      "final": "first_visible",
+      "initial": "created",
+      "target": "first_visible"
+    },
+    {
+      "accepted": true,
+      "final": "done",
+      "initial": "created",
+      "target": "done"
+    },
+    {
+      "accepted": true,
+      "final": "stopping",
+      "initial": "created",
+      "target": "stopping"
+    },
+    {
+      "accepted": true,
+      "final": "stopped",
+      "initial": "created",
+      "target": "stopped"
+    },
+    {
+      "final": "stopping",
+      "initial": "created",
+      "stop": true
+    },
+    {
+      "accepted": true,
+      "final": "created",
+      "initial": "dispatching",
+      "target": "created"
+    },
+    {
+      "accepted": true,
+      "final": "dispatching",
+      "initial": "dispatching",
+      "target": "dispatching"
+    },
+    {
+      "accepted": true,
+      "final": "active",
+      "initial": "dispatching",
+      "target": "active"
+    },
+    {
+      "accepted": true,
+      "final": "first_visible",
+      "initial": "dispatching",
+      "target": "first_visible"
+    },
+    {
+      "accepted": true,
+      "final": "done",
+      "initial": "dispatching",
+      "target": "done"
+    },
+    {
+      "accepted": true,
+      "final": "stopping",
+      "initial": "dispatching",
+      "target": "stopping"
+    },
+    {
+      "accepted": true,
+      "final": "stopped",
+      "initial": "dispatching",
+      "target": "stopped"
+    },
+    {
+      "final": "stopping",
+      "initial": "dispatching",
+      "stop": true
+    },
+    {
+      "accepted": true,
+      "final": "created",
+      "initial": "active",
+      "target": "created"
+    },
+    {
+      "accepted": true,
+      "final": "dispatching",
+      "initial": "active",
+      "target": "dispatching"
+    },
+    {
+      "accepted": true,
+      "final": "active",
+      "initial": "active",
+      "target": "active"
+    },
+    {
+      "accepted": true,
+      "final": "first_visible",
+      "initial": "active",
+      "target": "first_visible"
+    },
+    {
+      "accepted": true,
+      "final": "done",
+      "initial": "active",
+      "target": "done"
+    },
+    {
+      "accepted": true,
+      "final": "stopping",
+      "initial": "active",
+      "target": "stopping"
+    },
+    {
+      "accepted": true,
+      "final": "stopped",
+      "initial": "active",
+      "target": "stopped"
+    },
+    {
+      "final": "stopping",
+      "initial": "active",
+      "stop": true
+    },
+    {
+      "accepted": true,
+      "final": "created",
+      "initial": "first_visible",
+      "target": "created"
+    },
+    {
+      "accepted": true,
+      "final": "dispatching",
+      "initial": "first_visible",
+      "target": "dispatching"
+    },
+    {
+      "accepted": true,
+      "final": "active",
+      "initial": "first_visible",
+      "target": "active"
+    },
+    {
+      "accepted": true,
+      "final": "first_visible",
+      "initial": "first_visible",
+      "target": "first_visible"
+    },
+    {
+      "accepted": true,
+      "final": "done",
+      "initial": "first_visible",
+      "target": "done"
+    },
+    {
+      "accepted": true,
+      "final": "stopping",
+      "initial": "first_visible",
+      "target": "stopping"
+    },
+    {
+      "accepted": true,
+      "final": "stopped",
+      "initial": "first_visible",
+      "target": "stopped"
+    },
+    {
+      "final": "stopping",
+      "initial": "first_visible",
+      "stop": true
+    },
+    {
+      "accepted": false,
+      "final": "done",
+      "initial": "done",
+      "target": "created"
+    },
+    {
+      "accepted": false,
+      "final": "done",
+      "initial": "done",
+      "target": "dispatching"
+    },
+    {
+      "accepted": false,
+      "final": "done",
+      "initial": "done",
+      "target": "active"
+    },
+    {
+      "accepted": false,
+      "final": "done",
+      "initial": "done",
+      "target": "first_visible"
+    },
+    {
+      "accepted": true,
+      "final": "done",
+      "initial": "done",
+      "target": "done"
+    },
+    {
+      "accepted": false,
+      "final": "done",
+      "initial": "done",
+      "target": "stopping"
+    },
+    {
+      "accepted": false,
+      "final": "done",
+      "initial": "done",
+      "target": "stopped"
+    },
+    {
+      "final": "done",
+      "initial": "done",
+      "stop": true
+    },
+    {
+      "accepted": false,
+      "final": "stopping",
+      "initial": "stopping",
+      "target": "created"
+    },
+    {
+      "accepted": false,
+      "final": "stopping",
+      "initial": "stopping",
+      "target": "dispatching"
+    },
+    {
+      "accepted": false,
+      "final": "stopping",
+      "initial": "stopping",
+      "target": "active"
+    },
+    {
+      "accepted": false,
+      "final": "stopping",
+      "initial": "stopping",
+      "target": "first_visible"
+    },
+    {
+      "accepted": false,
+      "final": "stopping",
+      "initial": "stopping",
+      "target": "done"
+    },
+    {
+      "accepted": true,
+      "final": "stopping",
+      "initial": "stopping",
+      "target": "stopping"
+    },
+    {
+      "accepted": true,
+      "final": "stopped",
+      "initial": "stopping",
+      "target": "stopped"
+    },
+    {
+      "final": "stopping",
+      "initial": "stopping",
+      "stop": true
+    },
+    {
+      "accepted": false,
+      "final": "stopped",
+      "initial": "stopped",
+      "target": "created"
+    },
+    {
+      "accepted": false,
+      "final": "stopped",
+      "initial": "stopped",
+      "target": "dispatching"
+    },
+    {
+      "accepted": false,
+      "final": "stopped",
+      "initial": "stopped",
+      "target": "active"
+    },
+    {
+      "accepted": false,
+      "final": "stopped",
+      "initial": "stopped",
+      "target": "first_visible"
+    },
+    {
+      "accepted": false,
+      "final": "stopped",
+      "initial": "stopped",
+      "target": "done"
+    },
+    {
+      "accepted": false,
+      "final": "stopped",
+      "initial": "stopped",
+      "target": "stopping"
+    },
+    {
+      "accepted": true,
+      "final": "stopped",
+      "initial": "stopped",
+      "target": "stopped"
+    },
+    {
+      "final": "stopped",
+      "initial": "stopped",
+      "stop": true
+    }
+  ],
+  "trigger_without_decode": {
+    "detail": "Trigger P/D requires a decode instance; cluster detection and allocated instance capabilities are inconsistent",
+    "expected_body": "{\"detail\":\"Trigger P/D requires a decode instance; cluster detection and allocated instance capabilities are inconsistent\"}",
+    "status": 503
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "phase": "p9",
+  "corpus": [
+    {
+      "id": "p9/configmap-golden",
+      "component": "p9",
+      "kind": "conformance-golden",
+      "path": "p9/configmap_golden.json",
+      "sha256": "dbffdbc749eb37be1a11485d443713fed059b2c832205b45efbcd0ba70296b37",
+      "provenance": "generated from the frozen Python reference (tag python-reference = bed3374ca0bd41b06dba99381a52d90cb5b7c62e): configmap_parser.py DeviceInfoCfg/SwitchInfoCfg/ManuallySeparateNPU parsing for the old huawei.com/Ascend910-* and new huawei.com/npu-* key generations plus illegal-value fallbacks; consumed by cargo test -p motor-controller --features k8s --test configmap_golden",
+      "git_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+      "cmd": "scripts/gen_p9_goldens.sh"
+    },
+    {
+      "id": "p9/watch-replay",
+      "component": "p9",
+      "kind": "conformance-golden",
+      "path": "p9/watch_replay.json",
+      "sha256": "ae5d258de33ec94c1e7a2391d4bb0e763f5593fdb70756368ae86a4d0512fa64",
+      "provenance": "recorded by scripts/gen_p9_configmap_golden.py from the frozen Python ResourceMonitor handlers (Node ADDED/MODIFIED/DELETED duplicates and ConfigMap fault-info dedupe/DELETED) plus the _compute_backoff schedule; consumed by cargo test -p motor-controller --features k8s --test watch_replay",
+      "git_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+      "cmd": "scripts/gen_p9_goldens.sh"
+    }
+  ],
+  "min_corpus": {
+    "conformance-golden": 2
+  },
+  "allowlist": {
+    "conformance-golden": []
+  }
+}

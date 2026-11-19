@@ -1,0 +1,324 @@
+{
+  "schema": 1,
+  "phase": "p7",
+  "reference_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "provenance": "generated from the frozen Python reference (tag python-reference) by driving memcache LocalService.pull and MooncakeStoreService._start_locked with a capture Popen; records the Motor-side config/env decision plus the Rust launcher contract (frozen python3 -c literal sha256, argv tokens, argv[0] title, store config bytes)",
+  "conf_placeholder": "{conf_root}",
+  "python_placeholder": "{python}",
+  "startup_grace_sec": 2.0,
+  "base_env": {
+    "PATH": "/usr/bin:/bin",
+    "HOME": "/root",
+    "POD_IP": "10.9.9.9"
+  },
+  "cases": [
+    {
+      "id": "memcache-ls",
+      "kind": "memcache-ls",
+      "hardware_type": "800I-A3",
+      "config": {
+        "enable": true,
+        "backend": "memcache",
+        "service": "kvs-master.svc",
+        "port": 50088,
+        "local_service_mode": "standalone",
+        "local_config_path": "{conf_root}/conf/mmc-local-inprocess.conf"
+      },
+      "env": {
+        "PATH": "/usr/bin:/bin",
+        "HOME": "/root",
+        "POD_IP": "10.9.9.9"
+      },
+      "python_argv": [
+        "/srv/workspace/mindie-motor-gate/venv311/bin/python3",
+        "-m",
+        "motor.node_manager.core.services.memcache.worker"
+      ],
+      "python_env": {
+        "PATH": "/usr/bin:/bin",
+        "HOME": "/root",
+        "POD_IP": "10.9.9.9",
+        "MMC_LOCAL_CONFIG_PATH": "{conf_root}/conf/mmc-local-standalone.conf"
+      },
+      "expected": {
+        "argv": [
+          "{python}",
+          "-c",
+          "import threading;from memcache_hybrid import DistributedObjectStore;DistributedObjectStore().init(0);threading.Event().wait()"
+        ],
+        "argv0": "LocalService",
+        "env": {
+          "PATH": "/usr/bin:/bin",
+          "HOME": "/root",
+          "POD_IP": "10.9.9.9",
+          "MMC_LOCAL_CONFIG_PATH": "{conf_root}/conf/mmc-local-standalone.conf"
+        },
+        "config_path": null,
+        "config_contents": null,
+        "literal_sha256": "0e029f94d0cb73683541a9a46c9885c60a2da4e43bcb2e6f4b2f4e6c5456a418"
+      }
+    },
+    {
+      "id": "mooncake-ascend-850",
+      "kind": "mooncake-ascend-850",
+      "hardware_type": "Ascend950",
+      "config": {
+        "enable": true,
+        "backend": "mooncake",
+        "service": "kvs-master.svc",
+        "port": 50088,
+        "store_mode": "standalone",
+        "protocol": "ascend",
+        "metadata_server": "P2PHANDSHAKE",
+        "device_name": "",
+        "global_segment_size": "600GB",
+        "store_http_port": 0
+      },
+      "env": {
+        "PATH": "/usr/bin:/bin",
+        "HOME": "/root",
+        "POD_IP": "10.9.9.9",
+        "HIXL_LISTEN_PORT": "36666",
+        "ASCEND_GLOBAL_RESOURCE_CONFIG": "{\"protocol_desc\": \"uboe\"}",
+        "ASCEND_SLOG_PRINT_TO_STDOUT": "0",
+        "CONFIG_PATH": "{conf_root}/conf"
+      },
+      "python_argv": [
+        "/srv/workspace/mindie-motor-gate/venv311/bin/python3",
+        "-m",
+        "motor.node_manager.core.services.mooncake.bootstrap.ascend_850",
+        "--config",
+        "{conf_root}/conf/mooncake_store_config.json",
+        "--port",
+        "0"
+      ],
+      "python_env": {
+        "PATH": "/usr/bin:/bin",
+        "HOME": "/root",
+        "POD_IP": "10.9.9.9",
+        "HIXL_LISTEN_PORT": "36666",
+        "ASCEND_GLOBAL_RESOURCE_CONFIG": "{\"protocol_desc\": \"uboe\", \"comm_resource_config.listen_port\": \"36666\"}",
+        "ASCEND_SLOG_PRINT_TO_STDOUT": "0",
+        "CONFIG_PATH": "{conf_root}/conf",
+        "HCCL_HOST_SOCKET_PORT_RANGE": "62000-62050",
+        "HCCL_SOCKET_PORT_RANGE": "62000-62050"
+      },
+      "expected": {
+        "argv": [
+          "{python}",
+          "-c",
+          "import logging,sys,runpy\nlogging.basicConfig(stream=sys.stderr,level=logging.INFO,format=\"[mooncake store bootstrap] %(asctime)s %(levelname)s %(message)s\")\ntry:\n    import acl\n    acl.init()\n    acl.rt.set_device(0)\nexcept Exception as exc:\n    logging.getLogger(\"motor.mooncake.store_bootstrap\").warning(\"ACL context init failed (non-fatal): %s\",exc)\nrunpy.run_module(\"mooncake.mooncake_store_service\",run_name=\"__main__\")",
+          "--config",
+          "{conf_root}/conf/mooncake_store_config.json",
+          "--port",
+          "0"
+        ],
+        "argv0": null,
+        "env": {
+          "PATH": "/usr/bin:/bin",
+          "HOME": "/root",
+          "POD_IP": "10.9.9.9",
+          "HIXL_LISTEN_PORT": "36666",
+          "ASCEND_GLOBAL_RESOURCE_CONFIG": "{\"protocol_desc\": \"uboe\", \"comm_resource_config.listen_port\": \"36666\"}",
+          "ASCEND_SLOG_PRINT_TO_STDOUT": "0",
+          "CONFIG_PATH": "{conf_root}/conf",
+          "HCCL_HOST_SOCKET_PORT_RANGE": "62000-62050",
+          "HCCL_SOCKET_PORT_RANGE": "62000-62050"
+        },
+        "config_path": "{conf_root}/conf/mooncake_store_config.json",
+        "config_contents": "{\n  \"local_hostname\": \"10.9.9.9\",\n  \"metadata_server\": \"P2PHANDSHAKE\",\n  \"protocol\": \"ascend\",\n  \"device_name\": \"\",\n  \"global_segment_size\": \"600GB\",\n  \"local_buffer_size\": 0,\n  \"master_server_address\": \"kvs-master.svc:50088\"\n}",
+        "literal_sha256": "fa15786ac5a945e5feb7cd67fef9c53a29d2ab2c62317109d98da50647912de8"
+      }
+    },
+    {
+      "id": "mooncake-ascend-850-bare",
+      "kind": "mooncake-ascend-850",
+      "hardware_type": "Ascend950",
+      "config": {
+        "enable": true,
+        "backend": "mooncake",
+        "service": "kvs-master.svc",
+        "port": 50088,
+        "store_mode": "standalone",
+        "protocol": "ascend",
+        "metadata_server": "P2PHANDSHAKE",
+        "device_name": "",
+        "global_segment_size": "600GB",
+        "store_http_port": 0
+      },
+      "env": {
+        "PATH": "/usr/bin:/bin",
+        "HOME": "/root",
+        "POD_IP": "10.9.9.9",
+        "CONFIG_PATH": "{conf_root}/conf"
+      },
+      "python_argv": [
+        "/srv/workspace/mindie-motor-gate/venv311/bin/python3",
+        "-m",
+        "motor.node_manager.core.services.mooncake.bootstrap.ascend_850",
+        "--config",
+        "{conf_root}/conf/mooncake_store_config.json",
+        "--port",
+        "0"
+      ],
+      "python_env": {
+        "PATH": "/usr/bin:/bin",
+        "HOME": "/root",
+        "POD_IP": "10.9.9.9",
+        "CONFIG_PATH": "{conf_root}/conf",
+        "ASCEND_SLOG_PRINT_TO_STDOUT": "1",
+        "HCCL_HOST_SOCKET_PORT_RANGE": "62000-62050",
+        "HCCL_SOCKET_PORT_RANGE": "62000-62050",
+        "ASCEND_GLOBAL_RESOURCE_CONFIG": "{\"comm_resource_config.listen_port\": \"26666\"}"
+      },
+      "expected": {
+        "argv": [
+          "{python}",
+          "-c",
+          "import logging,sys,runpy\nlogging.basicConfig(stream=sys.stderr,level=logging.INFO,format=\"[mooncake store bootstrap] %(asctime)s %(levelname)s %(message)s\")\ntry:\n    import acl\n    acl.init()\n    acl.rt.set_device(0)\nexcept Exception as exc:\n    logging.getLogger(\"motor.mooncake.store_bootstrap\").warning(\"ACL context init failed (non-fatal): %s\",exc)\nrunpy.run_module(\"mooncake.mooncake_store_service\",run_name=\"__main__\")",
+          "--config",
+          "{conf_root}/conf/mooncake_store_config.json",
+          "--port",
+          "0"
+        ],
+        "argv0": null,
+        "env": {
+          "PATH": "/usr/bin:/bin",
+          "HOME": "/root",
+          "POD_IP": "10.9.9.9",
+          "CONFIG_PATH": "{conf_root}/conf",
+          "ASCEND_SLOG_PRINT_TO_STDOUT": "1",
+          "HCCL_HOST_SOCKET_PORT_RANGE": "62000-62050",
+          "HCCL_SOCKET_PORT_RANGE": "62000-62050",
+          "ASCEND_GLOBAL_RESOURCE_CONFIG": "{\"comm_resource_config.listen_port\": \"26666\"}"
+        },
+        "config_path": "{conf_root}/conf/mooncake_store_config.json",
+        "config_contents": "{\n  \"local_hostname\": \"10.9.9.9\",\n  \"metadata_server\": \"P2PHANDSHAKE\",\n  \"protocol\": \"ascend\",\n  \"device_name\": \"\",\n  \"global_segment_size\": \"600GB\",\n  \"local_buffer_size\": 0,\n  \"master_server_address\": \"kvs-master.svc:50088\"\n}",
+        "literal_sha256": "fa15786ac5a945e5feb7cd67fef9c53a29d2ab2c62317109d98da50647912de8"
+      }
+    },
+    {
+      "id": "mooncake-ascend-800i",
+      "kind": "mooncake-ascend-800i",
+      "hardware_type": "800I-A3",
+      "config": {
+        "enable": true,
+        "backend": "mooncake",
+        "service": "kvs-master.svc",
+        "port": 50088,
+        "store_mode": "standalone",
+        "protocol": "ascend",
+        "metadata_server": "P2PHANDSHAKE",
+        "device_name": "",
+        "global_segment_size": "600GB",
+        "store_http_port": 0
+      },
+      "env": {
+        "PATH": "/usr/bin:/bin",
+        "HOME": "/root",
+        "POD_IP": "10.9.9.9",
+        "HCCL_NPU_SOCKET_PORT_RANGE": "17000-17100",
+        "CONFIG_PATH": "{conf_root}/conf"
+      },
+      "python_argv": [
+        "/srv/workspace/mindie-motor-gate/venv311/bin/python3",
+        "-m",
+        "motor.node_manager.core.services.mooncake.bootstrap.ascend_800I",
+        "--config",
+        "{conf_root}/conf/mooncake_store_config.json",
+        "--port",
+        "0"
+      ],
+      "python_env": {
+        "PATH": "/usr/bin:/bin",
+        "HOME": "/root",
+        "POD_IP": "10.9.9.9",
+        "HCCL_NPU_SOCKET_PORT_RANGE": "17000-17100",
+        "CONFIG_PATH": "{conf_root}/conf",
+        "ASCEND_GLOBAL_RESOURCE_CONFIG": "{\"comm_resource_config.listen_port\": \"26666\"}"
+      },
+      "expected": {
+        "argv": [
+          "{python}",
+          "-c",
+          "import logging,sys,runpy\nlogging.basicConfig(stream=sys.stderr,level=logging.INFO,format=\"[mooncake store bootstrap] %(asctime)s %(levelname)s %(message)s\")\ntry:\n    import acl\n    acl.init()\n    acl.rt.set_device(0)\nexcept Exception as exc:\n    logging.getLogger(\"motor.mooncake.store_bootstrap\").warning(\"ACL context init failed (non-fatal): %s\",exc)\nrunpy.run_module(\"mooncake.mooncake_store_service\",run_name=\"__main__\")",
+          "--config",
+          "{conf_root}/conf/mooncake_store_config.json",
+          "--port",
+          "0"
+        ],
+        "argv0": null,
+        "env": {
+          "PATH": "/usr/bin:/bin",
+          "HOME": "/root",
+          "POD_IP": "10.9.9.9",
+          "HCCL_NPU_SOCKET_PORT_RANGE": "17000-17100",
+          "CONFIG_PATH": "{conf_root}/conf",
+          "ASCEND_GLOBAL_RESOURCE_CONFIG": "{\"comm_resource_config.listen_port\": \"26666\"}"
+        },
+        "config_path": "{conf_root}/conf/mooncake_store_config.json",
+        "config_contents": "{\n  \"local_hostname\": \"10.9.9.9\",\n  \"metadata_server\": \"P2PHANDSHAKE\",\n  \"protocol\": \"ascend\",\n  \"device_name\": \"\",\n  \"global_segment_size\": \"600GB\",\n  \"local_buffer_size\": 0,\n  \"master_server_address\": \"kvs-master.svc:50088\"\n}",
+        "literal_sha256": "fa15786ac5a945e5feb7cd67fef9c53a29d2ab2c62317109d98da50647912de8"
+      }
+    },
+    {
+      "id": "mooncake-tcp",
+      "kind": "mooncake-tcp",
+      "hardware_type": "800I-A3",
+      "config": {
+        "enable": true,
+        "backend": "mooncake",
+        "service": "kvs-master.svc",
+        "port": 50088,
+        "store_mode": "standalone",
+        "protocol": "http",
+        "metadata_server": "P2PHANDSHAKE",
+        "device_name": "",
+        "global_segment_size": "600GB",
+        "store_http_port": 0
+      },
+      "env": {
+        "PATH": "/usr/bin:/bin",
+        "HOME": "/root",
+        "POD_IP": "10.9.9.9",
+        "CONFIG_PATH": "{conf_root}/conf"
+      },
+      "python_argv": [
+        "/srv/workspace/mindie-motor-gate/venv311/bin/python3",
+        "-m",
+        "mooncake.mooncake_store_service",
+        "--config",
+        "{conf_root}/conf/mooncake_store_config.json",
+        "--port",
+        "0"
+      ],
+      "python_env": {
+        "PATH": "/usr/bin:/bin",
+        "HOME": "/root",
+        "POD_IP": "10.9.9.9",
+        "CONFIG_PATH": "{conf_root}/conf"
+      },
+      "expected": {
+        "argv": [
+          "{python}",
+          "-c",
+          "import runpy;runpy.run_module(\"mooncake.mooncake_store_service\",run_name=\"__main__\")",
+          "--config",
+          "{conf_root}/conf/mooncake_store_config.json",
+          "--port",
+          "0"
+        ],
+        "argv0": null,
+        "env": {
+          "PATH": "/usr/bin:/bin",
+          "HOME": "/root",
+          "POD_IP": "10.9.9.9",
+          "CONFIG_PATH": "{conf_root}/conf"
+        },
+        "config_path": "{conf_root}/conf/mooncake_store_config.json",
+        "config_contents": "{\n  \"local_hostname\": \"10.9.9.9\",\n  \"metadata_server\": \"P2PHANDSHAKE\",\n  \"protocol\": \"http\",\n  \"device_name\": \"\",\n  \"global_segment_size\": \"600GB\",\n  \"local_buffer_size\": 0,\n  \"master_server_address\": \"kvs-master.svc:50088\"\n}",
+        "literal_sha256": "2c9e302d7e5f5d156042b04d6cb05ce60c4e5b2c74970ba35685926a9a82bbb1"
+      }
+    }
+  ]
+}

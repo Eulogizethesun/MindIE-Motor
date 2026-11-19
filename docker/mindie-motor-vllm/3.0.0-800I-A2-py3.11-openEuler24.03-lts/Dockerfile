@@ -26,45 +26,21 @@ ENV PIP_INDEX_URL=${PIP_INDEX_URL} \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PYTHONDONTWRITEBYTECODE=1
 
+# p22 cutover (PLAN §p22 细节): the image never clones the repository and never
+# runs build.sh. The pre-built pure-data wheel is the only payload; its
+# data_files (share/motor) are copied to /opt/motor for runtime templates.
+COPY dist/motor-*.whl /tmp/motor-dist/
+# examples/features (A35 scope-residual) is not built in-image anymore; pass a
+# prebuilt wheel through this build-arg when the image needs the reporter.
+ARG CCAE_REPORTER_WHEEL=""
 RUN set -eux; \
-    if ! command -v git >/dev/null 2>&1; then \
-        if command -v apt-get >/dev/null 2>&1; then \
-            apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git; \
-        elif command -v yum >/dev/null 2>&1; then \
-            yum install -y git; \
-        elif command -v dnf >/dev/null 2>&1; then \
-            dnf install -y git; \
-        else \
-            echo "git not found and no supported package manager" >&2; exit 1; \
-        fi; \
+    pip install --no-cache-dir --force-reinstall /tmp/motor-dist/motor-*.whl; \
+    SHARE="$(python3 -c 'import sys; print(sys.prefix + "/share/motor")')"; \
+    if [ -d "$SHARE" ]; then mkdir -p /opt/motor; cp -a "$SHARE"/. /opt/motor/; fi; \
+    if [ -n "${CCAE_REPORTER_WHEEL}" ]; then \
+        pip install --no-cache-dir --force-reinstall "${CCAE_REPORTER_WHEEL}"; \
     fi; \
-    git clone --branch v3.0.0 https://gitcode.com/Ascend/MindIE-PyMotor.git /opt/MindIE-PyMotor; \
-    cd /opt/MindIE-PyMotor; \
-    git checkout 383d1787ed3fc27aaad2db9cc5506d40c258c279; \
-    rm -rf .git
-
-WORKDIR /opt/MindIE-PyMotor
-
-RUN set -eux; \
-    pip install --no-cache-dir -r requirements.txt; \
-    bash build.sh; \
-    pip install --no-cache-dir --force-reinstall dist/motor*.whl; \
-    rm -rf build/ motor.egg-info/ dist/
-
-RUN set -eux; \
-    cd examples/features/observability; \
-    pip install --no-cache-dir -r requirements.txt; \
-    bash build.sh; \
-    pip install --no-cache-dir --force-reinstall dist/ccae_reporter-*.whl; \
-    rm -rf build/ dist/ ccae_reporter.egg-info/
-
-RUN set -eux; \
-    mkdir -p /tmp/motor; \
-    mv /opt/MindIE-PyMotor/examples /tmp/motor/; \
-    ls -l /tmp/motor/examples; \
-    rm -rf /tmp/motor/examples/features/fault_tolerance/ras_monitor; \
-    ls -l /tmp/motor/examples/features/fault_tolerance; \
-    find /tmp -mindepth 1 -maxdepth 1 ! -name "motor" -exec rm -rf {} +
+    rm -rf /tmp/motor-dist
 
 WORKDIR /workspace
 

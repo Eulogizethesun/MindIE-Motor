@@ -24,7 +24,10 @@ if [ -f "$NODEPORT_WARN_FILE" ] && [ -s "$NODEPORT_WARN_FILE" ]; then
     echo "================================================="
 fi
 
-# not necessary if no ccae
-python3 -m ccae_reporter.run Controller &
+# not necessary if no ccae (p20: opt-in guard, default off)
+if [ "${ENABLE_CCAE_REPORTER:-0}" = "1" ]; then
+    python3 -m ccae_reporter.run Controller &
+fi
 
-python3 -m motor.controller.main --config "$USER_CONFIG_PATH"
+# p20: startup path emits only the dispatcher (A16/A8).
+bash "${MOTOR_RUN:-/opt/motor/scripts/motor-run}" --component controller -- --config "$USER_CONFIG_PATH"

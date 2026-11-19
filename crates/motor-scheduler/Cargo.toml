@@ -1,0 +1,67 @@
+# Copyright (c) Huawei Technologies Co., Ltd. 2025-2026. All rights reserved.
+# MindIE is licensed under Mulan PSL v2.
+# You can use this software according to the terms and conditions of the Mulan PSL v2.
+# You may obtain a copy of Mulan PSL v2 at:
+#         http://license.coscl.org.cn/MulanPSL2
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+# See the Mulan PSL v2 for more details.
+
+[package]
+name = "motor-scheduler"
+description = "Scheduler runtime: ZMQ control-plane transports, connection lifecycle and the workload-SHM binding (phase p12)"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# Blocking libzmq transports (ROUTER/DEALER/PUB/SUB). Declared early so the
+# pre-registered [[feature_gate]] stays satisfied (A5/A39: opt-in, default off).
+runtime = ["dep:zmq"]
+
+[dependencies]
+# A2 edges for motor-scheduler (capabilities/deps-allowlist.toml). The whole
+# declared set is fixed by the allowlist; batch 2 consumes the coordinator
+# domain / HTTP client edges that batch 1 declares but does not call yet.
+motor-types = { path = "../motor-types" }
+motor-protocol = { path = "../motor-protocol" }
+motor-config = { path = "../motor-config" }
+motor-rt = { path = "../motor-rt" }
+motor-api-client = { path = "../motor-api-client" }
+motor-coordinator-domain = { path = "../motor-coordinator-domain" }
+mindie-workload-shm = { path = "../../motor/coordinator/workload_shm_rs" }
+zmq = { version = "0.10", optional = true }
+# Batch 2: the shared session-affinity / kv-usage / kvc-metrics blocks are
+# POSIX shared-memory files guarded by flock; the affinity key digest must match
+# the frozen Python reference (`hashlib.blake2b(digest_size=16)`).
+blake2 = "0.10"
+sha2 = "0.10"
+nix = { version = "0.31", features = ["fs", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+zmq = "0.10"
+serde_json = "1"
+tempfile = "3"
+
+[[test]]
+name = "zmq_bindings"
+required-features = ["runtime"]
+
+# The two adapter targets drive the runtime-gated transports, so the default
+# feature set must not build them (PLAN §p12 feature boundary).
+[[test]]
+name = "scheduler_client"
+required-features = ["runtime"]
+
+[[test]]
+name = "scheduler_server"
+required-features = ["runtime"]
+
+[[example]]
+name = "zmq_interop"
+required-features = ["runtime"]

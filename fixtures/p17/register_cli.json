@@ -1,0 +1,524 @@
+{
+  "auth_header_example": {
+    "headers": {
+      "X-Motor-Management-Key": "secret"
+    },
+    "key": "secret"
+  },
+  "cases": [
+    {
+      "action": "set",
+      "argv": [
+        "set",
+        "--prefill",
+        "10.10.0.11:8000,10.10.0.12:8000",
+        "--decode",
+        "10.10.0.20:9000",
+        "--kv-events-port",
+        "30000",
+        "--kv-replay-port",
+        "31000",
+        "--model-name",
+        "qwen2",
+        "--engine-type",
+        "vllm",
+        "--no-health-check",
+        "--coordinator",
+        "http://10.0.0.1",
+        "--mgmt-port",
+        "1030"
+      ],
+      "headers": {},
+      "id": "set",
+      "method": "POST",
+      "model_name": "qwen2",
+      "payload": {
+        "event": "set",
+        "instances": [
+          {
+            "enable_multi_endpoints": true,
+            "endpoints": {
+              "10.10.0.11": {
+                "0": {
+                  "business_port": "8000",
+                  "headless": false,
+                  "id": 0,
+                  "ip": "10.10.0.11",
+                  "kv_events_port": 30000,
+                  "kv_replay_port": 31000,
+                  "status": "normal"
+                }
+              },
+              "10.10.0.12": {
+                "1": {
+                  "business_port": "8000",
+                  "headless": false,
+                  "id": 1,
+                  "ip": "10.10.0.12",
+                  "kv_events_port": 30001,
+                  "kv_replay_port": 31001,
+                  "status": "normal"
+                }
+              }
+            },
+            "engine_type": "vllm",
+            "id": 1257242435,
+            "job_name": "qwen2-prefill-10.10.0.11-8000",
+            "model_name": "qwen2",
+            "role": "prefill",
+            "status": "active"
+          },
+          {
+            "enable_multi_endpoints": true,
+            "endpoints": {
+              "10.10.0.20": {
+                "0": {
+                  "business_port": "9000",
+                  "headless": false,
+                  "id": 0,
+                  "ip": "10.10.0.20",
+                  "status": "normal"
+                }
+              }
+            },
+            "engine_type": "vllm",
+            "id": 1089242551,
+            "job_name": "qwen2-decode-10.10.0.20-9000",
+            "model_name": "qwen2",
+            "role": "decode",
+            "status": "active"
+          }
+        ]
+      },
+      "url": "http://10.0.0.1:1030/instances/refresh"
+    },
+    {
+      "action": "add",
+      "argv": [
+        "add",
+        "--prefill",
+        "10.10.0.13:8000",
+        "--model-name",
+        "qwen2",
+        "--no-health-check"
+      ],
+      "headers": {},
+      "id": "add",
+      "method": "POST",
+      "model_name": "qwen2",
+      "payload": {
+        "event": "add",
+        "instances": [
+          {
+            "enable_multi_endpoints": true,
+            "endpoints": {
+              "10.10.0.13": {
+                "0": {
+                  "business_port": "8000",
+                  "headless": false,
+                  "id": 0,
+                  "ip": "10.10.0.13",
+                  "status": "normal"
+                }
+              }
+            },
+            "engine_type": "vllm",
+            "id": 1213164989,
+            "job_name": "qwen2-prefill-10.10.0.13-8000",
+            "model_name": "qwen2",
+            "role": "prefill",
+            "status": "active"
+          }
+        ]
+      },
+      "url": "http://127.0.0.1:1026/instances/refresh"
+    },
+    {
+      "action": "del",
+      "argv": [
+        "del",
+        "--prefill",
+        "10.10.0.11:8000,10.10.0.12:8000"
+      ],
+      "headers": {},
+      "id": "del-endpoints",
+      "method": "POST",
+      "model_name": null,
+      "payload": {
+        "event": "del",
+        "instances": [
+          {
+            "enable_multi_endpoints": true,
+            "endpoints": {
+              "10.10.0.11": {
+                "0": {
+                  "business_port": "8000",
+                  "headless": false,
+                  "id": 0,
+                  "ip": "10.10.0.11",
+                  "status": "normal"
+                }
+              },
+              "10.10.0.12": {
+                "1": {
+                  "business_port": "8000",
+                  "headless": false,
+                  "id": 1,
+                  "ip": "10.10.0.12",
+                  "status": "normal"
+                }
+              }
+            },
+            "engine_type": "vllm",
+            "id": 1257242435,
+            "job_name": "unknown-prefill-10.10.0.11-8000",
+            "model_name": "unknown",
+            "role": "prefill",
+            "status": "active"
+          }
+        ]
+      },
+      "url": "http://127.0.0.1:1026/instances/refresh"
+    },
+    {
+      "action": "del",
+      "argv": [
+        "del",
+        "--id",
+        "1234",
+        "--id",
+        "5678"
+      ],
+      "headers": {},
+      "id": "del-ids",
+      "method": "POST",
+      "model_name": null,
+      "payload": {
+        "event": "del",
+        "instances": [
+          {
+            "id": 1234,
+            "job_name": "id-1234",
+            "model_name": "unknown",
+            "role": "prefill",
+            "status": "active"
+          },
+          {
+            "id": 5678,
+            "job_name": "id-5678",
+            "model_name": "unknown",
+            "role": "prefill",
+            "status": "active"
+          }
+        ]
+      },
+      "url": "http://127.0.0.1:1026/instances/refresh"
+    },
+    {
+      "action": "list",
+      "argv": [
+        "list"
+      ],
+      "headers": {},
+      "id": "list",
+      "method": "GET",
+      "model_name": null,
+      "payload": null,
+      "url": "http://127.0.0.1:1026/instances"
+    }
+  ],
+  "cmd": "python -I scripts/gen_p17_register_fixtures.py --out fixtures/p17/register_cli.json",
+  "constants": {
+    "ACTIONS": [
+      "set",
+      "add",
+      "del",
+      "list"
+    ],
+    "DEFAULT_BASE_URL": "http://127.0.0.1",
+    "DEFAULT_MGMT_PORT": 1026,
+    "HEALTH_TIMEOUT_SEC": 5,
+    "MGMT_API_KEY_HEADER": "X-Motor-Management-Key",
+    "STANDALONE_ID_MASK": 1073741823,
+    "STANDALONE_ID_NAMESPACE": 1073741824
+  },
+  "errors": [
+    {
+      "argv": [
+        "bogus"
+      ],
+      "exit_code": 2,
+      "message": "argument action: invalid choice: 'bogus' (choose from set, add, del, list)"
+    },
+    {
+      "argv": [
+        "del"
+      ],
+      "exit_code": 2,
+      "message": "del requires --prefill/--decode and/or --id"
+    },
+    {
+      "argv": [
+        "list",
+        "--prefill",
+        "10.10.0.11:8000"
+      ],
+      "exit_code": 2,
+      "message": "list does not take --prefill / --decode / --id / --kv-events-port / --kv-replay-port"
+    },
+    {
+      "argv": [
+        "set",
+        "--prefill",
+        "10.10.0.11:8000",
+        "--id",
+        "4"
+      ],
+      "exit_code": 2,
+      "message": "--id is only valid with del"
+    },
+    {
+      "argv": [
+        "set",
+        "--prefill",
+        "10.10.0.11:8000",
+        "--timeout",
+        "x"
+      ],
+      "exit_code": 2,
+      "message": "argument --timeout: invalid int value: 'x'"
+    },
+    {
+      "argv": [
+        "set",
+        "--prefill",
+        "10.10.0.11:8000",
+        "--kv-events-port",
+        "0"
+      ],
+      "exit_code": 2,
+      "message": "--kv-events-port must be in range 1-65535"
+    },
+    {
+      "argv": [
+        "set",
+        "--prefill",
+        "10.10.0.11:8000",
+        "--prefill",
+        "10.10.0.12:8000",
+        "--kv-events-port",
+        "30000"
+      ],
+      "exit_code": 2,
+      "message": "repeat --kv-events-port exactly once per --prefill instance group"
+    }
+  ],
+  "generated_by": "scripts/gen_p17_register_fixtures.py",
+  "git_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "id_examples": [
+    {
+      "expected_id": 1166527670,
+      "group": "10.10.0.11:8000",
+      "role": "prefill"
+    },
+    {
+      "expected_id": 1257242435,
+      "group": "10.10.0.12:8000,10.10.0.11:8000",
+      "role": "prefill"
+    },
+    {
+      "expected_id": 1768828758,
+      "group": "10.10.0.20:9000,10.10.0.21:9000",
+      "role": "decode"
+    }
+  ],
+  "parameters": [
+    {
+      "choices": null,
+      "default": "==SUPPRESS==",
+      "dest": "help",
+      "kind": "help",
+      "metavar": null,
+      "nargs": 0,
+      "option_strings": [
+        "-h",
+        "--help"
+      ],
+      "type_name": "str"
+    },
+    {
+      "choices": [
+        "set",
+        "add",
+        "del",
+        "list"
+      ],
+      "default": "set",
+      "dest": "action",
+      "kind": "positional",
+      "metavar": null,
+      "nargs": "?",
+      "option_strings": [],
+      "type_name": "str"
+    },
+    {
+      "choices": null,
+      "default": [],
+      "dest": "prefill",
+      "kind": "append",
+      "metavar": "IP:PORT[,IP:PORT...]",
+      "nargs": null,
+      "option_strings": [
+        "--prefill"
+      ],
+      "type_name": "str"
+    },
+    {
+      "choices": null,
+      "default": [],
+      "dest": "decode",
+      "kind": "append",
+      "metavar": "IP:PORT[,IP:PORT...]",
+      "nargs": null,
+      "option_strings": [
+        "--decode"
+      ],
+      "type_name": "str"
+    },
+    {
+      "choices": null,
+      "default": [],
+      "dest": "kv_events_port",
+      "kind": "append",
+      "metavar": "PORT",
+      "nargs": null,
+      "option_strings": [
+        "--kv-events-port"
+      ],
+      "type_name": "int"
+    },
+    {
+      "choices": null,
+      "default": [],
+      "dest": "kv_replay_port",
+      "kind": "append",
+      "metavar": "PORT",
+      "nargs": null,
+      "option_strings": [
+        "--kv-replay-port"
+      ],
+      "type_name": "int"
+    },
+    {
+      "choices": null,
+      "default": [],
+      "dest": "ids",
+      "kind": "append",
+      "metavar": "ID",
+      "nargs": null,
+      "option_strings": [
+        "--id"
+      ],
+      "type_name": "int"
+    },
+    {
+      "choices": null,
+      "default": "http://127.0.0.1",
+      "dest": "coordinator",
+      "kind": "store",
+      "metavar": null,
+      "nargs": null,
+      "option_strings": [
+        "--coordinator"
+      ],
+      "type_name": "str"
+    },
+    {
+      "choices": null,
+      "default": 1026,
+      "dest": "mgmt_port",
+      "kind": "store",
+      "metavar": null,
+      "nargs": null,
+      "option_strings": [
+        "--mgmt-port"
+      ],
+      "type_name": "int"
+    },
+    {
+      "choices": null,
+      "default": "",
+      "dest": "mgmt_api_key_file",
+      "kind": "store",
+      "metavar": null,
+      "nargs": null,
+      "option_strings": [
+        "--mgmt-api-key-file"
+      ],
+      "type_name": "str"
+    },
+    {
+      "choices": null,
+      "default": null,
+      "dest": "model_name",
+      "kind": "store",
+      "metavar": null,
+      "nargs": null,
+      "option_strings": [
+        "--model-name"
+      ],
+      "type_name": "str"
+    },
+    {
+      "choices": null,
+      "default": "vllm",
+      "dest": "engine_type",
+      "kind": "store",
+      "metavar": null,
+      "nargs": null,
+      "option_strings": [
+        "--engine-type"
+      ],
+      "type_name": "str"
+    },
+    {
+      "choices": null,
+      "default": 60,
+      "dest": "timeout",
+      "kind": "store",
+      "metavar": null,
+      "nargs": null,
+      "option_strings": [
+        "--timeout"
+      ],
+      "type_name": "int"
+    },
+    {
+      "choices": null,
+      "default": false,
+      "dest": "no_health_check",
+      "kind": "store_true",
+      "metavar": null,
+      "nargs": 0,
+      "option_strings": [
+        "--no-health-check"
+      ],
+      "type_name": "str"
+    },
+    {
+      "choices": null,
+      "default": false,
+      "dest": "dry_run",
+      "kind": "store_true",
+      "metavar": null,
+      "nargs": 0,
+      "option_strings": [
+        "--dry-run"
+      ],
+      "type_name": "str"
+    }
+  ],
+  "python_version": "3.14.4",
+  "reference_file": "motor/coordinator/register.py",
+  "schema": 1
+}

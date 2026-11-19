@@ -1,0 +1,41 @@
+# Copyright (c) Huawei Technologies Co., Ltd. 2025-2026. All rights reserved.
+# MindIE is licensed under Mulan PSL v2.
+# You can use this software according to the terms and conditions of the Mulan PSL v2.
+# You may obtain a copy of Mulan PSL v2 at:
+#         http://license.coscl.org.cn/MulanPSL2
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+# See the Mulan PSL v2 for more details.
+
+[package]
+name = "motor-conformance"
+description = "Behavioral conformance harness (record/check split, single-point normalization)"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "motor-conformance"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+hex = "0.4"
+
+[dev-dependencies]
+motor-config = { path = "../motor-config" }
+motor-types = { path = "../motor-types" }
+motor-protocol = { path = "../motor-protocol" }
+motor-coordinator-domain = { path = "../motor-coordinator-domain" }
+motor-router = { path = "../motor-router" }
+
+# p5: Rust <-> Python cross-read of the workload SHM ledger. Linux-only because the
+# crate is a POSIX shm/mmap cdylib; the test target is cfg'd out elsewhere so the host
+# `cargo test -p kv-conductor -p motor-conformance` gate keeps working on win32.
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+mindie-workload-shm = { path = "../../motor/coordinator/workload_shm_rs" }

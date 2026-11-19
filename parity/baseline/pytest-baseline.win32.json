@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "platform": "win32",
+  "python_version": "3.14.4",
+  "total": 487,
+  "passed": 484,
+  "collection_errors": 0,
+  "failures": [
+    "tests/common/utils/test_config_watcher.py::test_config_reload_callback",
+    "tests/common/utils/test_config_watcher.py::test_watcher_with_controller_config",
+    "tests/common/utils/test_config_watcher.py::test_watcher_with_config_update_integration"
+  ],
+  "phrase": "3 failed, 484 passed in 8.01s",
+  "source": "parity/baseline/pytest-baseline.txt",
+  "recorded_at": "2025-11-15T19:59:47"
+}

@@ -22,8 +22,8 @@ fi
 
 echo "Starting KV Conductor on ${KV_CONDUCTOR_HOST}:${KV_CONDUCTOR_PORT}"
 
-# kv-conductor is bundled inside the motor Python package.
-# RUST_LOG can be set via env to control tracing verbosity (default: info).
-exec python -m motor.kv_conductor \
+# p20: the installed ELF is owned by the image (installation is p22 state);
+# the script only emits the /usr/local/bin path.
+exec /usr/local/bin/motor-kv-conductor \
     --host "$KV_CONDUCTOR_HOST" \
     --port "$KV_CONDUCTOR_PORT"

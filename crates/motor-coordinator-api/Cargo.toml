@@ -1,0 +1,60 @@
+# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# MindIE is licensed under Mulan PSL v2.
+# You can use this software according to the terms and conditions of the Mulan PSL v2.
+# You may obtain a copy of Mulan PSL v2 at:
+#         http://license.coscl.org.cn/MulanPSL2
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+# See the Mulan PSL v2 for more details.
+
+[package]
+name = "motor-coordinator-api"
+description = "Coordinator service surface: management / observability / inference routes, middleware and role-SHM reader (phase p17)"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+# A2 edges for motor-coordinator-api (capabilities/deps-allowlist.toml). The
+# declared set is fixed by the allowlist, so the unused edges stay listed.
+motor-types = { path = "../motor-types" }
+motor-protocol = { path = "../motor-protocol" }
+motor-config = { path = "../motor-config" }
+motor-rt = { path = "../motor-rt" }
+motor-sys = { path = "../motor-sys" }
+motor-api-client = { path = "../motor-api-client" }
+motor-coordinator-domain = { path = "../motor-coordinator-domain" }
+motor-router = { path = "../motor-router" }
+motor-metrics = { path = "../motor-metrics" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[target.'cfg(unix)'.dependencies]
+# motor-scheduler pulls the POSIX `mindie-workload-shm` cdylib, so it is a
+# Unix-only edge; `cargo metadata` still reports it for the A2 cargo-exact
+# check. CLOCK_MONOTONIC for the role-SHM heartbeat age uses the same source.
+# `runtime` (p12 opt-in) owns the blocking DEALER/ROUTER transports the infer
+# role needs to pull its scheduler instance snapshot (PLAN §p18).
+motor-scheduler = { path = "../motor-scheduler", features = ["runtime"] }
+nix = { version = "0.31", features = ["time"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Per-worker SO_REUSEPORT listeners must set the option before bind(); the
+# shared `motor-sys` helper only toggles an existing fd. Version pinned to the
+# one motor-rt already uses.
+socket2 = { version = "0.5", features = ["all"] }
+
+[dev-dependencies]
+serde_json = "1"
+
+[[bin]]
+name = "motor-coordinator"
+path = "src/bin/motor_coordinator.rs"
+
+# User-facing CLI (`python3 -m motor.coordinator.register` replacement).
+[[bin]]
+name = "motor-register"
+path = "src/bin/motor_register.rs"

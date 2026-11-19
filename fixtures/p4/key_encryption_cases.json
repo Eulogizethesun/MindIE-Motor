@@ -1,0 +1,92 @@
+{
+  "cases": [
+    {
+      "id": "key-00",
+      "plain": "correct horse battery staple",
+      "salt": "0123456789abcdef",
+      "iterations": 100000,
+      "expected_encrypted": "0123456789abcdef:100000:090105d3788cadab9c12509fa1ba1d46a91a158d7a1779b114322f3fd5a825cb",
+      "expected_error": null,
+      "verify_true": true,
+      "verify_wrong_plain": "definitely-not-the-key"
+    },
+    {
+      "id": "key-01",
+      "plain": "k",
+      "salt": "salt",
+      "iterations": 1000,
+      "expected_encrypted": "salt:1000:fe2731a5a4945837373f298f2dd52c92d0e187f0bcf17c387af3ef9cb23696f6",
+      "expected_error": null,
+      "verify_true": true,
+      "verify_wrong_plain": "definitely-not-the-key"
+    },
+    {
+      "id": "key-02",
+      "plain": "api-key-with-'quotes'",
+      "salt": "deadbeefdeadbeef",
+      "iterations": 5000,
+      "expected_encrypted": "deadbeefdeadbeef:5000:4c79281235bdfd2858511160c8d7ee412b65d952c1e5bc7d8a19ffa709997068",
+      "expected_error": null,
+      "verify_true": true,
+      "verify_wrong_plain": "definitely-not-the-key"
+    },
+    {
+      "id": "key-03",
+      "plain": "中文key",
+      "salt": "cafebabecafebabe",
+      "iterations": 2048,
+      "expected_encrypted": "cafebabecafebabe:2048:65628f447d742a825df5333f145ee4387575c3e78156cf669687ce85e21b6592",
+      "expected_error": null,
+      "verify_true": true,
+      "verify_wrong_plain": "definitely-not-the-key"
+    },
+    {
+      "id": "key-04",
+      "plain": "",
+      "salt": "0123456789abcdef",
+      "iterations": 1000,
+      "expected_encrypted": null,
+      "expected_error": "Plain key cannot be empty",
+      "verify_true": false,
+      "verify_wrong_plain": "definitely-not-the-key"
+    },
+    {
+      "id": "key-05",
+      "plain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "salt": "0011223344556677",
+      "iterations": 4096,
+      "expected_encrypted": "0011223344556677:4096:649239937215580b83f913c5734881f0e724a18d44a24890e7cb302778fcc743",
+      "expected_error": null,
+      "verify_true": true,
+      "verify_wrong_plain": "definitely-not-the-key"
+    },
+    {
+      "id": "key-06",
+      "plain": "p@ssw0rd!#$%",
+      "salt": "ffffffffffffffff",
+      "iterations": 10000,
+      "expected_encrypted": "ffffffffffffffff:10000:29ec32a5826c4a9a2cf828123538ca3066f6e3a7254f43c404f3d16a23c9520f",
+      "expected_error": null,
+      "verify_true": true,
+      "verify_wrong_plain": "definitely-not-the-key"
+    },
+    {
+      "id": "key-07",
+      "plain": "key-with-space ",
+      "salt": "   salted   ",
+      "iterations": 3000,
+      "expected_encrypted": "   salted   :3000:5f54532a0d47508e1970a2e1b6e7a14deed9927084a952d57bf7b161435c709e",
+      "expected_error": null,
+      "verify_true": true,
+      "verify_wrong_plain": "definitely-not-the-key"
+    }
+  ],
+  "malformed": [
+    "",
+    "onlysalt",
+    "salt:not-a-number:deadbeef",
+    "salt:100",
+    "salt:100:short",
+    ":100:deadbeef"
+  ]
+}

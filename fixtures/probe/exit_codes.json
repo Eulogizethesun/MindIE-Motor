@@ -1,0 +1,244 @@
+{
+  "schema": 1,
+  "kind": "probe",
+  "description": "p20 probe exit-code matrix. Every row is replayed by bin/motor-probe --check-exit-matrix (Rust) and by scripts/p20_python_matrix.py against examples/deployer/probe/probe.py (rollback leg). Port keys use the stub_sentinel so the row can drive a real loopback HTTP stub.",
+  "stub_sentinel": -9999,
+  "cases": [
+    {
+      "id": "controller-readiness-200",
+      "role": "controller",
+      "probe_type": "readiness",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {"api_config": {"controller_api_port": -9999}},
+      "http": [{"method": "GET", "path": "/readiness", "status": 200}],
+      "expect_exit": 0
+    },
+    {
+      "id": "controller-readiness-503",
+      "role": "controller",
+      "probe_type": "readiness",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {"api_config": {"controller_api_port": -9999}},
+      "http": [{"method": "GET", "path": "/readiness", "status": 503}],
+      "expect_exit": 1
+    },
+    {
+      "id": "controller-startup-200",
+      "role": "controller",
+      "probe_type": "startup",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {"api_config": {"controller_api_port": -9999}},
+      "http": [{"method": "GET", "path": "/startup", "status": 200}],
+      "expect_exit": 0
+    },
+    {
+      "id": "coordinator-liveness-200",
+      "role": "coordinator",
+      "probe_type": "liveness",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {"api_config": {"coordinator_api_mgmt_port": -9999}},
+      "http": [{"method": "GET", "path": "/liveness", "status": 200}],
+      "expect_exit": 0
+    },
+    {
+      "id": "coordinator-liveness-500",
+      "role": "coordinator",
+      "probe_type": "liveness",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {"api_config": {"coordinator_api_mgmt_port": -9999}},
+      "http": [{"method": "GET", "path": "/liveness", "status": 500}],
+      "expect_exit": 1
+    },
+    {
+      "id": "prefill-readiness-200",
+      "role": "prefill",
+      "probe_type": "readiness",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {
+        "motor_engine_prefill_config": {
+          "motor_nodemanger_config": {
+            "api_config": {"node_manager_port": -9999}
+          }
+        }
+      },
+      "http": [{"method": "GET", "path": "/readiness", "status": 200}],
+      "expect_exit": 0
+    },
+    {
+      "id": "decode-startup-503",
+      "role": "decode",
+      "probe_type": "startup",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {
+        "motor_engine_decode_config": {
+          "motor_nodemanger_config": {
+            "api_config": {"node_manager_port": -9999}
+          }
+        }
+      },
+      "http": [{"method": "GET", "path": "/node-manager/status", "status": 503}],
+      "expect_exit": 1
+    },
+    {
+      "id": "union-liveness-200",
+      "role": "union",
+      "probe_type": "liveness",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {
+        "motor_engine_union_config": {
+          "motor_nodemanger_config": {
+            "api_config": {"node_manager_port": -9999}
+          }
+        }
+      },
+      "http": [{"method": "GET", "path": "/node-manager/status", "status": 200}],
+      "expect_exit": 0
+    },
+    {
+      "id": "kv-store-livez-200",
+      "role": "kv_store",
+      "probe_type": "startup",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {"metrics_port": -9999},
+      "http": [{"method": "GET", "path": "/livez", "status": 200}],
+      "expect_exit": 0
+    },
+    {
+      "id": "kv-store-livez-404-health-200",
+      "role": "kv_store",
+      "probe_type": "readiness",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {"metrics_port": -9999},
+      "http": [
+        {"method": "GET", "path": "/livez", "status": 404},
+        {"method": "GET", "path": "/health", "status": 200}
+      ],
+      "expect_exit": 0
+    },
+    {
+      "id": "kv-store-livez-404-health-503",
+      "role": "kv_store",
+      "probe_type": "liveness",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {"metrics_port": -9999},
+      "http": [
+        {"method": "GET", "path": "/livez", "status": 404},
+        {"method": "GET", "path": "/health", "status": 503}
+      ],
+      "expect_exit": 1
+    },
+    {
+      "id": "kv-store-backend-mooncake-skips-http",
+      "role": "kv_store",
+      "probe_type": "liveness",
+      "env": {
+        "POD_IP": "127.0.0.1",
+        "CONFIG_PATH": "@config_dir",
+        "KV_STORE_BACKEND": "mooncake"
+      },
+      "config": {"metrics_port": 1},
+      "expect_exit": 0
+    },
+    {
+      "id": "kv-store-backend-memcache-livez-200",
+      "role": "kv_store",
+      "probe_type": "liveness",
+      "env": {
+        "POD_IP": "127.0.0.1",
+        "CONFIG_PATH": "@config_dir",
+        "KV_STORE_BACKEND": "memcache"
+      },
+      "config": {"metrics_port": -9999},
+      "http": [{"method": "GET", "path": "/livez", "status": 200}],
+      "expect_exit": 0
+    },
+    {
+      "id": "raw-config-fallback-200",
+      "role": "controller",
+      "probe_type": "readiness",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {"api_config": {"controller_api_port": -9999}, "unrelated": true},
+      "http": [{"method": "GET", "path": "/readiness", "status": 200}],
+      "expect_exit": 0
+    },
+    {
+      "id": "missing-pod-ip",
+      "argv": ["controller", "readiness"],
+      "env": {"CONFIG_PATH": "@config_dir"},
+      "config": {"api_config": {"controller_api_port": -9999}},
+      "http": [{"method": "GET", "path": "/readiness", "status": 200}],
+      "expect_exit": 1
+    },
+    {
+      "id": "missing-config-path",
+      "argv": ["controller", "readiness"],
+      "env": {"POD_IP": "127.0.0.1"},
+      "expect_exit": 1
+    },
+    {
+      "id": "absent-config-file",
+      "role": "controller",
+      "probe_type": "readiness",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config_mode": "absent",
+      "expect_exit": 1
+    },
+    {
+      "id": "invalid-json-config",
+      "role": "controller",
+      "probe_type": "readiness",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config_mode": "invalid_json",
+      "expect_exit": 1
+    },
+    {
+      "id": "non-object-config",
+      "role": "controller",
+      "probe_type": "readiness",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config_mode": "non_object",
+      "expect_exit": 1
+    },
+    {
+      "id": "invalid-role",
+      "argv": ["bogus", "readiness"],
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {},
+      "expect_exit": 1
+    },
+    {
+      "id": "invalid-probe-type",
+      "argv": ["controller", "bogus"],
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {},
+      "expect_exit": 1
+    },
+    {
+      "id": "missing-argv",
+      "argv": ["controller"],
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {},
+      "expect_exit": 1
+    },
+    {
+      "id": "connection-refused",
+      "role": "controller",
+      "probe_type": "readiness",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {"api_config": {"controller_api_port": 1}},
+      "expect_exit": 1
+    },
+    {
+      "id": "tls-passwd-file-fail-closed",
+      "role": "controller",
+      "probe_type": "readiness",
+      "env": {"POD_IP": "127.0.0.1", "CONFIG_PATH": "@config_dir"},
+      "config": {
+        "api_config": {"controller_api_port": -9999},
+        "mgmt_tls_config": {"enable_tls": true, "passwd_file": "/tmp/p20-missing-passwd"}
+      },
+      "http": [{"method": "GET", "path": "/readiness", "status": 200}],
+      "expect_exit": 1
+    }
+  ]
+}

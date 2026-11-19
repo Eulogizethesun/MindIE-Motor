@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "model": "motor-p18-fake",
+  "scheduler": {
+    "prefill": "http://127.0.0.1:19311",
+    "decode": "http://127.0.0.1:19312"
+  },
+  "roles": {
+    "daemon": {
+      "role_arg": "daemon",
+      "endpoint": null
+    },
+    "obs": {
+      "role_arg": "obs",
+      "host": "127.0.0.1",
+      "port": 19321
+    },
+    "mgmt": {
+      "role_arg": "mgmt",
+      "host": "127.0.0.1",
+      "port": 19322
+    },
+    "infer": {
+      "role_arg": "infer",
+      "host": "127.0.0.1",
+      "port": 19323,
+      "workers": 2
+    }
+  },
+  "env": {
+    "MOTOR_STANDALONE_MODEL": "motor-p18-fake",
+    "MOTOR_STANDALONE_OBS_ENDPOINT": "http://127.0.0.1:19321",
+    "MOTOR_STANDALONE_MGMT_ENDPOINT": "http://127.0.0.1:19322",
+    "MOTOR_STANDALONE_INFER_ENDPOINT": "http://127.0.0.1:19323"
+  }
+}

@@ -1,0 +1,70 @@
+# Copyright (c) Huawei Technologies Co., Ltd. 2025-2026. All rights reserved.
+# MindIE is licensed under Mulan PSL v2.
+# You can use this software according to the terms and conditions of the Mulan PSL v2.
+# You may obtain a copy of Mulan PSL v2 at:
+#         http://license.coscl.org.cn/MulanPSL2
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+# See the Mulan PSL v2 for more details.
+
+[package]
+name = "motor-rt"
+description = "Shared runtime: application lifecycle, config hot-reload, log collector, tracing facade and standby state (phase p4)"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[features]
+# A5/allowlist: the etcd transport is opt-in and lands in batch B (owner p4).
+default = []
+etcd = []
+
+[dependencies]
+# A2 edges for motor-rt. `motor-types` / `motor-protocol` are declared now and
+# consumed by the batch B transports (etcd checksum and api-client); keeping
+# the exact edge set avoids an allowlist edit when batch B lands.
+motor-types = { path = "../motor-types" }
+motor-protocol = { path = "../motor-protocol" }
+motor-config = { path = "../motor-config" }
+motor-log = { path = "../motor-log" }
+motor-sys = { path = "../motor-sys" }
+notify = "8"
+signal-hook = "0.3"
+tracing = "0.1"
+zmq = "0.10"
+# Batch B (io): CPython-repr checksums, API-key hashing, X.509 validation and
+# the HTTP/TLS transport. All of them are pure-Rust or already in the lock.
+getrandom = "0.2"
+base64 = "0.22"
+hex = "0.4"
+hmac = "0.12"
+pbkdf2 = "0.12"
+pkcs8 = { version = "0.10", features = ["encryption"] }
+rsa = { version = "0.9", features = ["sha2"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pemfile = "2"
+rustls-pki-types = "1"
+serde_json = "1"
+sha2 = "0.10"
+socket2 = "0.5"
+x509-parser = { version = "0.16", default-features = false }
+
+[dev-dependencies]
+# Integration tests drive the wire directly (one frame per line).
+zmq = "0.10"
+tempfile = "3"
+
+# A5/A39: the etcd transport is opt-in; its tests/examples must request it.
+[[test]]
+name = "etcd_checksum_parity"
+required-features = ["etcd"]
+
+[[test]]
+name = "etcd_lease_lock"
+required-features = ["etcd"]
+
+[[example]]
+name = "etcd_interop"
+required-features = ["etcd"]

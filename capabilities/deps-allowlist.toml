@@ -1,0 +1,422 @@
+## MindIE Motor dependency contract (A1/A2/A3/A5/A20/A39).
+##
+## Single machine-readable source of truth consumed by
+## `scripts/check_deps_dag.sh` (stages: structure / python-imports / cargo-exact /
+## features / reexports).
+## Editing a crate, an edge, a feature or a resolution is a plan change: PLAN.md
+## `## Constraints` (A2/A5/A39) must be updated in the same commit.
+##
+## `[allowed]` lists the **exact** internal edges of a production crate. The
+## `cargo-exact` stage compares it with `cargo metadata` in both directions:
+## a missing edge and an extra edge are both failures.
+##
+## `[[feature_gate]]` is the only registry of crate features. A feature must be
+## opt-in (`default = false`) and its owner phase must have delivered it.
+##
+## `[[reexport]]` registers a cross-crate `pub use` that is not an A2 direct edge.
+##
+## `[[python_import_resolution]]` records the p0 gap between the real Python import
+## graph (`capabilities/source-coverage.md` → target crate) and the target Rust DAG.
+## Each entry is an auditable promise: the edge disappears through symbol sinking,
+## a trait port, or a leaf-crate move by `resolve_by_phase` (owner = the crate that
+## closes it). It is not an extra A2 edge.
+
+schema = 1
+
+# ---------------------------------------------------------------------------
+# Packages: 18 production crates + 1 test-only harness (A1).
+# ---------------------------------------------------------------------------
+
+[packages."motor-types"]
+kind = "production"
+phase = "p2"
+
+[packages."motor-sys"]
+kind = "production"
+phase = "p4"
+
+[packages."motor-log"]
+kind = "production"
+phase = "p3"
+
+[packages."motor-protocol"]
+kind = "production"
+phase = "p2"
+
+[packages."motor-config"]
+kind = "production"
+phase = "p3"
+
+[packages."motor-rt"]
+kind = "production"
+phase = "p4"
+
+[packages."motor-api-client"]
+kind = "production"
+phase = "p4"
+
+[packages."mindie-workload-shm"]
+kind = "production"
+phase = "p5"
+
+[packages."motor-node-manager"]
+kind = "production"
+phase = "p6"
+
+[packages."motor-controller"]
+kind = "production"
+phase = "p8"
+
+[packages."motor-deployer"]
+kind = "production"
+phase = "p19"
+
+[packages."motor-coordinator-domain"]
+kind = "production"
+phase = "p11"
+
+[packages."motor-scheduler"]
+kind = "production"
+phase = "p12"
+
+[packages."motor-router"]
+kind = "production"
+phase = "p14"
+
+[packages."motor-metrics"]
+kind = "production"
+phase = "p16"
+
+[packages."motor-coordinator-api"]
+kind = "production"
+phase = "p17"
+
+[packages."kv-conductor"]
+kind = "production"
+phase = "p0"
+
+[packages."motor-conformance"]
+kind = "test-only"
+phase = "p0"
+
+# ---------------------------------------------------------------------------
+# Allowed internal edges (A2). Mindie-workload-shm and kv-conductor are leaves.
+# ---------------------------------------------------------------------------
+
+[allowed]
+"motor-types" = []
+"motor-sys" = []
+"motor-log" = ["motor-types"]
+"motor-protocol" = ["motor-types"]
+"motor-config" = ["motor-types", "motor-log"]
+"motor-rt" = ["motor-types", "motor-protocol", "motor-config", "motor-log", "motor-sys"]
+"motor-api-client" = ["motor-types", "motor-protocol", "motor-config", "motor-rt"]
+"mindie-workload-shm" = []
+"motor-node-manager" = [
+    "motor-rt",
+    "motor-config",
+    "motor-types",
+    "motor-protocol",
+    "motor-api-client",
+    "motor-sys",
+]
+"motor-controller" = [
+    "motor-rt",
+    "motor-config",
+    "motor-types",
+    "motor-protocol",
+    "motor-api-client",
+    "motor-sys",
+]
+"motor-deployer" = [
+    "motor-rt",
+    "motor-config",
+    "motor-types",
+    "motor-protocol",
+    "motor-api-client",
+    "motor-sys",
+]
+"motor-coordinator-domain" = ["motor-types", "motor-protocol", "motor-config"]
+"motor-scheduler" = [
+    "motor-coordinator-domain",
+    "mindie-workload-shm",
+    "motor-types",
+    "motor-protocol",
+    "motor-config",
+    "motor-rt",
+    "motor-api-client",
+]
+"motor-router" = ["motor-coordinator-domain", "motor-types", "motor-protocol", "motor-config", "motor-rt"]
+"motor-metrics" = ["motor-types", "motor-protocol", "motor-config", "motor-rt", "motor-api-client"]
+"motor-coordinator-api" = [
+    "motor-router",
+    "motor-metrics",
+    "motor-scheduler",
+    "motor-coordinator-domain",
+    "motor-types",
+    "motor-protocol",
+    "motor-config",
+    "motor-api-client",
+    "motor-rt",
+    "motor-sys",
+]
+"kv-conductor" = []
+# 76th revision (A2): test-only crates declare their edges too. p15 adds the
+# `dispatch_replay` dev-dep on motor-router; the other edges are the existing
+# conformance dev-deps (mindie-workload-shm is linux-only).
+"motor-conformance" = [
+    "mindie-workload-shm",
+    "motor-config",
+    "motor-coordinator-domain",
+    "motor-protocol",
+    "motor-router",
+    "motor-types",
+]
+
+# ---------------------------------------------------------------------------
+# Forbidden classes (structure stage).
+# A39: feature-gated intra-crate modules (`aux` p7, `k8s` p9, `tools`/`kafka`
+# p20) never create a new internal crate edge, so no feature edge is declared.
+# ---------------------------------------------------------------------------
+
+[banned]
+production_must_not_depend_on_conformance = true
+shm_must_have_zero_internal_deps = true
+
+# Component crates must never depend on each other (A2). They meet only through
+# motor-rt / motor-api-client / wire protocol.
+component_crates = [
+    "motor-node-manager",
+    "motor-controller",
+    "motor-deployer",
+    "kv-conductor",
+]
+
+# ---------------------------------------------------------------------------
+# Feature isolation (A5/A39). `--stage features` asserts that every feature a
+# workspace crate declares is registered here, is not part of `default`, and that
+# its owner phase has delivered it. Registering a feature for a crate that does
+# not exist yet is allowed; the owner-phase check only fires when the phase is due.
+# ---------------------------------------------------------------------------
+
+[[feature_gate]]
+crate = "motor-rt"
+feature = "etcd"
+owner_phase = "p4"
+default = false
+
+[[feature_gate]]
+crate = "motor-node-manager"
+feature = "aux"
+owner_phase = "p7"
+default = false
+
+[[feature_gate]]
+crate = "motor-controller"
+feature = "k8s"
+owner_phase = "p9"
+default = false
+
+# p12 blocking libzmq transports. Batch 1 declares the gate together with the
+# crate; `--stage features` requires the owner phase to have delivered it.
+[[feature_gate]]
+crate = "motor-scheduler"
+feature = "runtime"
+owner_phase = "p12"
+default = false
+
+[[feature_gate]]
+crate = "motor-router"
+feature = "obfuscation-sdk"
+owner_phase = "p14"
+default = false
+
+# A5 (21st revision, R21-7): opt-in negative-test switch for the default-closed
+# `obfuscation-sdk` path. The p14 gate runs a negative test that must fail with
+# the agreed message; it is never enabled in production builds.
+[[feature_gate]]
+crate = "motor-router"
+feature = "obfuscation-reject"
+owner_phase = "p14"
+default = false
+# A5 (21st revision, R21-7): negative-test-only switch. Its whole purpose is to
+# make `cargo test --features obfuscation-reject --test obfuscation_fail_closed`
+# exit non-zero with the agreed stderr text, so it gates no production module and
+# the generic feature-coverage loop must not run it as a positive test.
+gates_code = false
+reason = "negative-test switch: the p14 gate requires this feature to fail closed (PLAN §p14)"
+review_by_phase = "p14"
+
+# 67th revision (PLAN P): `tools` content belongs to p20 batch A; p19 only
+# defines it default-off. The owner phase gate therefore fires at p20.
+[[feature_gate]]
+crate = "motor-deployer"
+feature = "tools"
+owner_phase = "p20"
+default = false
+
+[[feature_gate]]
+crate = "motor-deployer"
+feature = "kafka"
+owner_phase = "p20"
+default = false
+
+# ---------------------------------------------------------------------------
+# `pub use` re-exports that would otherwise hide a missing direct edge (A2).
+# Every entry needs from/to + symbol + reason + owner + review_by_phase.
+# `--stage reexports` scans `crates/*/src/**/*.rs` and the two frozen Rust trees.
+# ---------------------------------------------------------------------------
+
+# [[reexport]]
+# from = "motor-types"
+# to = "motor-protocol"
+# symbol = "RequestInfo"
+# reason = "..."
+# owner = "motor-protocol"
+# review_by_phase = "p2"
+
+# ---------------------------------------------------------------------------
+# p0 Python-import resolutions: real source edges that the target DAG removes.
+# `from = "*"` matches every production crate.
+# ---------------------------------------------------------------------------
+
+[[python_import_resolution]]
+from = "*"
+to = "motor-log"
+reason = "`motor.common.logger` is the process-wide logging facade. In Rust every crate logs through the `tracing` facade (A30/A31); only motor-log's formatting/file-naming logic is a crate edge."
+resolution = "tracing facade; no crate edge"
+resolve_by_phase = "p3"
+owner = "motor-log"
+
+[[python_import_resolution]]
+from = "motor-config"
+to = "motor-rt"
+reason = "C1 cycle: config_runtime watches files through motor-rt::config_watch and config/coordinator decrypts through common/http/key_encryption."
+resolution = "p4: values are pushed into motor-config; rt -> config stays one-way"
+resolve_by_phase = "p4"
+owner = "motor-config"
+
+[[python_import_resolution]]
+from = "motor-log"
+to = "motor-config"
+reason = "C1 cycle: `reconfigure_logging` consumes the LoggingConfig DTO defined in motor-config."
+resolution = "p3: the log-config DTO moves to motor-log/motor-types; config passes it in"
+resolve_by_phase = "p3"
+owner = "motor-log"
+
+[[python_import_resolution]]
+from = "motor-log"
+to = "motor-rt"
+reason = "C1 cycle: logger.py reaches into common/logger/log_collector which belongs to motor-rt."
+resolution = "p4: log_collector calls the motor-log formatter; rt -> log only"
+resolve_by_phase = "p4"
+owner = "motor-log"
+
+[[python_import_resolution]]
+from = "motor-coordinator-domain"
+to = "motor-scheduler"
+reason = "C5: TokenizerManager, adapt_context_budget and kv-cache-affinity helpers currently live in scheduler and are used by domain."
+resolution = "p12: the helpers sink into motor-coordinator-domain"
+resolve_by_phase = "p12"
+owner = "motor-coordinator-domain"
+
+[[python_import_resolution]]
+from = "motor-router"
+to = "motor-scheduler"
+reason = "C5: render/tokenization_service.py and router/dispatch.py use the scheduler-owned tokenizer/kv-cache-affinity helpers."
+resolution = "p12: call the sunk domain implementation; router never depends on scheduler"
+resolve_by_phase = "p12"
+owner = "motor-router"
+
+[[python_import_resolution]]
+from = "motor-scheduler"
+to = "motor-metrics"
+reason = "C6: agent-hint/scheduler metrics import Metric/MetricType from coordinator.metrics."
+resolution = "p2/p16: Metric/MetricType sink to motor-types; scheduler uses those"
+resolve_by_phase = "p16"
+owner = "motor-types"
+
+[[python_import_resolution]]
+from = "motor-metrics"
+to = "motor-coordinator-domain"
+reason = "metrics_collector reads the role-SHM master probe owned by the domain layer."
+resolution = "p16: expose the probe through a trait port or a motor-types value"
+resolve_by_phase = "p16"
+owner = "motor-metrics"
+
+[[python_import_resolution]]
+from = "motor-coordinator-domain"
+to = "motor-api-client"
+reason = "domain/block_offset_translator.py and instance_manager.py call ConductorApiClient directly."
+resolution = "p11/p17: domain defines a port; motor-coordinator-api injects the HTTP implementation"
+resolve_by_phase = "p11"
+owner = "motor-coordinator-domain"
+
+[[python_import_resolution]]
+from = "motor-coordinator-domain"
+to = "motor-coordinator-api"
+reason = "Coordinator model package re-exports and precision reporting are composed in the service crate."
+resolution = "p17: the re-export layer lives in motor-coordinator-api; domain imports defining modules"
+resolve_by_phase = "p17"
+owner = "motor-coordinator-api"
+
+[[python_import_resolution]]
+from = "motor-router"
+to = "motor-coordinator-api"
+reason = "Router imports the `motor.coordinator.models` re-export package, not a defining module."
+resolution = "p17: router imports request/response models from their defining crates"
+resolve_by_phase = "p17"
+owner = "motor-router"
+
+[[python_import_resolution]]
+from = "motor-api-client"
+to = "motor-controller"
+reason = "controller api client lazily imports controller/fault_tolerance/k8s/k8s_client for coordinator pod discovery."
+resolution = "p9: the k8s client (or a discovery port) moves into motor-api-client"
+resolve_by_phase = "p9"
+owner = "motor-api-client"
+
+[[python_import_resolution]]
+from = "motor-api-client"
+to = "motor-coordinator-domain"
+reason = "coordinator api client imports the role-SHM master probe helper."
+resolution = "p11/p17: the probe helper moves to a shared leaf or exposes a port"
+resolve_by_phase = "p11"
+owner = "motor-api-client"
+
+[[python_import_resolution]]
+from = "motor-types"
+to = "motor-controller"
+reason = "C2: common/resources/instance.py calls controller Observability().add_alarm."
+resolution = "p2/p8: motor-types defines the AlarmSink trait; controller injects the implementation"
+resolve_by_phase = "p8"
+owner = "motor-types"
+
+[[python_import_resolution]]
+from = "motor-coordinator-domain"
+to = "motor-router"
+reason = "`coordinator/models/request.py` (p11 RequestInfo) references `render.models.TokenizedRequest`."
+resolution = "p14: the shared request DTO moves down to motor-types or motor-coordinator-domain"
+resolve_by_phase = "p14"
+owner = "motor-coordinator-domain"
+
+[[python_import_resolution]]
+from = "motor-coordinator-domain"
+to = "motor-rt"
+reason = "`coordinator/models/request.py` imports the tracer facade (`TraceObj`) that is delivered with motor-rt."
+resolution = "tracing facade; domain carries only a trace id value"
+resolve_by_phase = "p11"
+owner = "motor-coordinator-domain"
+
+[[python_import_resolution]]
+from = "motor-types"
+to = "motor-rt"
+reason = "common/resources/instance.py imports an alarm event type that lives in common/alarm (motor-rt)."
+resolution = "p2/p4: alarm event values move to motor-types; the sink implementation stays in motor-rt"
+resolve_by_phase = "p4"
+owner = "motor-types"
+
+# ---------------------------------------------------------------------------
+# Skip baseline (A12 item 9) is frozen in fixtures/skip-baseline.json.
+# ---------------------------------------------------------------------------
+

@@ -1,0 +1,855 @@
+{
+  "schema": 1,
+  "python_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "weighted_tokens": [
+    {
+      "match": {
+        "npu_blocks": 2,
+        "cpu_blocks": 1,
+        "disk_blocks": 0,
+        "matched_tokens": 99
+      },
+      "block_size": 0,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 99
+    },
+    {
+      "match": {
+        "npu_blocks": 2,
+        "cpu_blocks": 1,
+        "disk_blocks": 0,
+        "matched_tokens": 99
+      },
+      "block_size": 0,
+      "w_npu": 1.0,
+      "w_cpu": 0.5,
+      "w_disk": 0.25,
+      "expected": 99
+    },
+    {
+      "match": {
+        "npu_blocks": 2,
+        "cpu_blocks": 1,
+        "disk_blocks": 0,
+        "matched_tokens": 99
+      },
+      "block_size": 1,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 3
+    },
+    {
+      "match": {
+        "npu_blocks": 2,
+        "cpu_blocks": 1,
+        "disk_blocks": 0,
+        "matched_tokens": 99
+      },
+      "block_size": 1,
+      "w_npu": 1.0,
+      "w_cpu": 0.5,
+      "w_disk": 0.25,
+      "expected": 2
+    },
+    {
+      "match": {
+        "npu_blocks": 2,
+        "cpu_blocks": 1,
+        "disk_blocks": 0,
+        "matched_tokens": 99
+      },
+      "block_size": 16,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 48
+    },
+    {
+      "match": {
+        "npu_blocks": 2,
+        "cpu_blocks": 1,
+        "disk_blocks": 0,
+        "matched_tokens": 99
+      },
+      "block_size": 16,
+      "w_npu": 1.0,
+      "w_cpu": 0.5,
+      "w_disk": 0.25,
+      "expected": 40
+    },
+    {
+      "match": {
+        "npu_blocks": 0,
+        "cpu_blocks": 3,
+        "disk_blocks": 2,
+        "matched_tokens": 5
+      },
+      "block_size": 0,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 5
+    },
+    {
+      "match": {
+        "npu_blocks": 0,
+        "cpu_blocks": 3,
+        "disk_blocks": 2,
+        "matched_tokens": 5
+      },
+      "block_size": 0,
+      "w_npu": 1.0,
+      "w_cpu": 0.5,
+      "w_disk": 0.25,
+      "expected": 5
+    },
+    {
+      "match": {
+        "npu_blocks": 0,
+        "cpu_blocks": 3,
+        "disk_blocks": 2,
+        "matched_tokens": 5
+      },
+      "block_size": 1,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 3
+    },
+    {
+      "match": {
+        "npu_blocks": 0,
+        "cpu_blocks": 3,
+        "disk_blocks": 2,
+        "matched_tokens": 5
+      },
+      "block_size": 1,
+      "w_npu": 1.0,
+      "w_cpu": 0.5,
+      "w_disk": 0.25,
+      "expected": 2
+    },
+    {
+      "match": {
+        "npu_blocks": 0,
+        "cpu_blocks": 3,
+        "disk_blocks": 2,
+        "matched_tokens": 5
+      },
+      "block_size": 16,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 48
+    },
+    {
+      "match": {
+        "npu_blocks": 0,
+        "cpu_blocks": 3,
+        "disk_blocks": 2,
+        "matched_tokens": 5
+      },
+      "block_size": 16,
+      "w_npu": 1.0,
+      "w_cpu": 0.5,
+      "w_disk": 0.25,
+      "expected": 32
+    },
+    {
+      "match": {
+        "npu_blocks": 5,
+        "cpu_blocks": null,
+        "disk_blocks": null,
+        "matched_tokens": 0
+      },
+      "block_size": 0,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 0
+    },
+    {
+      "match": {
+        "npu_blocks": 5,
+        "cpu_blocks": null,
+        "disk_blocks": null,
+        "matched_tokens": 0
+      },
+      "block_size": 0,
+      "w_npu": 1.0,
+      "w_cpu": 0.5,
+      "w_disk": 0.25,
+      "expected": 0
+    },
+    {
+      "match": {
+        "npu_blocks": 5,
+        "cpu_blocks": null,
+        "disk_blocks": null,
+        "matched_tokens": 0
+      },
+      "block_size": 1,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 5
+    },
+    {
+      "match": {
+        "npu_blocks": 5,
+        "cpu_blocks": null,
+        "disk_blocks": null,
+        "matched_tokens": 0
+      },
+      "block_size": 1,
+      "w_npu": 1.0,
+      "w_cpu": 0.5,
+      "w_disk": 0.25,
+      "expected": 5
+    },
+    {
+      "match": {
+        "npu_blocks": 5,
+        "cpu_blocks": null,
+        "disk_blocks": null,
+        "matched_tokens": 0
+      },
+      "block_size": 16,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 80
+    },
+    {
+      "match": {
+        "npu_blocks": 5,
+        "cpu_blocks": null,
+        "disk_blocks": null,
+        "matched_tokens": 0
+      },
+      "block_size": 16,
+      "w_npu": 1.0,
+      "w_cpu": 0.5,
+      "w_disk": 0.25,
+      "expected": 80
+    },
+    {
+      "match": {
+        "npu_end": 3,
+        "cpu_end": 1,
+        "matched_tokens": 7
+      },
+      "block_size": 0,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 7
+    },
+    {
+      "match": {
+        "npu_end": 3,
+        "cpu_end": 1,
+        "matched_tokens": 7
+      },
+      "block_size": 0,
+      "w_npu": 1.0,
+      "w_cpu": 0.5,
+      "w_disk": 0.25,
+      "expected": 7
+    },
+    {
+      "match": {
+        "npu_end": 3,
+        "cpu_end": 1,
+        "matched_tokens": 7
+      },
+      "block_size": 1,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 7
+    },
+    {
+      "match": {
+        "npu_end": 3,
+        "cpu_end": 1,
+        "matched_tokens": 7
+      },
+      "block_size": 1,
+      "w_npu": 1.0,
+      "w_cpu": 0.5,
+      "w_disk": 0.25,
+      "expected": 7
+    },
+    {
+      "match": {
+        "npu_end": 3,
+        "cpu_end": 1,
+        "matched_tokens": 7
+      },
+      "block_size": 16,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 7
+    },
+    {
+      "match": {
+        "npu_end": 3,
+        "cpu_end": 1,
+        "matched_tokens": 7
+      },
+      "block_size": 16,
+      "w_npu": 1.0,
+      "w_cpu": 0.5,
+      "w_disk": 0.25,
+      "expected": 7
+    },
+    {
+      "match": {
+        "matched_tokens": 11
+      },
+      "block_size": 0,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 11
+    },
+    {
+      "match": {
+        "matched_tokens": 11
+      },
+      "block_size": 0,
+      "w_npu": 1.0,
+      "w_cpu": 0.5,
+      "w_disk": 0.25,
+      "expected": 11
+    },
+    {
+      "match": {
+        "matched_tokens": 11
+      },
+      "block_size": 1,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 11
+    },
+    {
+      "match": {
+        "matched_tokens": 11
+      },
+      "block_size": 1,
+      "w_npu": 1.0,
+      "w_cpu": 0.5,
+      "w_disk": 0.25,
+      "expected": 11
+    },
+    {
+      "match": {
+        "matched_tokens": 11
+      },
+      "block_size": 16,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 11
+    },
+    {
+      "match": {
+        "matched_tokens": 11
+      },
+      "block_size": 16,
+      "w_npu": 1.0,
+      "w_cpu": 0.5,
+      "w_disk": 0.25,
+      "expected": 11
+    },
+    {
+      "match": 0,
+      "block_size": 16,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 0
+    },
+    {
+      "match": 7,
+      "block_size": 16,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 7
+    },
+    {
+      "match": 123,
+      "block_size": 16,
+      "w_npu": 1.0,
+      "w_cpu": 1.0,
+      "w_disk": 0.0,
+      "expected": 123
+    }
+  ],
+  "tier_hits": [
+    {
+      "match": {
+        "npu_blocks": 2,
+        "cpu_blocks": 1,
+        "disk_blocks": 0,
+        "matched_tokens": 99
+      },
+      "block_size": 0,
+      "expected": null
+    },
+    {
+      "match": {
+        "npu_blocks": 2,
+        "cpu_blocks": 1,
+        "disk_blocks": 0,
+        "matched_tokens": 99
+      },
+      "block_size": 16,
+      "expected": [
+        32,
+        16,
+        0
+      ]
+    },
+    {
+      "match": {
+        "npu_blocks": 0,
+        "cpu_blocks": 3,
+        "disk_blocks": 2,
+        "matched_tokens": 5
+      },
+      "block_size": 0,
+      "expected": null
+    },
+    {
+      "match": {
+        "npu_blocks": 0,
+        "cpu_blocks": 3,
+        "disk_blocks": 2,
+        "matched_tokens": 5
+      },
+      "block_size": 16,
+      "expected": [
+        0,
+        48,
+        32
+      ]
+    },
+    {
+      "match": {
+        "npu_blocks": 5,
+        "cpu_blocks": null,
+        "disk_blocks": null,
+        "matched_tokens": 0
+      },
+      "block_size": 0,
+      "expected": null
+    },
+    {
+      "match": {
+        "npu_blocks": 5,
+        "cpu_blocks": null,
+        "disk_blocks": null,
+        "matched_tokens": 0
+      },
+      "block_size": 16,
+      "expected": [
+        80,
+        0,
+        0
+      ]
+    },
+    {
+      "match": {
+        "npu_end": 3,
+        "cpu_end": 1,
+        "matched_tokens": 7
+      },
+      "block_size": 0,
+      "expected": null
+    },
+    {
+      "match": {
+        "npu_end": 3,
+        "cpu_end": 1,
+        "matched_tokens": 7
+      },
+      "block_size": 16,
+      "expected": [
+        48,
+        16,
+        0
+      ]
+    },
+    {
+      "match": {
+        "matched_tokens": 11
+      },
+      "block_size": 0,
+      "expected": null
+    },
+    {
+      "match": {
+        "matched_tokens": 11
+      },
+      "block_size": 16,
+      "expected": null
+    }
+  ],
+  "folded": [
+    {
+      "dp": {
+        "0": 3,
+        "1": 9,
+        "2": 4
+      },
+      "endpoint_id": 0,
+      "fold": false,
+      "expected_raw": 3,
+      "expected_rank": null
+    },
+    {
+      "dp": {
+        "0": 3,
+        "1": 9,
+        "2": 4
+      },
+      "endpoint_id": 0,
+      "fold": true,
+      "expected_raw": 9,
+      "expected_rank": 1
+    },
+    {
+      "dp": {
+        "0": 3,
+        "1": 9,
+        "2": 4
+      },
+      "endpoint_id": 5,
+      "fold": false,
+      "expected_raw": 0,
+      "expected_rank": null
+    },
+    {
+      "dp": {
+        "0": 3,
+        "1": 9,
+        "2": 4
+      },
+      "endpoint_id": 5,
+      "fold": true,
+      "expected_raw": 9,
+      "expected_rank": 1
+    },
+    {
+      "dp": {
+        "0": 0,
+        "1": 0
+      },
+      "endpoint_id": 0,
+      "fold": false,
+      "expected_raw": 0,
+      "expected_rank": null
+    },
+    {
+      "dp": {
+        "0": 0,
+        "1": 0
+      },
+      "endpoint_id": 0,
+      "fold": true,
+      "expected_raw": 0,
+      "expected_rank": null
+    },
+    {
+      "dp": {
+        "0": 0,
+        "1": 0
+      },
+      "endpoint_id": 5,
+      "fold": false,
+      "expected_raw": 0,
+      "expected_rank": null
+    },
+    {
+      "dp": {
+        "0": 0,
+        "1": 0
+      },
+      "endpoint_id": 5,
+      "fold": true,
+      "expected_raw": 0,
+      "expected_rank": null
+    },
+    {
+      "dp": {
+        "0": {
+          "npu_blocks": 1,
+          "matched_tokens": 0
+        },
+        "1": {
+          "npu_blocks": 3,
+          "matched_tokens": 0
+        }
+      },
+      "endpoint_id": 0,
+      "fold": false,
+      "expected_raw": {
+        "npu_blocks": 1,
+        "matched_tokens": 0
+      },
+      "expected_rank": null
+    },
+    {
+      "dp": {
+        "0": {
+          "npu_blocks": 1,
+          "matched_tokens": 0
+        },
+        "1": {
+          "npu_blocks": 3,
+          "matched_tokens": 0
+        }
+      },
+      "endpoint_id": 0,
+      "fold": true,
+      "expected_raw": {
+        "npu_blocks": 3,
+        "matched_tokens": 0
+      },
+      "expected_rank": 1
+    },
+    {
+      "dp": {
+        "0": {
+          "npu_blocks": 1,
+          "matched_tokens": 0
+        },
+        "1": {
+          "npu_blocks": 3,
+          "matched_tokens": 0
+        }
+      },
+      "endpoint_id": 5,
+      "fold": false,
+      "expected_raw": 0,
+      "expected_rank": null
+    },
+    {
+      "dp": {
+        "0": {
+          "npu_blocks": 1,
+          "matched_tokens": 0
+        },
+        "1": {
+          "npu_blocks": 3,
+          "matched_tokens": 0
+        }
+      },
+      "endpoint_id": 5,
+      "fold": true,
+      "expected_raw": {
+        "npu_blocks": 3,
+        "matched_tokens": 0
+      },
+      "expected_rank": 1
+    },
+    {
+      "dp": {
+        "5": 2
+      },
+      "endpoint_id": 0,
+      "fold": false,
+      "expected_raw": 0,
+      "expected_rank": null
+    },
+    {
+      "dp": {
+        "5": 2
+      },
+      "endpoint_id": 0,
+      "fold": true,
+      "expected_raw": 2,
+      "expected_rank": 5
+    },
+    {
+      "dp": {
+        "5": 2
+      },
+      "endpoint_id": 5,
+      "fold": false,
+      "expected_raw": 2,
+      "expected_rank": null
+    },
+    {
+      "dp": {
+        "5": 2
+      },
+      "endpoint_id": 5,
+      "fold": true,
+      "expected_raw": 2,
+      "expected_rank": 5
+    }
+  ],
+  "hit_rates": [
+    {
+      "threshold": 0.0,
+      "isl": 10,
+      "matched": [
+        5
+      ],
+      "below": false
+    },
+    {
+      "threshold": 0.0,
+      "isl": 10,
+      "matched": [
+        10
+      ],
+      "below": false
+    },
+    {
+      "threshold": 0.0,
+      "isl": 10,
+      "matched": [
+        0
+      ],
+      "below": false
+    },
+    {
+      "threshold": 0.0,
+      "isl": 0,
+      "matched": [
+        3
+      ],
+      "below": false
+    },
+    {
+      "threshold": 0.0,
+      "isl": 10,
+      "matched": [],
+      "below": false
+    },
+    {
+      "threshold": 0.25,
+      "isl": 10,
+      "matched": [
+        5
+      ],
+      "below": false
+    },
+    {
+      "threshold": 0.25,
+      "isl": 10,
+      "matched": [
+        10
+      ],
+      "below": false
+    },
+    {
+      "threshold": 0.25,
+      "isl": 10,
+      "matched": [
+        0
+      ],
+      "below": true
+    },
+    {
+      "threshold": 0.25,
+      "isl": 0,
+      "matched": [
+        3
+      ],
+      "below": true
+    },
+    {
+      "threshold": 0.25,
+      "isl": 10,
+      "matched": [],
+      "below": true
+    },
+    {
+      "threshold": 0.5,
+      "isl": 10,
+      "matched": [
+        5
+      ],
+      "below": true
+    },
+    {
+      "threshold": 0.5,
+      "isl": 10,
+      "matched": [
+        10
+      ],
+      "below": false
+    },
+    {
+      "threshold": 0.5,
+      "isl": 10,
+      "matched": [
+        0
+      ],
+      "below": true
+    },
+    {
+      "threshold": 0.5,
+      "isl": 0,
+      "matched": [
+        3
+      ],
+      "below": true
+    },
+    {
+      "threshold": 0.5,
+      "isl": 10,
+      "matched": [],
+      "below": true
+    },
+    {
+      "threshold": 1.0,
+      "isl": 10,
+      "matched": [
+        5
+      ],
+      "below": true
+    },
+    {
+      "threshold": 1.0,
+      "isl": 10,
+      "matched": [
+        10
+      ],
+      "below": true
+    },
+    {
+      "threshold": 1.0,
+      "isl": 10,
+      "matched": [
+        0
+      ],
+      "below": true
+    },
+    {
+      "threshold": 1.0,
+      "isl": 0,
+      "matched": [
+        3
+      ],
+      "below": true
+    },
+    {
+      "threshold": 1.0,
+      "isl": 10,
+      "matched": [],
+      "below": true
+    }
+  ]
+}

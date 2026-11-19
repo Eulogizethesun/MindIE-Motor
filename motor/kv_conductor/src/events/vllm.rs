@@ -174,12 +174,21 @@ impl<'de> Deserialize<'de> for VllmEventMap {
                 while let Some(key) = map.next_key::<String>()? {
                     let value: rmpv::Value = map.next_value()?;
                     if key == "type" {
-                        event_type = value.as_str().map(|s| s.to_string());
+                        let parsed = value.as_str().map(|s| s.to_string());
+                        event_type = Some(parsed.ok_or_else(|| {
+                            serde::de::Error::custom(format!(
+                                "event map field `type` has unexpected type {}",
+                                rmpv_type_name(&value)
+                            ))
+                        })?);
                     } else {
                         fields.push((key, value));
                     }
                 }
-                let event_type = event_type.unwrap_or_default();
+                // msgspec's tagged union always carries the `type` tag; a map
+                // without it cannot be dispatched and must not decode silently.
+                let event_type = event_type
+                    .ok_or_else(|| <A::Error as serde::de::Error>::missing_field("type"))?;
                 parse_vllm_event_map(event_type, &fields).map_err(serde::de::Error::custom)
             }
         }
@@ -227,9 +236,30 @@ fn flex_hashes_from_rmpv(v: &rmpv::Value) -> Option<Vec<FlexHash>> {
         .map(|arr| arr.iter().filter_map(flex_hash_from_rmpv).collect())
 }
 
+/// Strict variant for the tagged-map form: every array element must convert.
+/// msgspec decodes `list[BlockHash]` element-wise and rejects a bad element;
+/// filtering it out would silently shorten `block_hashes`.
+fn flex_hashes_from_rmpv_strict(v: &rmpv::Value) -> Option<Vec<FlexHash>> {
+    let arr = v.as_array()?;
+    let mut out = Vec::with_capacity(arr.len());
+    for item in arr {
+        out.push(flex_hash_from_rmpv(item)?);
+    }
+    Some(out)
+}
+
 fn i64_vec_from_rmpv(v: &rmpv::Value) -> Option<Vec<i64>> {
     v.as_array()
         .map(|arr| arr.iter().filter_map(|v| v.as_i64()).collect())
+}
+
+/// Strict variant for the tagged-map form (all `token_ids` must be integers).
+fn i64_vec_from_rmpv_strict(v: &rmpv::Value) -> Option<Vec<i64>> {
+    v.as_array()?.iter().map(|item| item.as_i64()).collect()
+}
+
+fn string_from_rmpv(v: &rmpv::Value) -> Option<String> {
+    v.as_str().map(str::to_string)
 }
 
 fn u32_from_rmpv(v: &rmpv::Value) -> Option<u32> {
@@ -251,26 +281,43 @@ fn rmpv_type_name(v: &rmpv::Value) -> &'static str {
     }
 }
 
-/// Like `get(name).and_then(convert)`, but logs when the key is present and
-/// the value cannot be converted — distinguishing omit-defaults from a wire
-/// shape mismatch that would otherwise silently drop the event.
-fn map_field_or_warn<T>(
+/// Like `get(name).and_then(convert)`, but strict for the tagged-map wire form.
+///
+/// A missing or `nil` value means "field omitted" (msgspec `omit_defaults` /
+/// `Optional[...] = None`). A **present** value that does not match the
+/// declared type is an error: msgspec's typed decode rejects it, and silently
+/// treating it as omitted would ingest a partially-populated event.
+fn map_field<T>(
     fields: &[(String, rmpv::Value)],
     name: &str,
     convert: impl Fn(&rmpv::Value) -> Option<T>,
-) -> Option<T> {
-    let (_, value) = fields.iter().find(|(k, _)| k == name)?;
-    match convert(value) {
-        Some(ok) => Some(ok),
-        None => {
-            tracing::warn!(
-                field = name,
-                value_type = rmpv_type_name(value),
-                "vllm map field present but not convertible; treating as omitted"
-            );
-            None
-        }
+) -> Result<Option<T>, String> {
+    let Some((_, value)) = fields.iter().find(|(k, _)| k == name) else {
+        return Ok(None);
+    };
+    if value.is_nil() {
+        return Ok(None);
     }
+    convert(value)
+        .map(Some)
+        .ok_or_else(|| format!("field {name} has unexpected type {}", rmpv_type_name(value)))
+}
+
+/// Like [`map_field`] for a field msgspec declares as required: a missing or
+/// `nil` value is a decode error, not "omitted".
+fn required_map_field<T>(
+    fields: &[(String, rmpv::Value)],
+    name: &str,
+    convert: impl Fn(&rmpv::Value) -> Option<T>,
+) -> Result<T, String> {
+    let Some((_, value)) = fields.iter().find(|(k, _)| k == name) else {
+        return Err(format!("missing required field {name}"));
+    };
+    if value.is_nil() {
+        return Err(format!("required field {name} is null"));
+    }
+    convert(value)
+        .ok_or_else(|| format!("field {name} has unexpected type {}", rmpv_type_name(value)))
 }
 
 // ---------------------------------------------------------------------------
@@ -451,27 +498,23 @@ fn parse_vllm_event_map(
     event_type: String,
     fields: &[(String, rmpv::Value)],
 ) -> Result<VllmEventMap, String> {
-    let get = |name: &str| -> Option<&rmpv::Value> {
-        fields.iter().find(|(k, _)| k == name).map(|(_, v)| v)
-    };
-
     match event_type.as_str() {
         "BlockStored" => {
-            // Known fields that gate ingestion: warn on present-but-bad types
-            // so wire-format drift is visible (missing keys stay silent /
-            // omit_defaults).
-            let block_hashes = map_field_or_warn(fields, "block_hashes", flex_hashes_from_rmpv);
-            let parent_block_hash = get("parent_block_hash").and_then(flex_hash_from_rmpv);
-            let token_ids = map_field_or_warn(fields, "token_ids", i64_vec_from_rmpv);
-            let block_size = map_field_or_warn(fields, "block_size", u32_from_rmpv);
-            let medium = get("medium").and_then(|v| v.as_str().map(|s| s.to_string()));
-            let group_idx = get("group_idx").and_then(u32_from_rmpv);
-            let kv_cache_spec_kind =
-                get("kv_cache_spec_kind").and_then(|v| v.as_str().map(|s| s.to_string()));
+            // Known fields that gate ingestion: a present-but-wrong-typed
+            // value is a wire-format error (msgspec typed decode), while a
+            // missing key stays silent / omit_defaults.
+            let block_hashes =
+                required_map_field(fields, "block_hashes", flex_hashes_from_rmpv_strict)?;
+            let parent_block_hash = map_field(fields, "parent_block_hash", flex_hash_from_rmpv)?;
+            let token_ids = map_field(fields, "token_ids", i64_vec_from_rmpv_strict)?;
+            let block_size = map_field(fields, "block_size", u32_from_rmpv)?;
+            let medium = map_field(fields, "medium", string_from_rmpv)?;
+            let group_idx = map_field(fields, "group_idx", u32_from_rmpv)?;
+            let kv_cache_spec_kind = map_field(fields, "kv_cache_spec_kind", string_from_rmpv)?;
 
             Ok(VllmEventMap {
                 event_type,
-                block_hashes,
+                block_hashes: Some(block_hashes),
                 parent_block_hash,
                 token_ids,
                 block_size,
@@ -484,13 +527,14 @@ fn parse_vllm_event_map(
             })
         }
         "BlockRemoved" => {
-            let block_hashes = map_field_or_warn(fields, "block_hashes", flex_hashes_from_rmpv);
-            let medium = get("medium").and_then(|v| v.as_str().map(|s| s.to_string()));
-            let group_idx = get("group_idx").and_then(u32_from_rmpv);
+            let block_hashes =
+                required_map_field(fields, "block_hashes", flex_hashes_from_rmpv_strict)?;
+            let medium = map_field(fields, "medium", string_from_rmpv)?;
+            let group_idx = map_field(fields, "group_idx", u32_from_rmpv)?;
 
             Ok(VllmEventMap::with_removed(
                 event_type,
-                block_hashes,
+                Some(block_hashes),
                 medium,
                 group_idx,
             ))
@@ -685,6 +729,98 @@ pub(crate) fn parse_vllm_batch(payload: &[u8]) -> Option<(Vec<VllmEvent>, u32)> 
         }
     }
     None
+}
+
+// ---------------------------------------------------------------------------
+// Public golden-fixture view (p7 `vllm_event_map_golden`)
+// ---------------------------------------------------------------------------
+
+/// Public decoded batch used by the p7 msgspec-equivalence fixture.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct DecodedVllmBatch {
+    /// Data-parallel rank carried by the batch (0 when omitted).
+    pub dp_rank: u32,
+    /// Normalized events in wire order.
+    pub events: Vec<DecodedVllmEvent>,
+}
+
+/// Public normalized vLLM event (mirrors [`VllmEvent`] with owned fields).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum DecodedVllmEvent {
+    /// `BlockStored`.
+    BlockStored {
+        /// Engine block hashes.
+        block_hashes: Vec<u64>,
+        /// Parent block hash.
+        parent_block_hash: Option<u64>,
+        /// Tokens in the block chain.
+        token_ids: Vec<i64>,
+        /// Engine block size (0 when omitted).
+        block_size: u32,
+        /// Storage medium.
+        medium: Option<String>,
+        /// Attention group index.
+        group_idx: Option<u32>,
+    },
+    /// `BlockRemoved`.
+    BlockRemoved {
+        /// Engine block hashes.
+        block_hashes: Vec<u64>,
+        /// Storage medium.
+        medium: Option<String>,
+        /// Attention group index.
+        group_idx: Option<u32>,
+    },
+    /// `AllBlocksCleared`.
+    AllBlocksCleared,
+    /// Unknown/filtered event.
+    Ignored,
+}
+
+fn decode_event(event: &VllmEvent) -> DecodedVllmEvent {
+    match event {
+        VllmEvent::BlockStored {
+            block_hashes,
+            parent_block_hash,
+            token_ids,
+            block_size,
+            medium,
+            group_idx,
+        } => DecodedVllmEvent::BlockStored {
+            block_hashes: block_hashes.clone(),
+            parent_block_hash: *parent_block_hash,
+            token_ids: token_ids.clone(),
+            block_size: *block_size,
+            medium: medium.clone(),
+            group_idx: *group_idx,
+        },
+        VllmEvent::BlockRemoved {
+            block_hashes,
+            medium,
+            group_idx,
+        } => DecodedVllmEvent::BlockRemoved {
+            block_hashes: block_hashes.clone(),
+            medium: medium.clone(),
+            group_idx: *group_idx,
+        },
+        VllmEvent::AllBlocksCleared => DecodedVllmEvent::AllBlocksCleared,
+        VllmEvent::Ignored => DecodedVllmEvent::Ignored,
+    }
+}
+
+/// Decode one `KVEventBatch` payload into the public normalized view.
+///
+/// Returns `None` for the same wire errors [`parse_vllm_batch`] rejects
+/// (wrong-typed fields, missing `type` tag, malformed batch), so the p7
+/// fixture can assert msgspec-equivalent strictness.
+#[must_use]
+pub fn decode_vllm_event_batch(payload: &[u8]) -> Option<DecodedVllmBatch> {
+    let (events, dp_rank) = parse_vllm_batch(payload)?;
+    Some(DecodedVllmBatch {
+        dp_rank,
+        events: events.iter().map(decode_event).collect(),
+    })
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,114 @@
+name: Rust CI
+
+on:
+  workflow_call:
+    inputs:
+      CP_DOCKER_IMG:
+        required: true
+        type: string
+      pr_id:
+        required: true
+        type: string
+      runs_on_arch:
+        required: true
+        type: string
+
+jobs:
+  JOB_Rust_CI:
+    name: Rust_CI
+    select: selected_by_default
+    needs: [ ]
+    runs-on: [ self-hosted, ipv4, x86, cpu=32 ]
+    container:
+      image: ${{ inputs.CP_DOCKER_IMG }}
+    steps:
+      - name: Checkout repository with pre merge
+        uses: checkout
+        with:
+          fetch-depth: 0
+          repository: ${{atomgit.repositoryurl}}
+          ref: refs/merge-requests/${{ inputs.pr_id }}/merge
+
+      - name: Execute_rust_ci
+        run: |-
+          set -euo pipefail
+          WORKSPACE=${{atomgit.workspace}}
+          python_3rdparty_path=/usr/local/python3.12.13/lib/python3.12/site-packages
+          export PYTHONPATH=${python_3rdparty_path}:$PYTHONPATH
+          export PATH=/usr/local/python3.12.13/bin:$PATH
+
+          cd "${WORKSPACE}"
+          source ./scripts/ensure_rust.sh
+          motor_source_cargo_env || true
+          rustc --version
+          cargo --version
+
+          # required gate: fmt / clippy -D warnings / test --locked / header / deps DAG
+          bash scripts/rust_ci.sh
+
+      - name: Execute_p0_package_exact
+        run: |-
+          set -euo pipefail
+          WORKSPACE=${{atomgit.workspace}}
+          python_3rdparty_path=/usr/local/python3.12.13/lib/python3.12/site-packages
+          export PYTHONPATH=${python_3rdparty_path}:$PYTHONPATH
+          export PATH=/usr/local/python3.12.13/bin:$PATH
+
+          cd "${WORKSPACE}"
+          source ./scripts/ensure_rust.sh
+          motor_source_cargo_env || true
+          # PLAN p0 G1 -- p0-only assertion, deliberately kept out of the shared
+          # scripts/rust_ci.sh (A40): the workspace must be exactly these three
+          # packages while p0 is the only delivered phase.
+          python3 -I -c 'import json,subprocess,sys; d=json.loads(subprocess.check_output(["cargo","metadata","--format-version","1","--no-deps"])); n=sorted(p["name"] for p in d["packages"]); sys.exit(0 if n==["kv-conductor","mindie-workload-shm","motor-conformance"] else (print(n),1)[1])'
+          git ls-files --error-unmatch Cargo.lock >/dev/null
+          echo "[OK] p0 G1: workspace is exactly kv-conductor, mindie-workload-shm, motor-conformance"
+
+      - name: Execute_acceptance_selftest
+        run: |-
+          set -euo pipefail
+          WORKSPACE=${{atomgit.workspace}}
+          python_3rdparty_path=/usr/local/python3.12.13/lib/python3.12/site-packages
+          export PYTHONPATH=${python_3rdparty_path}:$PYTHONPATH
+          export PATH=/usr/local/python3.12.13/bin:$PATH
+
+          cd "${WORKSPACE}"
+          source ./scripts/ensure_rust.sh
+          motor_source_cargo_env || true
+          # reverse self-check: every counterexample must FAIL (A12 rule 3)
+          bash scripts/acceptance_selftest.sh
+
+      - name: Execute_parity_check
+        run: |-
+          set -euo pipefail
+          WORKSPACE=${{atomgit.workspace}}
+          python_3rdparty_path=/usr/local/python3.12.13/lib/python3.12/site-packages
+          export PYTHONPATH=${python_3rdparty_path}:$PYTHONPATH
+          export PATH=/usr/local/python3.12.13/bin:$PATH
+
+          cd "${WORKSPACE}"
+          # A12 / PLAN G4: check is CI read-only; committed fixtures must not drift.
+          # The bare `git diff -- fixtures/` (worktree<->index) is NOT evidence and
+          # must never be the only form.
+          python3 -I tools/parity/record.py --check --manifest fixtures/MANIFEST.json
+          test -z "$(git status --porcelain -- fixtures/)"
+          git diff --exit-code HEAD -- fixtures/
+          test -z "$(git log --diff-filter=M --oneline -- fixtures/manifests/)"
+
+      - name: Execute_parity_clean_checkout
+        run: |-
+          set -euo pipefail
+          WORKSPACE=${{atomgit.workspace}}
+          python_3rdparty_path=/usr/local/python3.12.13/lib/python3.12/site-packages
+          export PYTHONPATH=${python_3rdparty_path}:$PYTHONPATH
+          export PATH=/usr/local/python3.12.13/bin:$PATH
+
+          cd "${WORKSPACE}"
+          # A12: `record.py --check` must pass on a clean export of HEAD (no local
+          # worktree state, no untracked files); the tag binding falls back to
+          # skipping when the export has no git metadata.
+          TMP_EXPORT="$(mktemp -d)"
+          trap 'rm -rf "${TMP_EXPORT}"' EXIT
+          git archive HEAD | tar -x -C "${TMP_EXPORT}"
+          ( cd "${TMP_EXPORT}" && python3 -I tools/parity/record.py --check --manifest fixtures/MANIFEST.json )
+          echo "[OK] record.py --check on a clean export of HEAD"

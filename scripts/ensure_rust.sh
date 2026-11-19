@@ -282,6 +282,8 @@ motor_zmq_available() {
 motor_try_kv_conductor_cargo_build() {
     local crate_dir="${1:?}"
     local dest="${2:?}"
+    # shellcheck source=./rust_artifact_path.sh
+    source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/rust_artifact_path.sh"
     if ! motor_ensure_cxx; then
         echo "[WARNING] kv-conductor needs a C++ compiler for zmq-sys (g++ / c++); skipping conductor." >&2
         echo "  Ubuntu: apt-get install -y g++   (or build-essential)" >&2
@@ -295,7 +297,14 @@ motor_try_kv_conductor_cargo_build() {
         echo "[WARNING] kv-conductor cargo build --release failed (typically libzmq / zmq-sys); skipping conductor." >&2
         return 1
     fi
-    local built="${crate_dir}/target/release/kv-conductor"
+    # Workspace layout (p0+): cargo writes to <repo>/target/release. The resolver keeps
+    # the per-crate legacy target/ as a fallback for pre-workspace checkouts.
+    local built
+    # p0 G8 renamed the bin target to motor-kv-conductor (package/path unchanged).
+    built="$(motor_resolve_bin motor-kv-conductor motor/kv_conductor release || true)"
+    if [[ -z "${built}" ]]; then
+        built="${crate_dir}/target/release/motor-kv-conductor"
+    fi
     if [[ ! -x "${built}" ]]; then
         echo "[WARNING] kv-conductor cargo build produced no executable; skipping conductor." >&2
         return 1

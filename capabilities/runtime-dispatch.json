@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "description": "Startup-dispatcher mapping (A8/A20), p22 cutover form. The Python runtime was removed; every component names an installed motor-* binary and the only legal runtime value is rust.",
+  "components": {
+    "coordinator": {
+      "rust_bin": "motor-coordinator"
+    },
+    "controller": {
+      "rust_bin": "motor-controller"
+    },
+    "node-manager": {
+      "rust_bin": "motor-node-manager"
+    }
+  },
+  "coordinator_roles": [
+    "daemon",
+    "obs",
+    "mgmt",
+    "infer"
+  ],
+  "coordinator_role_entries": {
+    "daemon": {
+      "rust": "rust_bin"
+    },
+    "obs": {
+      "rust": "role_adapter_rust"
+    },
+    "mgmt": {
+      "rust": "role_adapter_rust"
+    },
+    "infer": {
+      "rust": "role_adapter_rust"
+    }
+  },
+  "legal_runtime_values": [
+    "rust"
+  ],
+  "role_values": [
+    "rust",
+    "daemon",
+    "obs",
+    "mgmt",
+    "infer"
+  ],
+  "strict_default": "0",
+  "rust_bin_dirs": [
+    "/usr/local/bin",
+    "target/release",
+    "target/debug"
+  ]
+}

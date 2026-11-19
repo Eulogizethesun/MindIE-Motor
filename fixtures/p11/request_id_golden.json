@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "reference_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "reference_file": "motor/coordinator/register.py",
+  "namespace": 1073741824,
+  "mask": 1073741823,
+  "max_id": 2147483647,
+  "cases": [
+    {
+      "role": "prefill",
+      "group": "10.10.0.11:8000",
+      "expected_id": 1166527670
+    },
+    {
+      "role": "prefill",
+      "group": "10.10.0.12:8000,10.10.0.11:8000",
+      "expected_id": 1257242435
+    },
+    {
+      "role": "decode",
+      "group": "10.10.0.12:8000",
+      "expected_id": 1148213572
+    },
+    {
+      "role": "prefill",
+      "group": "127.0.0.1:1",
+      "expected_id": 1645592822
+    },
+    {
+      "role": "decode",
+      "group": "10.10.0.12:8000,10.10.0.13:8001",
+      "expected_id": 1730611400
+    },
+    {
+      "role": "prefill",
+      "group": "0.0.0.0:65535",
+      "expected_id": 1915870494
+    }
+  ]
+}

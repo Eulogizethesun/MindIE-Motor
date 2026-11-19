@@ -1,0 +1,451 @@
+{
+  "schema": 1,
+  "job_id": "mindie",
+  "templates": [
+    "controller_template.yaml",
+    "coordinator_template.yaml",
+    "single_container_template.yaml",
+    "infer_service_template.yaml"
+  ],
+  "planned": [
+    {
+      "port": 31027,
+      "yaml_path": "examples/deployer/yaml_template/controller_template.yaml",
+      "service_name": "mindie-motor-controller-observability-service",
+      "service_namespace": "mindie",
+      "purpose": "Controller observability",
+      "container_port": 1027,
+      "infer_set_name": null,
+      "role_name": null
+    },
+    {
+      "port": 31015,
+      "yaml_path": "examples/deployer/yaml_template/coordinator_template.yaml",
+      "service_name": "mindie-motor-coordinator-infer",
+      "service_namespace": "mindie",
+      "purpose": "Coordinator infer",
+      "container_port": 1025,
+      "infer_set_name": null,
+      "role_name": null
+    },
+    {
+      "port": 31017,
+      "yaml_path": "examples/deployer/yaml_template/coordinator_template.yaml",
+      "service_name": "mindie-motor-coordinator-obs",
+      "service_namespace": "mindie",
+      "purpose": "Coordinator metrics",
+      "container_port": 1027,
+      "infer_set_name": null,
+      "role_name": null
+    },
+    {
+      "port": 31015,
+      "yaml_path": "examples/deployer/yaml_template/single_container_template.yaml",
+      "service_name": "mindie-motor-coordinator-infer",
+      "service_namespace": "mindie",
+      "purpose": "Coordinator infer",
+      "container_port": 1025,
+      "infer_set_name": null,
+      "role_name": null
+    },
+    {
+      "port": 31027,
+      "yaml_path": "examples/deployer/yaml_template/infer_service_template.yaml",
+      "service_name": "mindie-motor-observability",
+      "service_namespace": "mindie",
+      "purpose": "Controller observability",
+      "container_port": 1027,
+      "infer_set_name": "vllm",
+      "role_name": "controller"
+    },
+    {
+      "port": 31015,
+      "yaml_path": "examples/deployer/yaml_template/infer_service_template.yaml",
+      "service_name": "mindie-motor-coordinator-infer",
+      "service_namespace": "mindie",
+      "purpose": "Coordinator infer",
+      "container_port": 1025,
+      "infer_set_name": "vllm",
+      "role_name": "coordinator"
+    },
+    {
+      "port": 31017,
+      "yaml_path": "examples/deployer/yaml_template/infer_service_template.yaml",
+      "service_name": "mindie-motor-coordinator-obs",
+      "service_namespace": "mindie",
+      "purpose": "Coordinator metrics",
+      "container_port": 1027,
+      "infer_set_name": "vllm",
+      "role_name": "coordinator"
+    }
+  ],
+  "cluster_json": {
+    "items": [
+      {
+        "metadata": {
+          "namespace": "other",
+          "name": "busy-controller-obs"
+        },
+        "spec": {
+          "ports": [
+            {
+              "port": 1027,
+              "nodePort": 31027
+            }
+          ]
+        }
+      },
+      {
+        "metadata": {
+          "namespace": "mindie",
+          "name": "self-infer"
+        },
+        "spec": {
+          "ports": [
+            {
+              "port": 1025,
+              "nodePort": 31015
+            }
+          ]
+        }
+      },
+      {
+        "metadata": {
+          "namespace": "mindie",
+          "name": "mindie-server-0-decode"
+        },
+        "spec": {
+          "ports": [
+            {
+              "port": 1027,
+              "nodePort": 31017
+            }
+          ]
+        }
+      },
+      {
+        "metadata": {
+          "namespace": "kube-system",
+          "name": "cluster-port"
+        },
+        "spec": {
+          "ports": [
+            {
+              "port": 443,
+              "nodePort": 32000
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "cluster": {
+    "31015": {
+      "port": 31015,
+      "namespace": "mindie",
+      "service_name": "self-infer"
+    },
+    "31017": {
+      "port": 31017,
+      "namespace": "mindie",
+      "service_name": "mindie-server-0-decode"
+    },
+    "31027": {
+      "port": 31027,
+      "namespace": "other",
+      "service_name": "busy-controller-obs"
+    },
+    "32000": {
+      "port": 32000,
+      "namespace": "kube-system",
+      "service_name": "cluster-port"
+    }
+  },
+  "conflicts": [
+    {
+      "planned": {
+        "port": 31027,
+        "yaml_path": "examples/deployer/yaml_template/controller_template.yaml",
+        "service_name": "mindie-motor-controller-observability-service",
+        "service_namespace": "mindie",
+        "purpose": "Controller observability",
+        "container_port": 1027,
+        "infer_set_name": null,
+        "role_name": null
+      },
+      "owner": {
+        "port": 31027,
+        "namespace": "other",
+        "service_name": "busy-controller-obs"
+      }
+    },
+    {
+      "planned": {
+        "port": 31015,
+        "yaml_path": "examples/deployer/yaml_template/coordinator_template.yaml",
+        "service_name": "mindie-motor-coordinator-infer",
+        "service_namespace": "mindie",
+        "purpose": "Coordinator infer",
+        "container_port": 1025,
+        "infer_set_name": null,
+        "role_name": null
+      },
+      "owner": {
+        "port": 31015,
+        "namespace": "mindie",
+        "service_name": "self-infer"
+      }
+    },
+    {
+      "planned": {
+        "port": 31017,
+        "yaml_path": "examples/deployer/yaml_template/coordinator_template.yaml",
+        "service_name": "mindie-motor-coordinator-obs",
+        "service_namespace": "mindie",
+        "purpose": "Coordinator metrics",
+        "container_port": 1027,
+        "infer_set_name": null,
+        "role_name": null
+      },
+      "owner": {
+        "port": 31017,
+        "namespace": "mindie",
+        "service_name": "mindie-server-0-decode"
+      }
+    }
+  ],
+  "remapping": {
+    "31015": 31016,
+    "31017": 31018,
+    "31027": 31028
+  },
+  "rewrite": [
+    {
+      "template": "coordinator_template.yaml",
+      "changed": true,
+      "yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: mindie-motor-coordinator\n  labels:\n    app: mindie-motor-coordinator\n  namespace: mindie\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: mindie-motor-coordinator\n  template:\n    metadata:\n      labels:\n        app: mindie-motor-coordinator\n    spec:\n      affinity:\n        podAntiAffinity:\n          requiredDuringSchedulingIgnoredDuringExecution:\n          - labelSelector:\n              matchExpressions:\n              - key: app\n                operator: In\n                values:\n                - mindie-motor-coordinator\n            topologyKey: kubernetes.io/hostname\n      terminationGracePeriodSeconds: 0\n      automountServiceAccountToken: false\n      securityContext:\n        fsGroup: 1001\n      tolerations:\n      - key: node.kubernetes.io/not-ready\n        operator: Exists\n        effect: NoExecute\n        tolerationSeconds: 30\n      - key: node.kubernetes.io/unreachable\n        operator: Exists\n        effect: NoExecute\n        tolerationSeconds: 30\n      containers:\n      - image: mindie:1.0.0-aarch64-800I-A2\n        imagePullPolicy: IfNotPresent\n        name: mindie-motor-coordinator\n        securityContext:\n          allowPrivilegeEscalation: false\n          capabilities:\n            drop:\n            - ALL\n          seccompProfile:\n            type: Unconfined\n        startupProbe:\n          exec:\n            command:\n            - bash\n            - -c\n            - $CONFIGMAP_PATH/probe.sh startup\n          periodSeconds: 10\n          failureThreshold: 100\n        readinessProbe:\n          exec:\n            command:\n            - bash\n            - -c\n            - $CONFIGMAP_PATH/probe.sh readiness\n          periodSeconds: 10\n          timeoutSeconds: 30\n          failureThreshold: 5\n        livenessProbe:\n          exec:\n            command:\n            - bash\n            - -c\n            - $CONFIGMAP_PATH/probe.sh liveness\n          periodSeconds: 10\n          timeoutSeconds: 30\n          failureThreshold: 5\n        env:\n        - name: POD_IP\n          valueFrom:\n            fieldRef:\n              fieldPath: status.podIP\n        - name: HOST_IP\n          valueFrom:\n            fieldRef:\n              fieldPath: status.hostIP\n        - name: CONFIGMAP_PATH\n          value: /mnt/configmap\n        - name: CONFIG_PATH\n          value: /usr/local/Ascend/pyMotor/conf\n        - name: POD_NAMESPACE\n          valueFrom:\n            fieldRef:\n              fieldPath: metadata.namespace\n        command:\n        - /bin/bash\n        - -c\n        - source /mnt/configmap/boot.sh;\n        resources:\n          requests:\n            memory: 4Gi\n            cpu: '16'\n          limits:\n            memory: 128Gi\n            cpu: '64'\n        volumeMounts:\n        - name: motor-config\n          mountPath: /mnt/configmap\n        - name: coredump\n          mountPath: /var/coredump\n        - name: mnt\n          mountPath: /mnt\n        - name: plog-path\n          mountPath: /root/ascend/log\n      volumes:\n      - name: motor-config\n        configMap:\n          name: motor-config\n          defaultMode: 360\n      - name: coredump\n        hostPath:\n          path: /var/coredump\n          type: DirectoryOrCreate\n      - name: mnt\n        hostPath:\n          path: /mnt\n      - name: plog-path\n        hostPath:\n          path: /root/ascend/log\n          type: DirectoryOrCreate\n---\napiVersion: v1\nkind: Service\nmetadata:\n  labels:\n    app: mindie-motor-coordinator\n  name: mindie-motor-coordinator-infer\n  namespace: mindie\nspec:\n  ports:\n  - nodePort: 31016\n    port: 1025\n    protocol: TCP\n    targetPort: 1025\n  selector:\n    app: mindie-motor-coordinator\n  sessionAffinity: None\n  type: NodePort\nstatus:\n  loadBalancer: {}\n---\napiVersion: v1\nkind: Service\nmetadata:\n  labels:\n    app: mindie-motor-coordinator\n  name: mindie-motor-coordinator-mgmt\n  namespace: mindie\nspec:\n  ports:\n  - port: 1026\n    protocol: TCP\n    targetPort: 1026\n  selector:\n    app: mindie-motor-coordinator\n  sessionAffinity: None\n  type: ClusterIP\nstatus:\n  loadBalancer: {}\n---\napiVersion: v1\nkind: Service\nmetadata:\n  labels:\n    app: mindie-motor-coordinator\n  name: mindie-motor-coordinator-obs\n  namespace: mindie\nspec:\n  ports:\n  - nodePort: 31018\n    port: 1027\n    protocol: TCP\n    targetPort: 1027\n  selector:\n    app: mindie-motor-coordinator\n  sessionAffinity: None\n  type: NodePort\nstatus:\n  loadBalancer: {}\n"
+    },
+    {
+      "template": "single_container_template.yaml",
+      "changed": true,
+      "yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: mindie-server\n  labels:\n    app: mindie-server\n    ring-controller.atlas: ascend-910b\n    job-name: xxxx\n  namespace: mindie\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: mindie-server\n  template:\n    metadata:\n      labels:\n        fault-scheduling: grace\n        fault-retry-times: '10000'\n        app: mindie-server\n        ring-controller.atlas: ascend-910b\n    spec:\n      schedulerName: volcano\n      nodeSelector:\n        accelerator: huawei-Ascend910\n      terminationGracePeriodSeconds: 10\n      automountServiceAccountToken: false\n      securityContext:\n        fsGroup: 1001\n      containers:\n      - image: mindie:1.0.0-aarch64-800I-A2\n        imagePullPolicy: IfNotPresent\n        name: mindie-server\n        securityContext:\n          allowPrivilegeEscalation: false\n          seccompProfile:\n            type: Unconfined\n        startupProbe:\n          exec:\n            command:\n            - bash\n            - -c\n            - $CONFIGMAP_PATH/probe.sh startup coordinator && $CONFIGMAP_PATH/probe.sh startup controller\n          periodSeconds: 5\n          timeoutSeconds: 4\n          failureThreshold: 100\n        readinessProbe:\n          exec:\n            command:\n            - bash\n            - -c\n            - $CONFIGMAP_PATH/probe.sh readiness coordinator && $CONFIGMAP_PATH/probe.sh readiness controller\n          periodSeconds: 5\n          timeoutSeconds: 4\n          failureThreshold: 12\n        livenessProbe:\n          exec:\n            command:\n            - bash\n            - -c\n            - $CONFIGMAP_PATH/probe.sh liveness coordinator && $CONFIGMAP_PATH/probe.sh liveness controller\n          periodSeconds: 5\n          timeoutSeconds: 4\n          failureThreshold: 12\n        env:\n        - name: POD_IP\n          valueFrom:\n            fieldRef:\n              fieldPath: status.podIP\n        - name: HOST_IP\n          valueFrom:\n            fieldRef:\n              fieldPath: status.hostIP\n        - name: CONFIGMAP_PATH\n          value: /mnt/configmap\n        - name: CONFIG_PATH\n          value: /usr/local/Ascend/pyMotor/conf\n        lifecycle:\n          preStop:\n            exec:\n              command:\n              - bash\n              - -c\n              - $CONFIGMAP_PATH/prestop.sh\n        command:\n        - /bin/bash\n        - -c\n        - source /mnt/configmap/boot.sh;\n        resources:\n          requests:\n            memory: 64Gi\n            cpu: '16'\n            huawei.com/Ascend910: 1\n          limits:\n            huawei.com/Ascend910: 1\n        volumeMounts:\n        - name: data\n          mountPath: /data\n        - name: motor-config\n          mountPath: /mnt/configmap\n        - name: queue-schedule\n          mountPath: /var/queue_schedule\n        - name: dshm\n          mountPath: /dev/shm\n        - name: coredump\n          mountPath: /var/coredump\n        - name: mnt\n          mountPath: /mnt\n        - name: hccn-tool\n          mountPath: /usr/local/Ascend/driver/tools/hccn_tool\n          readOnly: true\n        - name: hccn-conf\n          mountPath: /etc/hccn.conf\n        - name: ascend-driver\n          mountPath: /usr/local/Ascend/driver\n          readOnly: true\n        - name: weight-mount\n          mountPath: /mnt/weight\n        - name: plog-path\n          mountPath: /root/ascend/log\n        - name: cache-path\n          mountPath: /root/.cache\n        - name: dcmi\n          mountPath: /usr/local/dcmi\n          readOnly: true\n        - name: npu-smi\n          mountPath: /usr/local/bin/npu-smi\n          readOnly: true\n        - name: ascend-install-info\n          mountPath: /etc/ascend_install.info\n          readOnly: true\n      volumes:\n      - name: data\n        hostPath:\n          path: /data\n      - name: motor-config\n        configMap:\n          name: motor-config\n          defaultMode: 360\n      - name: queue-schedule\n        hostPath:\n          path: /var/queue_schedule\n      - name: dshm\n        emptyDir:\n          medium: Memory\n          sizeLimit: 4Gi\n      - name: coredump\n        hostPath:\n          path: /var/coredump\n          type: DirectoryOrCreate\n      - name: mnt\n        hostPath:\n          path: /mnt\n      - name: hccn-tool\n        hostPath:\n          path: /usr/local/Ascend/driver/tools/hccn_tool\n          type: File\n      - name: hccn-conf\n        hostPath:\n          path: /etc/hccn.conf\n      - name: ascend-driver\n        hostPath:\n          path: /usr/local/Ascend/driver\n      - name: weight-mount\n        hostPath:\n          path: /mnt/weight\n      - name: plog-path\n        hostPath:\n          path: /root/ascend/log\n          type: DirectoryOrCreate\n      - name: cache-path\n        hostPath:\n          path: /root/.cache\n          type: DirectoryOrCreate\n      - name: dcmi\n        hostPath:\n          path: /usr/local/dcmi\n      - name: npu-smi\n        hostPath:\n          path: /usr/local/bin/npu-smi\n          type: File\n      - name: ascend-install-info\n        hostPath:\n          path: /etc/ascend_install.info\n          type: File\n---\napiVersion: v1\nkind: Service\nmetadata:\n  labels:\n    app: mindie-motor-coordinator\n  name: mindie-motor-coordinator-infer\n  namespace: mindie\nspec:\n  ports:\n  - nodePort: 31016\n    port: 1025\n    protocol: TCP\n    targetPort: 1025\n  selector:\n    app: mindie-motor-coordinator\n  sessionAffinity: None\n  type: NodePort\nstatus:\n  loadBalancer: {}\n"
+    },
+    {
+      "template": "infer_service_template.yaml",
+      "changed": true,
+      "yaml": "apiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: mindie-motor-controller\n  namespace: mindie\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: mindie-controller-role\nrules:\n- apiGroups:\n  - ''\n  resources:\n  - configmaps\n  verbs:\n  - get\n  - list\n  - watch\n- apiGroups:\n  - ''\n  resources:\n  - nodes\n  verbs:\n  - get\n  - list\n  - watch\n- apiGroups:\n  - ''\n  resources:\n  - pods\n  verbs:\n  - get\n  - list\n  - watch\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRoleBinding\nmetadata:\n  name: mindie-controller-binding\nsubjects:\n- kind: ServiceAccount\n  name: mindie-motor-controller\n  namespace: mindie\nroleRef:\n  kind: ClusterRole\n  name: mindie-controller-role\n  apiGroup: rbac.authorization.k8s.io\n---\napiVersion: mindcluster.huawei.com/v1\nkind: InferServiceSet\nmetadata:\n  name: vllm\n  namespace: mindie\n  labels: {}\n  annotations: {}\nspec:\n  replicas: 1\n  template:\n    roles:\n    - name: controller\n      replicas: 1\n      services:\n      - name: mindie-motor-service\n        spec:\n          ports:\n          - port: 1026\n            protocol: TCP\n            targetPort: 1026\n          selector:\n            app: mindie-motor-controller\n          sessionAffinity: None\n          type: ClusterIP\n      - name: mindie-motor-observability\n        spec:\n          ports:\n          - nodePort: 31028\n            port: 1027\n            protocol: TCP\n            targetPort: 1027\n          selector:\n            app: mindie-motor-controller\n          sessionAffinity: None\n          type: NodePort\n      workload:\n        apiVersion: apps/v1\n        kind: Deployment\n      metadata:\n        labels:\n          app: mindie-motor-controller\n      spec:\n        replicas: 1\n        selector:\n          matchLabels:\n            app: mindie-motor-controller\n        template:\n          metadata:\n            labels:\n              app: mindie-motor-controller\n              deploy-name: mindie-motor-controller\n          spec:\n            serviceAccountName: mindie-motor-controller\n            terminationGracePeriodSeconds: 5\n            securityContext:\n              fsGroup: 1001\n            tolerations:\n            - key: node.kubernetes.io/not-ready\n              operator: Exists\n              effect: NoExecute\n              tolerationSeconds: 30\n            - key: node.kubernetes.io/unreachable\n              operator: Exists\n              effect: NoExecute\n              tolerationSeconds: 30\n            containers:\n            - image: mindie:1.0.0-aarch64-800I-A2\n              imagePullPolicy: IfNotPresent\n              name: mindie-motor-controller\n              securityContext:\n                allowPrivilegeEscalation: false\n                capabilities:\n                  drop:\n                  - ALL\n                seccompProfile:\n                  type: Unconfined\n              startupProbe:\n                exec:\n                  command:\n                  - bash\n                  - -c\n                  - $CONFIGMAP_PATH/probe.sh startup\n                periodSeconds: 10\n                failureThreshold: 100\n              readinessProbe:\n                exec:\n                  command:\n                  - bash\n                  - -c\n                  - $CONFIGMAP_PATH/probe.sh readiness\n                periodSeconds: 10\n                timeoutSeconds: 30\n              livenessProbe:\n                exec:\n                  command:\n                  - bash\n                  - -c\n                  - $CONFIGMAP_PATH/probe.sh liveness\n                periodSeconds: 10\n                timeoutSeconds: 30\n              env:\n              - name: POD_IP\n                valueFrom:\n                  fieldRef:\n                    fieldPath: status.podIP\n              - name: HOST_IP\n                valueFrom:\n                  fieldRef:\n                    fieldPath: status.hostIP\n              - name: CONFIGMAP_PATH\n                value: /mnt/configmap\n              - name: CONFIG_PATH\n                value: /usr/local/Ascend/pyMotor/conf\n              - name: POD_NAMESPACE\n                valueFrom:\n                  fieldRef:\n                    fieldPath: metadata.namespace\n              command:\n              - /bin/bash\n              - -c\n              - source /mnt/configmap/boot.sh;\n              resources:\n                requests:\n                  memory: 2Gi\n                  cpu: '4'\n                limits:\n                  memory: 4Gi\n                  cpu: '8'\n              volumeMounts:\n              - name: motor-config\n                mountPath: /mnt/configmap\n              - name: coredump\n                mountPath: /var/coredump\n              - name: mnt\n                mountPath: /mnt\n            volumes:\n            - name: motor-config\n              configMap:\n                name: motor-config\n                defaultMode: 360\n            - name: coredump\n              hostPath:\n                path: /var/coredump\n                type: DirectoryOrCreate\n            - name: mnt\n              hostPath:\n                path: /mnt\n    - name: coordinator\n      replicas: 1\n      services:\n      - name: mindie-motor-coordinator-infer\n        spec:\n          ports:\n          - nodePort: 31016\n            port: 1025\n            protocol: TCP\n            targetPort: 1025\n          selector:\n            app: mindie-motor-coordinator\n          sessionAffinity: None\n          type: NodePort\n      - name: mindie-motor-coordinator-mgmt\n        spec:\n          ports:\n          - port: 1026\n            protocol: TCP\n            targetPort: 1026\n          selector:\n            app: mindie-motor-coordinator\n          sessionAffinity: None\n          type: ClusterIP\n      - name: mindie-motor-coordinator-obs\n        spec:\n          ports:\n          - nodePort: 31018\n            port: 1027\n            protocol: TCP\n            targetPort: 1027\n          selector:\n            app: mindie-motor-coordinator\n          sessionAffinity: None\n          type: NodePort\n      workload:\n        apiVersion: apps/v1\n        kind: Deployment\n      spec:\n        replicas: 1\n        selector:\n          matchLabels:\n            app: mindie-motor-coordinator\n        template:\n          metadata:\n            labels:\n              app: mindie-motor-coordinator\n          spec:\n            terminationGracePeriodSeconds: 5\n            automountServiceAccountToken: false\n            securityContext:\n              fsGroup: 1001\n            tolerations:\n            - key: node.kubernetes.io/not-ready\n              operator: Exists\n              effect: NoExecute\n              tolerationSeconds: 30\n            - key: node.kubernetes.io/unreachable\n              operator: Exists\n              effect: NoExecute\n              tolerationSeconds: 30\n            containers:\n            - image: mindie:1.0.0-aarch64-800I-A2\n              imagePullPolicy: IfNotPresent\n              name: mindie-motor-coordinator\n              securityContext:\n                allowPrivilegeEscalation: false\n                capabilities:\n                  drop:\n                  - ALL\n                seccompProfile:\n                  type: Unconfined\n              startupProbe:\n                exec:\n                  command:\n                  - bash\n                  - -c\n                  - $CONFIGMAP_PATH/probe.sh startup\n                periodSeconds: 10\n                failureThreshold: 100\n              readinessProbe:\n                exec:\n                  command:\n                  - bash\n                  - -c\n                  - $CONFIGMAP_PATH/probe.sh readiness\n                periodSeconds: 10\n                timeoutSeconds: 30\n                failureThreshold: 5\n              livenessProbe:\n                exec:\n                  command:\n                  - bash\n                  - -c\n                  - $CONFIGMAP_PATH/probe.sh liveness\n                periodSeconds: 10\n                timeoutSeconds: 30\n                failureThreshold: 5\n              env:\n              - name: POD_IP\n                valueFrom:\n                  fieldRef:\n                    fieldPath: status.podIP\n              - name: HOST_IP\n                valueFrom:\n                  fieldRef:\n                    fieldPath: status.hostIP\n              - name: CONFIGMAP_PATH\n                value: /mnt/configmap\n              - name: CONFIG_PATH\n                value: /usr/local/Ascend/pyMotor/conf\n              - name: POD_NAMESPACE\n                valueFrom:\n                  fieldRef:\n                    fieldPath: metadata.namespace\n              command:\n              - /bin/bash\n              - -c\n              - source /mnt/configmap/boot.sh;\n              resources:\n                requests:\n                  memory: 4Gi\n                  cpu: '16'\n                limits:\n                  memory: 128Gi\n                  cpu: '64'\n              volumeMounts:\n              - name: motor-config\n                mountPath: /mnt/configmap\n              - name: coredump\n                mountPath: /var/coredump\n              - name: mnt\n                mountPath: /mnt\n            volumes:\n            - name: motor-config\n              configMap:\n                name: motor-config\n                defaultMode: 360\n            - name: coredump\n              hostPath:\n                path: /var/coredump\n                type: DirectoryOrCreate\n            - name: mnt\n              hostPath:\n                path: /mnt\n    - name: encode\n      replicas: 4\n      workload:\n        apiVersion: apps/v1\n        kind: StatefulSet\n      metadata:\n        labels:\n          infer.huawei.com/gang-schedule: 'true'\n      spec:\n        replicas: 2\n        podManagementPolicy: Parallel\n        selector:\n          matchLabels:\n            app: mindie-server\n        template:\n          metadata:\n            labels:\n              fault-scheduling: grace\n              fault-retry-times: '10000'\n              app: mindie-server\n              ring-controller.atlas: ascend-910b\n          spec:\n            schedulerName: volcano\n            nodeSelector:\n              accelerator: huawei-Ascend910\n            terminationGracePeriodSeconds: 30\n            automountServiceAccountToken: false\n            securityContext:\n              fsGroup: 1001\n            containers:\n            - image: mindie:1.0.0-aarch64-800I-A2\n              imagePullPolicy: IfNotPresent\n              name: mindie-server\n              securityContext:\n                allowPrivilegeEscalation: false\n                seccompProfile:\n                  type: Unconfined\n              env:\n              - name: POD_IP\n                valueFrom:\n                  fieldRef:\n                    fieldPath: status.podIP\n              - name: HOST_IP\n                valueFrom:\n                  fieldRef:\n                    fieldPath: status.hostIP\n              - name: CONFIGMAP_PATH\n                value: /mnt/configmap\n              - name: CONFIG_PATH\n                value: /usr/local/Ascend/pyMotor/conf\n              lifecycle:\n                preStop:\n                  exec:\n                    command:\n                    - bash\n                    - -c\n                    - $CONFIGMAP_PATH/prestop.sh\n              command:\n              - /bin/bash\n              - -c\n              - source /mnt/configmap/boot.sh;\n              resources:\n                requests:\n                  memory: 64Gi\n                  cpu: '16'\n                  huawei.com/Ascend910: 1\n                limits:\n                  huawei.com/Ascend910: 1\n              volumeMounts:\n              - name: data\n                mountPath: /data\n              - name: motor-config\n                mountPath: /mnt/configmap\n              - name: queue-schedule\n                mountPath: /var/queue_schedule\n              - name: dshm\n                mountPath: /dev/shm\n              - name: coredump\n                mountPath: /var/coredump\n              - name: mnt\n                mountPath: /mnt\n              - name: hccn-conf\n                mountPath: /etc/hccn.conf\n              - name: ascend-driver\n                mountPath: /usr/local/Ascend/driver\n                readOnly: true\n              - name: weight-mount\n                mountPath: /mnt/weight\n              - name: plog-path\n                mountPath: /root/ascend/log\n              - name: cache-path\n                mountPath: /root/.cache\n              - name: dcmi\n                mountPath: /usr/local/dcmi\n                readOnly: true\n              - name: npu-smi\n                mountPath: /usr/local/bin/npu-smi\n                readOnly: true\n              - name: ascend-install-info\n                mountPath: /etc/ascend_install.info\n                readOnly: true\n              - name: hccn-tool\n                mountPath: /usr/bin/hccn_tool\n                readOnly: true\n            volumes:\n            - name: data\n              hostPath:\n                path: /data\n            - name: motor-config\n              configMap:\n                name: motor-config\n                defaultMode: 360\n            - name: queue-schedule\n              hostPath:\n                path: /var/queue_schedule\n            - name: dshm\n              emptyDir:\n                medium: Memory\n                sizeLimit: 4Gi\n            - name: coredump\n              hostPath:\n                path: /var/coredump\n                type: DirectoryOrCreate\n            - name: mnt\n              hostPath:\n                path: /mnt\n            - name: hccn-conf\n              hostPath:\n                path: /etc/hccn.conf\n            - name: ascend-driver\n              hostPath:\n                path: /usr/local/Ascend/driver\n            - name: weight-mount\n              hostPath:\n                path: /mnt/weight\n            - name: plog-path\n              hostPath:\n                path: /root/ascend/log\n                type: DirectoryOrCreate\n            - name: cache-path\n              hostPath:\n                path: /root/.cache\n                type: DirectoryOrCreate\n            - name: dcmi\n              hostPath:\n                path: /usr/local/dcmi\n            - name: npu-smi\n              hostPath:\n                path: /usr/local/bin/npu-smi\n                type: File\n            - name: ascend-install-info\n              hostPath:\n                path: /etc/ascend_install.info\n                type: File\n            - name: hccn-tool\n              hostPath:\n                path: /usr/bin/hccn_tool\n                type: File\n    - name: prefill\n      replicas: 4\n      workload:\n        apiVersion: apps/v1\n        kind: StatefulSet\n      metadata:\n        labels:\n          infer.huawei.com/gang-schedule: 'true'\n      spec:\n        replicas: 2\n        podManagementPolicy: Parallel\n        selector:\n          matchLabels:\n            app: mindie-server\n        template:\n          metadata:\n            labels:\n              fault-scheduling: grace\n              fault-retry-times: '10000'\n              app: mindie-server\n              ring-controller.atlas: ascend-910b\n          spec:\n            schedulerName: volcano\n            nodeSelector:\n              accelerator: huawei-Ascend910\n            terminationGracePeriodSeconds: 30\n            automountServiceAccountToken: false\n            securityContext:\n              fsGroup: 1001\n            containers:\n            - image: mindie:1.0.0-aarch64-800I-A2\n              imagePullPolicy: IfNotPresent\n              name: mindie-server\n              securityContext:\n                allowPrivilegeEscalation: false\n                seccompProfile:\n                  type: Unconfined\n              env:\n              - name: POD_IP\n                valueFrom:\n                  fieldRef:\n                    fieldPath: status.podIP\n              - name: HOST_IP\n                valueFrom:\n                  fieldRef:\n                    fieldPath: status.hostIP\n              - name: CONFIGMAP_PATH\n                value: /mnt/configmap\n              - name: CONFIG_PATH\n                value: /usr/local/Ascend/pyMotor/conf\n              lifecycle:\n                preStop:\n                  exec:\n                    command:\n                    - bash\n                    - -c\n                    - $CONFIGMAP_PATH/prestop.sh\n              command:\n              - /bin/bash\n              - -c\n              - source /mnt/configmap/boot.sh;\n              resources:\n                requests:\n                  memory: 64Gi\n                  cpu: '16'\n                  huawei.com/Ascend910: 1\n                limits:\n                  huawei.com/Ascend910: 1\n              volumeMounts:\n              - name: data\n                mountPath: /data\n              - name: motor-config\n                mountPath: /mnt/configmap\n              - name: queue-schedule\n                mountPath: /var/queue_schedule\n              - name: dshm\n                mountPath: /dev/shm\n              - name: coredump\n                mountPath: /var/coredump\n              - name: mnt\n                mountPath: /mnt\n              - name: hccn-conf\n                mountPath: /etc/hccn.conf\n              - name: ascend-driver\n                mountPath: /usr/local/Ascend/driver\n                readOnly: true\n              - name: weight-mount\n                mountPath: /mnt/weight\n              - name: plog-path\n                mountPath: /root/ascend/log\n              - name: cache-path\n                mountPath: /root/.cache\n              - name: dcmi\n                mountPath: /usr/local/dcmi\n                readOnly: true\n              - name: npu-smi\n                mountPath: /usr/local/bin/npu-smi\n                readOnly: true\n              - name: ascend-install-info\n                mountPath: /etc/ascend_install.info\n                readOnly: true\n              - name: hccn-tool\n                mountPath: /usr/bin/hccn_tool\n                readOnly: true\n            volumes:\n            - name: data\n              hostPath:\n                path: /data\n            - name: motor-config\n              configMap:\n                name: motor-config\n                defaultMode: 360\n            - name: queue-schedule\n              hostPath:\n                path: /var/queue_schedule\n            - name: dshm\n              emptyDir:\n                medium: Memory\n                sizeLimit: 4Gi\n            - name: coredump\n              hostPath:\n                path: /var/coredump\n                type: DirectoryOrCreate\n            - name: mnt\n              hostPath:\n                path: /mnt\n            - name: hccn-conf\n              hostPath:\n                path: /etc/hccn.conf\n            - name: ascend-driver\n              hostPath:\n                path: /usr/local/Ascend/driver\n            - name: weight-mount\n              hostPath:\n                path: /mnt/weight\n            - name: plog-path\n              hostPath:\n                path: /root/ascend/log\n                type: DirectoryOrCreate\n            - name: cache-path\n              hostPath:\n                path: /root/.cache\n                type: DirectoryOrCreate\n            - name: dcmi\n              hostPath:\n                path: /usr/local/dcmi\n            - name: npu-smi\n              hostPath:\n                path: /usr/local/bin/npu-smi\n                type: File\n            - name: ascend-install-info\n              hostPath:\n                path: /etc/ascend_install.info\n                type: File\n            - name: hccn-tool\n              hostPath:\n                path: /usr/bin/hccn_tool\n                type: File\n    - name: decode\n      replicas: 4\n      workload:\n        apiVersion: apps/v1\n        kind: StatefulSet\n      metadata:\n        labels:\n          infer.huawei.com/gang-schedule: 'true'\n      spec:\n        replicas: 2\n        podManagementPolicy: Parallel\n        selector:\n          matchLabels:\n            app: mindie-server\n        template:\n          metadata:\n            labels:\n              fault-scheduling: grace\n              fault-retry-times: '10000'\n              app: mindie-server\n              ring-controller.atlas: ascend-910b\n          spec:\n            schedulerName: volcano\n            nodeSelector:\n              accelerator: huawei-Ascend910\n            terminationGracePeriodSeconds: 30\n            automountServiceAccountToken: false\n            securityContext:\n              fsGroup: 1001\n            containers:\n            - image: mindie:1.0.0-aarch64-800I-A2\n              imagePullPolicy: IfNotPresent\n              name: mindie-server\n              securityContext:\n                allowPrivilegeEscalation: false\n                seccompProfile:\n                  type: Unconfined\n              env:\n              - name: POD_IP\n                valueFrom:\n                  fieldRef:\n                    fieldPath: status.podIP\n              - name: HOST_IP\n                valueFrom:\n                  fieldRef:\n                    fieldPath: status.hostIP\n              - name: CONFIGMAP_PATH\n                value: /mnt/configmap\n              - name: CONFIG_PATH\n                value: /usr/local/Ascend/pyMotor/conf\n              lifecycle:\n                preStop:\n                  exec:\n                    command:\n                    - bash\n                    - -c\n                    - $CONFIGMAP_PATH/prestop.sh\n              command:\n              - /bin/bash\n              - -c\n              - source /mnt/configmap/boot.sh;\n              resources:\n                requests:\n                  memory: 64Gi\n                  cpu: '16'\n                  huawei.com/Ascend910: 1\n                limits:\n                  huawei.com/Ascend910: 1\n              volumeMounts:\n              - name: data\n                mountPath: /data\n              - name: motor-config\n                mountPath: /mnt/configmap\n              - name: queue-schedule\n                mountPath: /var/queue_schedule\n              - name: dshm\n                mountPath: /dev/shm\n              - name: coredump\n                mountPath: /var/coredump\n              - name: mnt\n                mountPath: /mnt\n              - name: hccn-conf\n                mountPath: /etc/hccn.conf\n              - name: ascend-driver\n                mountPath: /usr/local/Ascend/driver\n                readOnly: true\n              - name: weight-mount\n                mountPath: /mnt/weight\n              - name: plog-path\n                mountPath: /root/ascend/log\n              - name: cache-path\n                mountPath: /root/.cache\n              - name: dcmi\n                mountPath: /usr/local/dcmi\n                readOnly: true\n              - name: npu-smi\n                mountPath: /usr/local/bin/npu-smi\n                readOnly: true\n              - name: ascend-install-info\n                mountPath: /etc/ascend_install.info\n                readOnly: true\n              - name: hccn-tool\n                mountPath: /usr/bin/hccn_tool\n                readOnly: true\n            volumes:\n            - name: data\n              hostPath:\n                path: /data\n            - name: motor-config\n              configMap:\n                name: motor-config\n                defaultMode: 360\n            - name: queue-schedule\n              hostPath:\n                path: /var/queue_schedule\n            - name: dshm\n              emptyDir:\n                medium: Memory\n                sizeLimit: 4Gi\n            - name: coredump\n              hostPath:\n                path: /var/coredump\n                type: DirectoryOrCreate\n            - name: mnt\n              hostPath:\n                path: /mnt\n            - name: hccn-conf\n              hostPath:\n                path: /etc/hccn.conf\n            - name: ascend-driver\n              hostPath:\n                path: /usr/local/Ascend/driver\n            - name: weight-mount\n              hostPath:\n                path: /mnt/weight\n            - name: plog-path\n              hostPath:\n                path: /root/ascend/log\n                type: DirectoryOrCreate\n            - name: cache-path\n              hostPath:\n                path: /root/.cache\n                type: DirectoryOrCreate\n            - name: dcmi\n              hostPath:\n                path: /usr/local/dcmi\n            - name: npu-smi\n              hostPath:\n                path: /usr/local/bin/npu-smi\n                type: File\n            - name: ascend-install-info\n              hostPath:\n                path: /etc/ascend_install.info\n                type: File\n            - name: hccn-tool\n              hostPath:\n                path: /usr/bin/hccn_tool\n                type: File\n    - name: union\n      replicas: 4\n      workload:\n        apiVersion: apps/v1\n        kind: StatefulSet\n      metadata:\n        labels:\n          infer.huawei.com/gang-schedule: 'true'\n      spec:\n        replicas: 2\n        podManagementPolicy: Parallel\n        selector:\n          matchLabels:\n            app: mindie-server\n        template:\n          metadata:\n            labels:\n              fault-scheduling: grace\n              fault-retry-times: '10000'\n              app: mindie-server\n              ring-controller.atlas: ascend-910b\n          spec:\n            schedulerName: volcano\n            nodeSelector:\n              accelerator: huawei-Ascend910\n            terminationGracePeriodSeconds: 30\n            automountServiceAccountToken: false\n            securityContext:\n              fsGroup: 1001\n            containers:\n            - image: mindie:1.0.0-aarch64-800I-A2\n              imagePullPolicy: IfNotPresent\n              name: mindie-server\n              securityContext:\n                allowPrivilegeEscalation: false\n                seccompProfile:\n                  type: Unconfined\n              env:\n              - name: POD_IP\n                valueFrom:\n                  fieldRef:\n                    fieldPath: status.podIP\n              - name: HOST_IP\n                valueFrom:\n                  fieldRef:\n                    fieldPath: status.hostIP\n              - name: CONFIGMAP_PATH\n                value: /mnt/configmap\n              - name: CONFIG_PATH\n                value: /usr/local/Ascend/pyMotor/conf\n              lifecycle:\n                preStop:\n                  exec:\n                    command:\n                    - bash\n                    - -c\n                    - $CONFIGMAP_PATH/prestop.sh\n              command:\n              - /bin/bash\n              - -c\n              - source /mnt/configmap/boot.sh;\n              resources:\n                requests:\n                  memory: 64Gi\n                  cpu: '16'\n                  huawei.com/Ascend910: 1\n                limits:\n                  huawei.com/Ascend910: 1\n              volumeMounts:\n              - name: data\n                mountPath: /data\n              - name: motor-config\n                mountPath: /mnt/configmap\n              - name: queue-schedule\n                mountPath: /var/queue_schedule\n              - name: dshm\n                mountPath: /dev/shm\n              - name: coredump\n                mountPath: /var/coredump\n              - name: mnt\n                mountPath: /mnt\n              - name: hccn-conf\n                mountPath: /etc/hccn.conf\n              - name: ascend-driver\n                mountPath: /usr/local/Ascend/driver\n                readOnly: true\n              - name: weight-mount\n                mountPath: /mnt/weight\n              - name: plog-path\n                mountPath: /root/ascend/log\n              - name: cache-path\n                mountPath: /root/.cache\n              - name: dcmi\n                mountPath: /usr/local/dcmi\n                readOnly: true\n              - name: npu-smi\n                mountPath: /usr/local/bin/npu-smi\n                readOnly: true\n              - name: ascend-install-info\n                mountPath: /etc/ascend_install.info\n                readOnly: true\n              - name: hccn-tool\n                mountPath: /usr/bin/hccn_tool\n                readOnly: true\n            volumes:\n            - name: data\n              hostPath:\n                path: /data\n            - name: motor-config\n              configMap:\n                name: motor-config\n                defaultMode: 360\n            - name: queue-schedule\n              hostPath:\n                path: /var/queue_schedule\n            - name: dshm\n              emptyDir:\n                medium: Memory\n                sizeLimit: 4Gi\n            - name: coredump\n              hostPath:\n                path: /var/coredump\n                type: DirectoryOrCreate\n            - name: mnt\n              hostPath:\n                path: /mnt\n            - name: hccn-conf\n              hostPath:\n                path: /etc/hccn.conf\n            - name: ascend-driver\n              hostPath:\n                path: /usr/local/Ascend/driver\n            - name: weight-mount\n              hostPath:\n                path: /mnt/weight\n            - name: plog-path\n              hostPath:\n                path: /root/ascend/log\n                type: DirectoryOrCreate\n            - name: cache-path\n              hostPath:\n                path: /root/.cache\n                type: DirectoryOrCreate\n            - name: dcmi\n              hostPath:\n                path: /usr/local/dcmi\n            - name: npu-smi\n              hostPath:\n                path: /usr/local/bin/npu-smi\n                type: File\n            - name: ascend-install-info\n              hostPath:\n                path: /etc/ascend_install.info\n                type: File\n            - name: hccn-tool\n              hostPath:\n                path: /usr/bin/hccn_tool\n                type: File\n    - name: kv-store\n      replicas: 0\n      services:\n      - name: mindie-motor-kvs-master\n        spec:\n          ports:\n          - name: business\n            port: 50088\n            protocol: TCP\n            targetPort: 50088\n          - name: config-store\n            port: 50089\n            protocol: TCP\n            targetPort: 50089\n          - name: metrics\n            port: 50090\n            protocol: TCP\n            targetPort: 50090\n          - name: kv-events\n            port: 5557\n            protocol: TCP\n            targetPort: 5557\n          selector:\n            app: mindie-motor-kv-store\n          sessionAffinity: None\n          type: ClusterIP\n      workload:\n        apiVersion: apps/v1\n        kind: Deployment\n      metadata: {}\n      spec:\n        replicas: 1\n        selector:\n          matchLabels:\n            app: mindie-motor-kv-store\n        template:\n          metadata:\n            labels:\n              app: mindie-motor-kv-store\n              deploy-name: mindie-motor-kv-store\n          spec:\n            terminationGracePeriodSeconds: 5\n            automountServiceAccountToken: false\n            securityContext:\n              fsGroup: 1001\n            containers:\n            - image: mindie:1.0.0-aarch64-800I-A2\n              imagePullPolicy: IfNotPresent\n              name: mindie-motor-kv-store\n              securityContext:\n                allowPrivilegeEscalation: false\n                capabilities:\n                  drop:\n                  - ALL\n                seccompProfile:\n                  type: Unconfined\n              env:\n              - name: POD_IP\n                valueFrom:\n                  fieldRef:\n                    fieldPath: status.podIP\n              - name: CONFIGMAP_PATH\n                value: /mnt/configmap\n              - name: CONFIG_PATH\n                value: /usr/local/Ascend/pyMotor/conf\n              - name: ROLE\n                value: kv_store\n              command:\n              - /bin/bash\n              - -c\n              - source /mnt/configmap/boot.sh;\n              startupProbe:\n                exec:\n                  command:\n                  - bash\n                  - -c\n                  - $CONFIGMAP_PATH/probe.sh startup\n                failureThreshold: 30\n                periodSeconds: 10\n                timeoutSeconds: 3\n              livenessProbe:\n                exec:\n                  command:\n                  - bash\n                  - -c\n                  - $CONFIGMAP_PATH/probe.sh liveness\n                periodSeconds: 10\n                timeoutSeconds: 3\n                failureThreshold: 3\n              readinessProbe:\n                exec:\n                  command:\n                  - bash\n                  - -c\n                  - $CONFIGMAP_PATH/probe.sh readiness\n                periodSeconds: 5\n                timeoutSeconds: 3\n                failureThreshold: 2\n              resources:\n                requests:\n                  memory: 2Gi\n                  cpu: '4'\n                limits:\n                  memory: 4Gi\n                  cpu: '8'\n              volumeMounts:\n              - name: motor-config\n                mountPath: /mnt/configmap\n              - name: mnt\n                mountPath: /mnt\n              - name: coredump\n                mountPath: /var/coredump\n              - name: ascend-driver\n                mountPath: /usr/local/Ascend/driver\n              - name: driver\n                mountPath: /driver\n              - name: varlog\n                mountPath: /var/log\n            volumes:\n            - name: motor-config\n              configMap:\n                name: motor-config\n                defaultMode: 360\n            - name: mnt\n              hostPath:\n                path: /mnt\n            - name: coredump\n              hostPath:\n                path: /var/coredump\n                type: DirectoryOrCreate\n            - name: ascend-driver\n              hostPath:\n                path: /usr/local/Ascend/driver\n            - name: driver\n              hostPath:\n                path: /driver\n            - name: varlog\n              hostPath:\n                path: /var/log\n                type: DirectoryOrCreate\n    - name: kv-conductor\n      replicas: 0\n      services:\n      - name: kv-conductor\n        spec:\n          ports:\n          - port: 13333\n            protocol: TCP\n            targetPort: 13333\n          selector:\n            app: mindie-motor-kv-conductor\n          sessionAffinity: None\n          type: ClusterIP\n      workload:\n        apiVersion: apps/v1\n        kind: Deployment\n      metadata: {}\n      spec:\n        replicas: 1\n        selector:\n          matchLabels:\n            app: mindie-motor-kv-conductor\n        template:\n          metadata:\n            labels:\n              app: mindie-motor-kv-conductor\n              deploy-name: mindie-motor-kv-conductor\n          spec:\n            terminationGracePeriodSeconds: 5\n            automountServiceAccountToken: false\n            securityContext:\n              fsGroup: 1001\n            containers:\n            - image: mindie:1.0.0-aarch64-800I-A2\n              imagePullPolicy: IfNotPresent\n              name: mindie-motor-kv-conductor\n              securityContext:\n                allowPrivilegeEscalation: false\n                capabilities:\n                  drop:\n                  - ALL\n                seccompProfile:\n                  type: Unconfined\n              env:\n              - name: POD_IP\n                valueFrom:\n                  fieldRef:\n                    fieldPath: status.podIP\n              - name: CONFIGMAP_PATH\n                value: /mnt/configmap\n              - name: CONFIG_PATH\n                value: /usr/local/Ascend/pyMotor/conf\n              - name: ROLE\n                value: kv_conductor\n              command:\n              - /bin/bash\n              - -c\n              - source /mnt/configmap/boot.sh;\n              resources:\n                requests:\n                  memory: 2Gi\n                  cpu: '4'\n                limits:\n                  memory: 4Gi\n                  cpu: '8'\n              volumeMounts:\n              - name: motor-config\n                mountPath: /mnt/configmap\n              - name: mnt\n                mountPath: /mnt\n              - name: coredump\n                mountPath: /var/coredump\n            volumes:\n            - name: motor-config\n              configMap:\n                name: motor-config\n                defaultMode: 360\n            - name: mnt\n              hostPath:\n                path: /mnt\n            - name: coredump\n              hostPath:\n                path: /var/coredump\n                type: DirectoryOrCreate\n"
+    }
+  ],
+  "guidance": [
+    {
+      "planned": {
+        "port": 31027,
+        "yaml_path": "examples/deployer/yaml_template/controller_template.yaml",
+        "service_name": "mindie-motor-controller-observability-service",
+        "service_namespace": "mindie",
+        "purpose": "Controller observability",
+        "container_port": 1027,
+        "infer_set_name": null,
+        "role_name": null
+      },
+      "owner": {
+        "port": 31027,
+        "namespace": "other",
+        "service_name": "busy-controller-obs"
+      },
+      "text": "[NodePort] ERROR: NodePort conflict (same outcome as deploy without remap).\n  Conflicting port: 31027 (Controller observability)\n  Already allocated by: namespace=other service=busy-controller-obs\n  Kubernetes rejects Service create with: nodePort already allocated\n\nHow to fix:\n  1) Manually set motor_deploy_config.controller_observability_node_port in user_config.json to a free NodePort\n     (remap does not rewrite user_config; keep config in sync before next generate/deploy)\n  2) Or edit nodePort in generated yaml under output_yamls/ (or yaml_template/), then redeploy\n  Suggested NodePort range: 30000-32767",
+      "showlog_role": "controller",
+      "config_key": "controller_observability_node_port"
+    },
+    {
+      "planned": {
+        "port": 31015,
+        "yaml_path": "examples/deployer/yaml_template/coordinator_template.yaml",
+        "service_name": "mindie-motor-coordinator-infer",
+        "service_namespace": "mindie",
+        "purpose": "Coordinator infer",
+        "container_port": 1025,
+        "infer_set_name": null,
+        "role_name": null
+      },
+      "owner": {
+        "port": 31015,
+        "namespace": "mindie",
+        "service_name": "self-infer"
+      },
+      "text": "[NodePort] ERROR: NodePort conflict (same outcome as deploy without remap).\n  Conflicting port: 31015 (Coordinator infer)\n  Already allocated by: namespace=mindie service=self-infer\n  Kubernetes rejects Service create with: nodePort already allocated\n\nHow to fix:\n  1) Manually set motor_deploy_config.coordinator_infer_node_port in user_config.json to a free NodePort\n     (remap does not rewrite user_config; keep config in sync before next generate/deploy)\n  2) Or edit nodePort in generated yaml under output_yamls/ (or yaml_template/), then redeploy\n  Suggested NodePort range: 30000-32767",
+      "showlog_role": "coordinator",
+      "config_key": "coordinator_infer_node_port"
+    },
+    {
+      "planned": {
+        "port": 31017,
+        "yaml_path": "examples/deployer/yaml_template/coordinator_template.yaml",
+        "service_name": "mindie-motor-coordinator-obs",
+        "service_namespace": "mindie",
+        "purpose": "Coordinator metrics",
+        "container_port": 1027,
+        "infer_set_name": null,
+        "role_name": null
+      },
+      "owner": {
+        "port": 31017,
+        "namespace": "mindie",
+        "service_name": "mindie-server-0-decode"
+      },
+      "text": "[NodePort] ERROR: NodePort conflict (same outcome as deploy without remap).\n  Conflicting port: 31017 (Coordinator metrics)\n  Already allocated by: namespace=mindie service=mindie-server-0-decode\n  Kubernetes rejects Service create with: nodePort already allocated\n\nHow to fix:\n  1) Manually set motor_deploy_config.coordinator_obs_node_port in user_config.json to a free NodePort\n     (remap does not rewrite user_config; keep config in sync before next generate/deploy)\n  2) Or edit nodePort in generated yaml under output_yamls/ (or yaml_template/), then redeploy\n  Suggested NodePort range: 30000-32767",
+      "showlog_role": "coordinator",
+      "config_key": "coordinator_obs_node_port"
+    }
+  ],
+  "validate": [
+    {
+      "name": "ok-free-port",
+      "port": 32500,
+      "old_port": 31027,
+      "error": null
+    },
+    {
+      "name": "out-of-range",
+      "port": 1024,
+      "old_port": 31027,
+      "error": "[NodePort] invalid port 1024: out of range. Suggested NodePort range: 30000-32767"
+    },
+    {
+      "name": "occupied",
+      "port": 32000,
+      "old_port": 31027,
+      "error": "[NodePort] invalid port 32000: already allocated by namespace=kube-system service=cluster-port. Suggested NodePort range: 30000-32767"
+    },
+    {
+      "name": "reserved-by-plan",
+      "port": 31028,
+      "old_port": 31027,
+      "error": "[NodePort] invalid port 31028: already reserved by this deploy plan. Suggested NodePort range: 30000-32767"
+    }
+  ],
+  "purposes": [
+    {
+      "service_name": "mindie-motor-coordinator-infer",
+      "container_port": 1025,
+      "purpose": "Coordinator infer"
+    },
+    {
+      "service_name": "mindie-motor-coordinator-obs",
+      "container_port": 1027,
+      "purpose": "Coordinator metrics"
+    },
+    {
+      "service_name": "mindie-motor-controller-observability",
+      "container_port": 1027,
+      "purpose": "Controller observability"
+    },
+    {
+      "service_name": "observability",
+      "container_port": null,
+      "purpose": "Controller observability"
+    },
+    {
+      "service_name": "robust-service",
+      "container_port": null,
+      "purpose": "Service robust-service"
+    },
+    {
+      "service_name": "deploy-obs-sidecar",
+      "container_port": null,
+      "purpose": "Coordinator metrics"
+    },
+    {
+      "service_name": "plain-service",
+      "container_port": null,
+      "purpose": "Service plain-service"
+    }
+  ],
+  "summary": [
+    {
+      "planned": [
+        {
+          "port": 31027,
+          "yaml_path": "examples/deployer/yaml_template/controller_template.yaml",
+          "service_name": "mindie-motor-controller-observability-service",
+          "service_namespace": "mindie",
+          "purpose": "Controller observability",
+          "container_port": 1027,
+          "infer_set_name": null,
+          "role_name": null
+        },
+        {
+          "port": 31015,
+          "yaml_path": "examples/deployer/yaml_template/coordinator_template.yaml",
+          "service_name": "mindie-motor-coordinator-infer",
+          "service_namespace": "mindie",
+          "purpose": "Coordinator infer",
+          "container_port": 1025,
+          "infer_set_name": null,
+          "role_name": null
+        },
+        {
+          "port": 31017,
+          "yaml_path": "examples/deployer/yaml_template/coordinator_template.yaml",
+          "service_name": "mindie-motor-coordinator-obs",
+          "service_namespace": "mindie",
+          "purpose": "Coordinator metrics",
+          "container_port": 1027,
+          "infer_set_name": null,
+          "role_name": null
+        },
+        {
+          "port": 31015,
+          "yaml_path": "examples/deployer/yaml_template/single_container_template.yaml",
+          "service_name": "mindie-motor-coordinator-infer",
+          "service_namespace": "mindie",
+          "purpose": "Coordinator infer",
+          "container_port": 1025,
+          "infer_set_name": null,
+          "role_name": null
+        },
+        {
+          "port": 31027,
+          "yaml_path": "examples/deployer/yaml_template/infer_service_template.yaml",
+          "service_name": "mindie-motor-observability",
+          "service_namespace": "mindie",
+          "purpose": "Controller observability",
+          "container_port": 1027,
+          "infer_set_name": "vllm",
+          "role_name": "controller"
+        },
+        {
+          "port": 31015,
+          "yaml_path": "examples/deployer/yaml_template/infer_service_template.yaml",
+          "service_name": "mindie-motor-coordinator-infer",
+          "service_namespace": "mindie",
+          "purpose": "Coordinator infer",
+          "container_port": 1025,
+          "infer_set_name": "vllm",
+          "role_name": "coordinator"
+        },
+        {
+          "port": 31017,
+          "yaml_path": "examples/deployer/yaml_template/infer_service_template.yaml",
+          "service_name": "mindie-motor-coordinator-obs",
+          "service_namespace": "mindie",
+          "purpose": "Coordinator metrics",
+          "container_port": 1027,
+          "infer_set_name": "vllm",
+          "role_name": "coordinator"
+        }
+      ],
+      "remapping": {
+        "31027": 31028,
+        "31015": 31016,
+        "31017": 31018
+      },
+      "summary": [
+        31016,
+        31018,
+        31028
+      ]
+    }
+  ],
+  "sha256": "37445c75506530d332f8f3658ea1b927da98ba5bcad69d1a110a2aefe60dc1f0"
+}

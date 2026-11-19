@@ -1,0 +1,52 @@
+{
+  "provenance": {
+    "source": [
+      "motor/coordinator/scheduler/runtime/kv_usage.py"
+    ],
+    "git_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+    "generator": "scripts/gen_p12_batch2_goldens.py"
+  },
+  "layout": {
+    "magic": 1263949139,
+    "schema_version": 2,
+    "header_size": 64,
+    "entry_size": 16,
+    "header_fmt_size": 64,
+    "entry_fmt_size": 16,
+    "max_entries": 16,
+    "total_size": 320,
+    "default_max_entries": 10240,
+    "cache_ttl_seconds": 30.0,
+    "metric_name": "vllm:kv_cache_usage_perc"
+  },
+  "usages": [
+    {
+      "instance_id": 3,
+      "endpoint_id": 30,
+      "usage": 0.125
+    },
+    {
+      "instance_id": 3,
+      "endpoint_id": 31,
+      "usage": 0.5
+    },
+    {
+      "instance_id": 9,
+      "endpoint_id": 90,
+      "usage": 0.75
+    }
+  ],
+  "image_hex": "5355564b020000000200000000000000030000001000000001000000000000000000000000000000000000000000000000000000000000000000000000000000030000001e000000000000000000c03f030000001f000000000000000000e03f090000005a000000000000000000e83f",
+  "extracted": [
+    {
+      "instance_id": 3,
+      "endpoint_id": 30,
+      "usage": 0.4
+    },
+    {
+      "instance_id": 3,
+      "endpoint_id": 31,
+      "usage": 0.6
+    }
+  ]
+}

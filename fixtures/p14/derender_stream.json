@@ -1,0 +1,1089 @@
+{
+  "schema": 1,
+  "reference_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "streaming": {
+    "processor_cases": [
+      {
+        "name": "stream-processor",
+        "derender_results": [
+          {
+            "chunk": {
+              "id": "old-id",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "content": "hi"
+                  }
+                }
+              ]
+            },
+            "stream_state": {
+              "cursor": 1
+            }
+          },
+          {
+            "chunk": {
+              "id": "old-id",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "content": "!"
+                  }
+                }
+              ]
+            },
+            "stream_state": {
+              "cursor": 2
+            }
+          }
+        ],
+        "api": "/v1/chat/completions",
+        "request": {
+          "model": "glm",
+          "messages": [
+            {
+              "role": "user",
+              "content": "hi"
+            }
+          ]
+        },
+        "prompt_token_ids": [
+          5,
+          6
+        ],
+        "choice_index_offset": 0,
+        "emit_prompt_token_ids": true,
+        "steps": [
+          {
+            "input": "data: {\"choices\":[{\"index\":0,\"token_ids\":[11,12],\"delta\":{}}],\"created\":1}\n\n",
+            "expected": {
+              "kind": "ok",
+              "output": "data: {\"id\":\"req-1\",\"object\":\"chat.completion.chunk\",\"created\":1,\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hi\"},\"token_ids\":[11,12]}],\"prompt_token_ids\":[5,6]}\n\n"
+            }
+          },
+          {
+            "input": "data: {\"choices\":[{\"index\":0,\"token_ids\":[13],\"delta\":{\"content\":\"!\"}}]}\n\n",
+            "expected": {
+              "kind": "ok",
+              "output": "data: {\"id\":\"req-1\",\"object\":\"chat.completion.chunk\",\"created\":1,\"choices\":[{\"index\":0,\"delta\":{\"content\":\"!\"},\"token_ids\":[13]}]}\n\n"
+            }
+          },
+          {
+            "input": "data: {\"choices\":[],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":2},\"created\":1,\"system_fingerprint\":\"fp\"}\n\n",
+            "expected": {
+              "kind": "ok",
+              "output": "data: {\"created\":1,\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":2},\"system_fingerprint\":\"fp\",\"id\":\"req-1\",\"object\":\"chat.completion.chunk\",\"model\":\"glm\",\"choices\":[]}\n\n"
+            }
+          },
+          {
+            "input": "data: [DONE]\n\n",
+            "expected": {
+              "kind": "ok",
+              "output": "data: [DONE]\n\n"
+            }
+          },
+          {
+            "input": "data: not-json\n\n",
+            "expected": {
+              "kind": "http_exception",
+              "status_code": 502,
+              "detail": "Generate stream chunk is not valid JSON"
+            }
+          },
+          {
+            "input": "data: {\"choices\":\"invalid\"}\n\n",
+            "expected": {
+              "kind": "http_exception",
+              "status_code": 502,
+              "detail": "Generate stream chunk contains invalid choices"
+            }
+          },
+          {
+            "input": "data: {\"choices\":[{\"index\":0},{\"index\":1}]}\n\n",
+            "expected": {
+              "kind": "http_exception",
+              "status_code": 502,
+              "detail": "Streaming Derender requires exactly one choice per chunk"
+            }
+          },
+          {
+            "input": "data: {\"choices\":[{\"index\":-1}]}\n\n",
+            "expected": {
+              "kind": "http_exception",
+              "status_code": 502,
+              "detail": "Generate stream chunk contains invalid choice index"
+            }
+          }
+        ],
+        "render_calls": [
+          {
+            "api": "v1/chat/completions",
+            "payload": {
+              "stream": true,
+              "model": "glm",
+              "generate_chunk": {
+                "choices": [
+                  {
+                    "index": 0,
+                    "token_ids": [
+                      11,
+                      12
+                    ],
+                    "delta": {}
+                  }
+                ],
+                "created": 1
+              },
+              "stream_state": null,
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "prompt_tokens": 2,
+              "chat_request": {
+                "model": "glm",
+                "messages": [
+                  {
+                    "role": "user",
+                    "content": "hi"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "api": "v1/chat/completions",
+            "payload": {
+              "stream": true,
+              "model": "glm",
+              "generate_chunk": {
+                "choices": [
+                  {
+                    "index": 0,
+                    "token_ids": [
+                      13
+                    ],
+                    "delta": {
+                      "content": "!"
+                    }
+                  }
+                ]
+              },
+              "stream_state": {
+                "cursor": 1
+              },
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "prompt_tokens": 2,
+              "chat_request": {
+                "model": "glm",
+                "messages": [
+                  {
+                    "role": "user",
+                    "content": "hi"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "prompt_ids_emitted": true
+      },
+      {
+        "name": "stream-offset-and-obfuscation",
+        "derender_results": [
+          {
+            "chunk": {
+              "id": "old-id",
+              "object": "text_completion",
+              "choices": [
+                {
+                  "index": 0,
+                  "text": "x"
+                }
+              ]
+            },
+            "stream_state": {
+              "cursor": 1
+            }
+          }
+        ],
+        "api": "/v1/completions",
+        "request": {
+          "model": "glm",
+          "prompt": "hi"
+        },
+        "prompt_token_ids": [
+          5,
+          6
+        ],
+        "choice_index_offset": 3,
+        "emit_prompt_token_ids": true,
+        "steps": [
+          {
+            "input": "data: {\"choices\":[{\"index\":0,\"token_ids\":[111,112],\"text\":\"x\"}]}\n\n",
+            "expected": {
+              "kind": "ok",
+              "output": "data: {\"id\":\"req-1\",\"object\":\"text_completion\",\"choices\":[{\"index\":3,\"text\":\"x\",\"token_ids\":[11,12]}],\"prompt_token_ids\":[5,6]}\n\n"
+            }
+          }
+        ],
+        "render_calls": [
+          {
+            "api": "v1/completions",
+            "payload": {
+              "stream": true,
+              "model": "glm",
+              "generate_chunk": {
+                "choices": [
+                  {
+                    "index": 0,
+                    "token_ids": [
+                      11,
+                      12
+                    ],
+                    "text": "x"
+                  }
+                ]
+              },
+              "stream_state": null,
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "prompt_tokens": 2,
+              "completion_request": {
+                "model": "glm",
+                "prompt": "hi"
+              }
+            }
+          }
+        ],
+        "prompt_ids_emitted": true
+      },
+      {
+        "name": "stream-usage-only",
+        "api": "/v1/chat/completions",
+        "request": {
+          "model": "glm",
+          "prompt": "hi"
+        },
+        "prompt_token_ids": [
+          5,
+          6
+        ],
+        "choice_index_offset": 0,
+        "emit_prompt_token_ids": true,
+        "derender_results": [],
+        "steps": [
+          {
+            "input": "data: {\"choices\":[],\"usage\":{\"prompt_tokens\":1,\"completion_tokens\":1}}\n\n",
+            "expected": {
+              "kind": "ok",
+              "output": "data: {\"usage\":{\"prompt_tokens\":1,\"completion_tokens\":1},\"id\":\"req-1\",\"object\":\"chat.completion.chunk\",\"model\":\"glm\",\"choices\":[]}\n\n"
+            }
+          }
+        ],
+        "render_calls": [],
+        "prompt_ids_emitted": false
+      },
+      {
+        "name": "stream-usage-created-only",
+        "api": "/v1/chat/completions",
+        "request": {
+          "model": "glm",
+          "prompt": "hi"
+        },
+        "prompt_token_ids": [
+          5,
+          6
+        ],
+        "choice_index_offset": 0,
+        "emit_prompt_token_ids": true,
+        "derender_results": [],
+        "steps": [
+          {
+            "input": "data: {\"choices\":[],\"created\":7}\n\n",
+            "expected": {
+              "kind": "ok",
+              "output": "data: {\"created\":7,\"id\":\"req-1\",\"object\":\"chat.completion.chunk\",\"model\":\"glm\",\"choices\":[]}\n\n"
+            }
+          }
+        ],
+        "render_calls": [],
+        "prompt_ids_emitted": false
+      },
+      {
+        "name": "stream-no-token-ids",
+        "api": "/v1/chat/completions",
+        "request": {
+          "model": "glm",
+          "prompt": "hi"
+        },
+        "prompt_token_ids": [
+          5,
+          6
+        ],
+        "choice_index_offset": 0,
+        "emit_prompt_token_ids": true,
+        "derender_results": [
+          {
+            "chunk": {
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "content": "x"
+                  }
+                }
+              ]
+            },
+            "stream_state": null
+          }
+        ],
+        "steps": [
+          {
+            "input": "data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"x\"}}]}\n\n",
+            "expected": {
+              "kind": "ok",
+              "output": "data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"x\"}}],\"id\":\"req-1\",\"prompt_token_ids\":[5,6]}\n\n"
+            }
+          }
+        ],
+        "render_calls": [
+          {
+            "api": "v1/chat/completions",
+            "payload": {
+              "stream": true,
+              "model": "glm",
+              "generate_chunk": {
+                "choices": [
+                  {
+                    "index": 0,
+                    "delta": {
+                      "content": "x"
+                    }
+                  }
+                ]
+              },
+              "stream_state": null,
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "prompt_tokens": 2,
+              "chat_request": {
+                "model": "glm",
+                "prompt": "hi"
+              }
+            }
+          }
+        ],
+        "prompt_ids_emitted": true
+      },
+      {
+        "name": "stream-index-two-with-offset",
+        "api": "/v1/chat/completions",
+        "request": {
+          "model": "glm",
+          "prompt": "hi"
+        },
+        "prompt_token_ids": [
+          5,
+          6
+        ],
+        "choice_index_offset": 1,
+        "emit_prompt_token_ids": true,
+        "derender_results": [
+          {
+            "chunk": {
+              "choices": [
+                {
+                  "index": 2,
+                  "delta": {
+                    "content": "z"
+                  }
+                }
+              ]
+            },
+            "stream_state": {
+              "cursor": 9
+            }
+          }
+        ],
+        "steps": [
+          {
+            "input": "data: {\"choices\":[{\"index\":2,\"token_ids\":[31],\"delta\":{\"content\":\"z\"}}]}\n\n",
+            "expected": {
+              "kind": "ok",
+              "output": "data: {\"choices\":[{\"index\":3,\"delta\":{\"content\":\"z\"},\"token_ids\":[31]}],\"id\":\"req-1\",\"prompt_token_ids\":[5,6]}\n\n"
+            }
+          }
+        ],
+        "render_calls": [
+          {
+            "api": "v1/chat/completions",
+            "payload": {
+              "stream": true,
+              "model": "glm",
+              "generate_chunk": {
+                "choices": [
+                  {
+                    "index": 2,
+                    "token_ids": [
+                      31
+                    ],
+                    "delta": {
+                      "content": "z"
+                    }
+                  }
+                ]
+              },
+              "stream_state": null,
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "prompt_tokens": 2,
+              "chat_request": {
+                "model": "glm",
+                "prompt": "hi"
+              }
+            }
+          }
+        ],
+        "prompt_ids_emitted": true
+      },
+      {
+        "name": "stream-named-event-frame",
+        "api": "/v1/chat/completions",
+        "request": {
+          "model": "glm",
+          "prompt": "hi"
+        },
+        "prompt_token_ids": [
+          5,
+          6
+        ],
+        "choice_index_offset": 0,
+        "emit_prompt_token_ids": true,
+        "derender_results": [
+          {
+            "chunk": {
+              "object": "o",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {}
+                }
+              ]
+            },
+            "stream_state": null
+          }
+        ],
+        "steps": [
+          {
+            "input": "event: response.output_text.delta\ndata: {\"choices\":[{\"index\":0,\"token_ids\":[41]}],\"object\":\"o\"}\n\n",
+            "expected": {
+              "kind": "ok",
+              "output": "data: {\"object\":\"o\",\"choices\":[{\"index\":0,\"delta\":{},\"token_ids\":[41]}],\"id\":\"req-1\",\"prompt_token_ids\":[5,6]}\n\n"
+            }
+          }
+        ],
+        "render_calls": [
+          {
+            "api": "v1/chat/completions",
+            "payload": {
+              "stream": true,
+              "model": "glm",
+              "generate_chunk": {
+                "choices": [
+                  {
+                    "index": 0,
+                    "token_ids": [
+                      41
+                    ]
+                  }
+                ],
+                "object": "o"
+              },
+              "stream_state": null,
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "prompt_tokens": 2,
+              "chat_request": {
+                "model": "glm",
+                "prompt": "hi"
+              }
+            }
+          }
+        ],
+        "prompt_ids_emitted": true
+      },
+      {
+        "name": "stream-raw-json-frame",
+        "api": "/v1/chat/completions",
+        "request": {
+          "model": "glm",
+          "prompt": "hi"
+        },
+        "prompt_token_ids": [
+          5,
+          6
+        ],
+        "choice_index_offset": 0,
+        "emit_prompt_token_ids": true,
+        "derender_results": [
+          {
+            "chunk": {
+              "object": "o",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {}
+                }
+              ]
+            },
+            "stream_state": {
+              "cursor": 2
+            }
+          }
+        ],
+        "steps": [
+          {
+            "input": "{\"choices\":[{\"index\":0,\"token_ids\":[51]}],\"object\":\"o\"}\r\n",
+            "expected": {
+              "kind": "ok",
+              "output": "data: {\"object\":\"o\",\"choices\":[{\"index\":0,\"delta\":{},\"token_ids\":[51]}],\"id\":\"req-1\",\"prompt_token_ids\":[5,6]}\n\n"
+            }
+          }
+        ],
+        "render_calls": [
+          {
+            "api": "v1/chat/completions",
+            "payload": {
+              "stream": true,
+              "model": "glm",
+              "generate_chunk": {
+                "choices": [
+                  {
+                    "index": 0,
+                    "token_ids": [
+                      51
+                    ]
+                  }
+                ],
+                "object": "o"
+              },
+              "stream_state": null,
+              "prompt_token_ids": [
+                5,
+                6
+              ],
+              "prompt_tokens": 2,
+              "chat_request": {
+                "model": "glm",
+                "prompt": "hi"
+              }
+            }
+          }
+        ],
+        "prompt_ids_emitted": true
+      },
+      {
+        "name": "stream-done-only",
+        "api": "/v1/chat/completions",
+        "request": {
+          "model": "glm",
+          "prompt": "hi"
+        },
+        "prompt_token_ids": [
+          5,
+          6
+        ],
+        "choice_index_offset": 0,
+        "emit_prompt_token_ids": true,
+        "derender_results": [],
+        "steps": [
+          {
+            "input": "data: [DONE]\n\n",
+            "expected": {
+              "kind": "ok",
+              "output": "data: [DONE]\n\n"
+            }
+          }
+        ],
+        "render_calls": [],
+        "prompt_ids_emitted": false
+      },
+      {
+        "name": "stream-invalid-bool-index",
+        "api": "/v1/chat/completions",
+        "request": {
+          "model": "glm",
+          "prompt": "hi"
+        },
+        "prompt_token_ids": [
+          5,
+          6
+        ],
+        "choice_index_offset": 0,
+        "emit_prompt_token_ids": true,
+        "derender_results": [],
+        "steps": [
+          {
+            "input": "data: {\"choices\":[{\"index\":true}]}\n\n",
+            "expected": {
+              "kind": "http_exception",
+              "status_code": 502,
+              "detail": "Generate stream chunk contains invalid choice index"
+            }
+          }
+        ],
+        "render_calls": [],
+        "prompt_ids_emitted": false
+      },
+      {
+        "name": "stream-invalid-choice-not-object",
+        "api": "/v1/chat/completions",
+        "request": {
+          "model": "glm",
+          "prompt": "hi"
+        },
+        "prompt_token_ids": [
+          5,
+          6
+        ],
+        "choice_index_offset": 0,
+        "emit_prompt_token_ids": true,
+        "derender_results": [],
+        "steps": [
+          {
+            "input": "data: {\"choices\":[1]}\n\n",
+            "expected": {
+              "kind": "http_exception",
+              "status_code": 502,
+              "detail": "Streaming Derender requires exactly one choice per chunk"
+            }
+          }
+        ],
+        "render_calls": [],
+        "prompt_ids_emitted": false
+      }
+    ],
+    "session": {
+      "derender_results": [
+        {
+          "chunk": {
+            "id": "req-1",
+            "object": "chat.completion.chunk",
+            "created": 1,
+            "choices": [
+              {
+                "index": 0,
+                "delta": {
+                  "content": "hi"
+                },
+                "token_ids": [
+                  11,
+                  12
+                ]
+              }
+            ],
+            "prompt_token_ids": [
+              5,
+              6
+            ]
+          },
+          "stream_state": {
+            "cursor": 1
+          }
+        },
+        {
+          "chunk": {
+            "id": "req-1",
+            "object": "chat.completion.chunk",
+            "created": 1,
+            "choices": [
+              {
+                "index": 0,
+                "delta": {
+                  "content": "hi"
+                },
+                "token_ids": [
+                  11,
+                  12
+                ]
+              }
+            ],
+            "prompt_token_ids": [
+              5,
+              6
+            ]
+          },
+          "stream_state": {
+            "cursor": 1
+          }
+        }
+      ],
+      "first": "data: {\"id\":\"req-1\",\"object\":\"chat.completion.chunk\",\"created\":1,\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hi\"},\"token_ids\":[11,12]}],\"prompt_token_ids\":[5,6]}\n\n",
+      "after_rollback": "data: {\"id\":\"req-1\",\"object\":\"chat.completion.chunk\",\"created\":1,\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hi\"},\"token_ids\":[11,12]}],\"prompt_token_ids\":[5,6]}\n\n",
+      "prompt_ids_emitted": true,
+      "render_calls": [
+        {
+          "api": "v1/chat/completions",
+          "payload": {
+            "stream": true,
+            "model": "glm",
+            "generate_chunk": {
+              "choices": [
+                {
+                  "index": 0,
+                  "token_ids": [
+                    11,
+                    12
+                  ],
+                  "delta": {}
+                }
+              ],
+              "created": 1
+            },
+            "stream_state": null,
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "prompt_tokens": 2,
+            "chat_request": {
+              "model": "glm",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "api": "v1/chat/completions",
+          "payload": {
+            "stream": true,
+            "model": "glm",
+            "generate_chunk": {
+              "choices": [
+                {
+                  "index": 0,
+                  "token_ids": [
+                    11,
+                    12
+                  ],
+                  "delta": {}
+                }
+              ],
+              "created": 1
+            },
+            "stream_state": null,
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "prompt_tokens": 2,
+            "chat_request": {
+              "model": "glm",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "merge": {
+    "api": "/v1/chat/completions",
+    "request_id": "req-1",
+    "model": "glm",
+    "prompt_token_ids": [
+      [
+        5,
+        6
+      ],
+      [
+        7
+      ]
+    ],
+    "emit_prompt_token_ids": true,
+    "outputs": [
+      "data: {\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"p0\"},\"token_ids\":[11]}],\"id\":\"req-1\",\"prompt_token_ids\":[[5,6],[7]]}\n\n",
+      "data: {\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"p0b\"},\"token_ids\":[12]}],\"id\":\"req-1\"}\n\n",
+      "data: {\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":1,\"delta\":{\"content\":\"p1\"},\"token_ids\":[21]}],\"id\":\"req-1\"}\n\n",
+      "data: {\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":1,\"delta\":{\"content\":\"p1b\"},\"token_ids\":[22]}],\"id\":\"req-1\"}\n\n",
+      "data: {\"created\":1,\"system_fingerprint\":\"fp\",\"id\":\"req-1\",\"object\":\"chat.completion.chunk\",\"model\":\"glm\",\"choices\":[],\"usage\":{\"prompt_tokens\":3,\"completion_tokens\":4,\"extra\":{\"a\":1,\"b\":2}}}\n\n",
+      "data: [DONE]\n\n"
+    ],
+    "events": [
+      {
+        "event": "chunk",
+        "stream": 0,
+        "raw": "data: {\"choices\":[{\"index\":0,\"token_ids\":[11],\"delta\":{\"content\":\"p0\"}}]}\n\n"
+      },
+      {
+        "event": "chunk",
+        "stream": 0,
+        "raw": "data: {\"choices\":[{\"index\":0,\"token_ids\":[12],\"delta\":{\"content\":\"p0b\"}}]}\n\n"
+      },
+      {
+        "event": "usage",
+        "stream": 0,
+        "raw": "data: {\"choices\":[],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":2},\"created\":1,\"system_fingerprint\":\"fp\"}\n\n"
+      },
+      {
+        "event": "chunk",
+        "stream": 1,
+        "raw": "data: {\"choices\":[{\"index\":0,\"token_ids\":[21],\"delta\":{\"content\":\"p1\"}}]}\n\n"
+      },
+      {
+        "event": "chunk",
+        "stream": 1,
+        "raw": "data: {\"choices\":[{\"index\":0,\"token_ids\":[22],\"delta\":{\"content\":\"p1b\"}}]}\n\n"
+      },
+      {
+        "event": "usage",
+        "stream": 1,
+        "raw": "data: {\"choices\":[],\"usage\":{\"prompt_tokens\":1,\"completion_tokens\":2,\"extra\":{\"a\":1,\"b\":2}}}\n\n"
+      }
+    ],
+    "render_calls": [
+      [
+        {
+          "api": "v1/chat/completions",
+          "payload": {
+            "stream": true,
+            "model": "glm",
+            "generate_chunk": {
+              "choices": [
+                {
+                  "index": 0,
+                  "token_ids": [
+                    11
+                  ],
+                  "delta": {
+                    "content": "p0"
+                  }
+                }
+              ]
+            },
+            "stream_state": null,
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "prompt_tokens": 2,
+            "chat_request": {
+              "model": "glm",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "api": "v1/chat/completions",
+          "payload": {
+            "stream": true,
+            "model": "glm",
+            "generate_chunk": {
+              "choices": [
+                {
+                  "index": 0,
+                  "token_ids": [
+                    12
+                  ],
+                  "delta": {
+                    "content": "p0b"
+                  }
+                }
+              ]
+            },
+            "stream_state": {
+              "cursor": 1
+            },
+            "prompt_token_ids": [
+              5,
+              6
+            ],
+            "prompt_tokens": 2,
+            "chat_request": {
+              "model": "glm",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      [
+        {
+          "api": "v1/chat/completions",
+          "payload": {
+            "stream": true,
+            "model": "glm",
+            "generate_chunk": {
+              "choices": [
+                {
+                  "index": 0,
+                  "token_ids": [
+                    21
+                  ],
+                  "delta": {
+                    "content": "p1"
+                  }
+                }
+              ]
+            },
+            "stream_state": null,
+            "prompt_token_ids": [
+              7
+            ],
+            "prompt_tokens": 1,
+            "chat_request": {
+              "model": "glm",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "api": "v1/chat/completions",
+          "payload": {
+            "stream": true,
+            "model": "glm",
+            "generate_chunk": {
+              "choices": [
+                {
+                  "index": 0,
+                  "token_ids": [
+                    22
+                  ],
+                  "delta": {
+                    "content": "p1b"
+                  }
+                }
+              ]
+            },
+            "stream_state": {
+              "cursor": 1
+            },
+            "prompt_token_ids": [
+              7
+            ],
+            "prompt_tokens": 1,
+            "chat_request": {
+              "model": "glm",
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "hi"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    ],
+    "derender_results": [
+      [
+        {
+          "chunk": {
+            "object": "chat.completion.chunk",
+            "choices": [
+              {
+                "index": 0,
+                "delta": {
+                  "content": "p0"
+                }
+              }
+            ]
+          },
+          "stream_state": {
+            "cursor": 1
+          }
+        },
+        {
+          "chunk": {
+            "object": "chat.completion.chunk",
+            "choices": [
+              {
+                "index": 0,
+                "delta": {
+                  "content": "p0b"
+                }
+              }
+            ]
+          },
+          "stream_state": {
+            "cursor": 2
+          }
+        }
+      ],
+      [
+        {
+          "chunk": {
+            "object": "chat.completion.chunk",
+            "choices": [
+              {
+                "index": 0,
+                "delta": {
+                  "content": "p1"
+                }
+              }
+            ]
+          },
+          "stream_state": {
+            "cursor": 1
+          }
+        },
+        {
+          "chunk": {
+            "object": "chat.completion.chunk",
+            "choices": [
+              {
+                "index": 0,
+                "delta": {
+                  "content": "p1b"
+                }
+              }
+            ]
+          },
+          "stream_state": {
+            "cursor": 2
+          }
+        }
+      ]
+    ]
+  }
+}

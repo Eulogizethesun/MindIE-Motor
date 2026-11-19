@@ -1,0 +1,6 @@
+# A15: named exceptions for `anyhow` in library sources.
+#
+# One repo-relative path per line (for example `crates/motor-x/src/lib.rs`).
+# Every entry must be a deliberate, reviewable exception; the default is: use
+# `thiserror` in libraries and `anyhow` only in a bin's `main`.
+# Enforced by `python -I scripts/check_lib_anyhow.py` (run from scripts/rust_ci.sh).

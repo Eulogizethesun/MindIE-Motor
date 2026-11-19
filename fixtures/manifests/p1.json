@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "phase": "p1",
+  "corpus": [
+    {
+      "id": "contract/role_adapter",
+      "component": "transitions",
+      "kind": "contract",
+      "path": "contract/role_adapter.json",
+      "sha256": "3ec6e8aeabfc2db82c6312a9a5b4bdbfa399e1a6996fa8a1dee9d4e4900522d0",
+      "provenance": "extracted from motor/coordinator/daemon/role_adapter.py (Python reference)"
+    },
+    {
+      "id": "contract/supervisor",
+      "component": "transitions",
+      "kind": "contract",
+      "path": "contract/supervisor.json",
+      "sha256": "05fc3d73919ce3df019a7dca59a4c89b43f24dc23a6a8cc0cbc91ec0bf73b2d4",
+      "provenance": "extracted from process/constants.py, process/base.py and daemon/subprocess_supervisor.py"
+    },
+    {
+      "id": "contract/config_snapshot",
+      "component": "transitions",
+      "kind": "contract",
+      "path": "contract/config_snapshot.json",
+      "sha256": "d3193ecb958052bc9494e338886d4eb0f8a070c11db56c00fdded29a46c9fcde",
+      "provenance": "extracted from daemon/config_snapshot.py and daemon/role_adapter.py"
+    },
+    {
+      "id": "http/routes-expected",
+      "component": "coordinator-api",
+      "kind": "http",
+      "path": "http/routes-expected.json",
+      "sha256": "c444eb80033b09b588d7de8d103815a14feb940ea13458f4d27c7c99f44a215d",
+      "provenance": "collected from the live Python FastAPI apps on the linux-gate surface (Management/Observability/Inference/metaserver)"
+    }
+  ],
+  "min_corpus": {
+    "contract": 3,
+    "http": 1
+  },
+  "allowlist": {
+    "contract": [],
+    "http": []
+  }
+}

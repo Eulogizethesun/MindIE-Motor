@@ -1,0 +1,203 @@
+{
+  "applications": {
+    "inference": {
+      "framework_routes": [
+        "GET /docs",
+        "GET /docs/oauth2-redirect",
+        "GET /openapi.json",
+        "GET /redoc",
+        "HEAD /docs",
+        "HEAD /docs/oauth2-redirect",
+        "HEAD /openapi.json",
+        "HEAD /redoc"
+      ],
+      "reflection": [
+        "GET /docs",
+        "GET /docs/oauth2-redirect",
+        "GET /openapi.json",
+        "GET /redoc",
+        "GET /v1/models",
+        "HEAD /docs",
+        "HEAD /docs/oauth2-redirect",
+        "HEAD /openapi.json",
+        "HEAD /redoc",
+        "POST /v1/chat/completions",
+        "POST /v1/completions",
+        "POST /v1/messages",
+        "POST /v1/messages/count_tokens",
+        "POST /v1/responses"
+      ],
+      "routes": [
+        "GET /v1/models",
+        "POST /v1/chat/completions",
+        "POST /v1/completions",
+        "POST /v1/messages",
+        "POST /v1/messages/count_tokens",
+        "POST /v1/responses"
+      ]
+    },
+    "inference_agent_status": {
+      "framework_routes": [
+        "GET /docs",
+        "GET /docs/oauth2-redirect",
+        "GET /openapi.json",
+        "GET /redoc",
+        "HEAD /docs",
+        "HEAD /docs/oauth2-redirect",
+        "HEAD /openapi.json",
+        "HEAD /redoc"
+      ],
+      "reflection": [
+        "GET /agent-status",
+        "GET /docs",
+        "GET /docs/oauth2-redirect",
+        "GET /openapi.json",
+        "GET /redoc",
+        "HEAD /docs",
+        "HEAD /docs/oauth2-redirect",
+        "HEAD /openapi.json",
+        "HEAD /redoc",
+        "POST /agent-status"
+      ],
+      "routes": [
+        "GET /agent-status",
+        "POST /agent-status"
+      ]
+    },
+    "management": {
+      "framework_routes": [
+        "GET /docs",
+        "GET /docs/oauth2-redirect",
+        "GET /openapi.json",
+        "GET /redoc",
+        "HEAD /docs",
+        "HEAD /docs/oauth2-redirect",
+        "HEAD /openapi.json",
+        "HEAD /redoc"
+      ],
+      "reflection": [
+        "GET /",
+        "GET /docs",
+        "GET /docs/oauth2-redirect",
+        "GET /instances",
+        "GET /liveness",
+        "GET /openapi.json",
+        "GET /readiness",
+        "GET /redoc",
+        "GET /startup",
+        "HEAD /docs",
+        "HEAD /docs/oauth2-redirect",
+        "HEAD /openapi.json",
+        "HEAD /redoc",
+        "POST /instances/refresh",
+        "POST /precision/alarm_cleared"
+      ],
+      "routes": [
+        "GET /",
+        "GET /instances",
+        "GET /liveness",
+        "GET /readiness",
+        "GET /startup",
+        "POST /instances/refresh",
+        "POST /precision/alarm_cleared"
+      ]
+    },
+    "metaserver": {
+      "framework_routes": [
+        "GET /docs",
+        "GET /docs/oauth2-redirect",
+        "GET /openapi.json",
+        "GET /redoc",
+        "HEAD /docs",
+        "HEAD /docs/oauth2-redirect",
+        "HEAD /openapi.json",
+        "HEAD /redoc"
+      ],
+      "reflection": [
+        "GET /docs",
+        "GET /docs/oauth2-redirect",
+        "GET /openapi.json",
+        "GET /redoc",
+        "HEAD /docs",
+        "HEAD /docs/oauth2-redirect",
+        "HEAD /openapi.json",
+        "HEAD /redoc",
+        "POST /v1/metaserver"
+      ],
+      "routes": [
+        "POST /v1/metaserver"
+      ]
+    },
+    "observability": {
+      "framework_routes": [
+        "GET /docs",
+        "GET /docs/oauth2-redirect",
+        "GET /openapi.json",
+        "GET /redoc",
+        "HEAD /docs",
+        "HEAD /docs/oauth2-redirect",
+        "HEAD /openapi.json",
+        "HEAD /redoc"
+      ],
+      "reflection": [
+        "GET /docs",
+        "GET /docs/oauth2-redirect",
+        "GET /health",
+        "GET /instance/metrics",
+        "GET /instances",
+        "GET /metrics",
+        "GET /openapi.json",
+        "GET /redoc",
+        "HEAD /docs",
+        "HEAD /docs/oauth2-redirect",
+        "HEAD /openapi.json",
+        "HEAD /redoc"
+      ],
+      "routes": [
+        "GET /health",
+        "GET /instance/metrics",
+        "GET /instances",
+        "GET /metrics"
+      ]
+    },
+    "observability_central": {
+      "framework_routes": [
+        "GET /docs",
+        "GET /docs/oauth2-redirect",
+        "GET /openapi.json",
+        "GET /redoc",
+        "HEAD /docs",
+        "HEAD /docs/oauth2-redirect",
+        "HEAD /openapi.json",
+        "HEAD /redoc"
+      ],
+      "reflection": [
+        "GET /docs",
+        "GET /docs/oauth2-redirect",
+        "GET /health",
+        "GET /instance/metrics",
+        "GET /instances",
+        "GET /internal/agent-status",
+        "GET /metrics",
+        "GET /openapi.json",
+        "GET /redoc",
+        "HEAD /docs",
+        "HEAD /docs/oauth2-redirect",
+        "HEAD /openapi.json",
+        "HEAD /redoc",
+        "POST /internal/agent-status"
+      ],
+      "routes": [
+        "GET /health",
+        "GET /instance/metrics",
+        "GET /instances",
+        "GET /internal/agent-status",
+        "GET /metrics",
+        "POST /internal/agent-status"
+      ]
+    }
+  },
+  "commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "generated_by": "scripts/gen_p17_api_surface.py",
+  "schema": 1
+}

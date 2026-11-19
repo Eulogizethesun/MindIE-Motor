@@ -1,0 +1,25 @@
+# Copyright (c) Huawei Technologies Co., Ltd. 2025-2026. All rights reserved.
+# MindIE is licensed under Mulan PSL v2.
+# You can use this software according to the terms and conditions of the Mulan PSL v2.
+# You may obtain a copy of Mulan PSL v2 at:
+#         http://license.coscl.org.cn/MulanPSL2
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+# See the Mulan PSL v2 for more details.
+
+[package]
+name = "motor-sys"
+description = "Thin OS wrappers (process title, ppid, listen-socket options) for phase p4 batch A"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+# A4 carve-out: this crate is allowed to hold unsafe code. The current
+# implementation keeps `#![forbid(unsafe_code)]` and delegates the three raw
+# syscalls to `nix`, so no unsafe block is introduced.
+[dependencies]
+
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.31", features = ["process", "socket", "signal"] }

@@ -63,31 +63,21 @@ RUN set -eux; \
     rustc --version; \
     cargo --version
 
+# p22 cutover (PLAN §p22 细节): the image never clones the repository and never
+# runs build.sh. The pre-built pure-data wheel is the only payload; its
+# data_files (share/motor) are copied to /opt/motor for runtime templates.
+COPY dist/motor-*.whl /tmp/motor-dist/
+# examples/features (A35 scope-residual) is not built in-image anymore; pass a
+# prebuilt wheel through this build-arg when the image needs the reporter.
+ARG CCAE_REPORTER_WHEEL=""
 RUN set -eux; \
-    git clone --branch v3.2.0.beta.1 https://gitcode.com/Ascend/MindIE-Motor.git /opt/MindIE-Motor; \
-    cd /opt/MindIE-Motor; \
-    git checkout d6554728c45f06208b1992ba1f1411e1371c3f82; \
-    rm -rf .git
-
-WORKDIR /opt/MindIE-Motor
-
-RUN set -eux; \
-    pip install --no-cache-dir -r requirements.txt; \
-    bash build.sh; \
-    pip install --no-cache-dir --force-reinstall dist/motor*.whl; \
-    # -P: do not prepend WORKDIR to sys.path, so this asserts the site-packages
-    # install rather than motor/ from the cloned source tree.
-    python -P -c "from pathlib import Path; import motor.coordinator.workload_shm_rs as p; lib=Path(p.__file__).resolve().parent/'lib'/'libmindie_workload_shm.so'; assert lib.is_file() and lib.stat().st_size>0, lib"; \
-    python -P -c "from pathlib import Path; import motor; bin=Path(motor.__file__).resolve().parent/'kv_conductor'/'bin'/'kv-conductor'; assert bin.is_file() and bin.stat().st_size>0, bin"; \
-    rm -rf build/ motor.egg-info/ dist/ \
-        motor/coordinator/workload_shm_rs/target motor/kv_conductor/target
-
-RUN set -eux; \
-    cd examples/features/observability; \
-    pip install --no-cache-dir -r requirements.txt; \
-    bash build.sh; \
-    pip install --no-cache-dir --force-reinstall dist/ccae_reporter-*.whl; \
-    rm -rf build/ dist/ ccae_reporter.egg-info/
+    pip install --no-cache-dir --force-reinstall /tmp/motor-dist/motor-*.whl; \
+    SHARE="$(python3 -c 'import sys; print(sys.prefix + "/share/motor")')"; \
+    if [ -d "$SHARE" ]; then mkdir -p /opt/motor; cp -a "$SHARE"/. /opt/motor/; fi; \
+    if [ -n "${CCAE_REPORTER_WHEEL}" ]; then \
+        pip install --no-cache-dir --force-reinstall "${CCAE_REPORTER_WHEEL}"; \
+    fi; \
+    rm -rf /tmp/motor-dist
 
 # msprobe (MindStudio precision debugging toolkit) from PyPI. Pinned so rebuilds
 # stay reproducible; bump deliberately when a newer release is needed.
@@ -95,14 +85,6 @@ RUN set -eux; \
     pip install --no-cache-dir mindstudio-probe==26.1.0.post1; \
     python -P -c "from importlib.metadata import version; print(version('mindstudio-probe'))"; \
     command -v msprobe
-
-RUN set -eux; \
-    mkdir -p /tmp/motor; \
-    mv /opt/MindIE-Motor/examples /tmp/motor/; \
-    ls -l /tmp/motor/examples; \
-    rm -rf /tmp/motor/examples/features/fault_tolerance/ras_monitor; \
-    ls -l /tmp/motor/examples/features/fault_tolerance; \
-    find /tmp -mindepth 1 -maxdepth 1 ! -name "motor" -exec rm -rf {} +
 
 WORKDIR /workspace
 

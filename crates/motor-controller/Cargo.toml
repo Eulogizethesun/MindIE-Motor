@@ -1,0 +1,79 @@
+# Copyright (c) Huawei Technologies Co., Ltd. 2025-2026. All rights reserved.
+# MindIE is licensed under Mulan PSL v2.
+# You can use this software according to the terms and conditions of the Mulan PSL v2.
+# You may obtain a copy of Mulan PSL v2 at:
+#         http://license.coscl.org.cn/MulanPSL2
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+# EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+# MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+# See the Mulan PSL v2 for more details.
+
+[package]
+name = "motor-controller"
+description = "Controller core: instance state machine, observers, event pusher and management API (phase p8)"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# p9 fault-evidence surface (kube-rs watch / ConfigMap). Declared early so the
+# pre-registered [[feature_gate]] stays satisfied (A5/A39: opt-in, default off).
+k8s = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+motor-types = { path = "../motor-types" }
+motor-protocol = { path = "../motor-protocol" }
+motor-config = { path = "../motor-config" }
+motor-rt = { path = "../motor-rt", features = ["etcd"] }
+motor-api-client = { path = "../motor-api-client" }
+motor-sys = { path = "../motor-sys" }
+
+[[bin]]
+name = "motor-controller"
+path = "src/bin/motor_controller.rs"
+
+[[test]]
+name = "configmap_golden"
+path = "tests/configmap_golden.rs"
+required-features = ["k8s"]
+
+[[test]]
+name = "watch_replay"
+path = "tests/watch_replay.rs"
+required-features = ["k8s"]
+
+[[test]]
+name = "fault_manager"
+path = "tests/fault_manager.rs"
+required-features = ["k8s"]
+
+[[test]]
+name = "strategy_matrix"
+path = "tests/strategy_matrix.rs"
+
+[[test]]
+name = "dp_scale_down_txn"
+path = "tests/dp_scale_down_txn.rs"
+
+[[test]]
+name = "serving_overlay"
+path = "tests/serving_overlay.rs"
+
+[[test]]
+name = "can_serve_convergence"
+path = "tests/can_serve_convergence.rs"
+
+[[test]]
+name = "watch_transport"
+path = "tests/watch_transport.rs"
+required-features = ["k8s"]
+
+[[test]]
+name = "fault_runtime_wiring"
+path = "tests/fault_runtime_wiring.rs"
+required-features = ["k8s"]

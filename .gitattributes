@@ -9,3 +9,10 @@
 # Preserve existing model JSON line endings during directory moves.
 model_configs/**/env.json -text
 model_configs/**/user_config.json -text
+
+# p13 goldens were frozen with CRLF-based digests (A12.1 append-only: the
+# registered sha256 values cannot be rewritten). Store their bytes verbatim
+# (CRLF) so the worktree, a fresh linux-gate checkout and `git archive` all
+# hash to the frozen digests. See decisions/p13-fixture-eol-pin.md.
+fixtures/manifests/p13.json -text
+fixtures/p13/*.json -text

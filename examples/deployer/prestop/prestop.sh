@@ -31,7 +31,16 @@ fi
 echo "[prestop] Found NM PID: ${NM_PID}"
 
 exit_code=0
-python3 "${CONFIGMAP_PATH}/prestop.py" "$@" 2>&1 || exit_code=$?
+if [ "${MOTOR_RUNTIME_DEPLOYER:-rust}" = "python" ]; then
+    python3 -I "${MOTOR_DEPLOYER_PY_ROOT:-/opt/motor/examples/deployer}/prestop/prestop.py" "$@" 2>&1 || exit_code=$?
+elif command -v motor-prestop >/dev/null 2>&1; then
+    motor-prestop "$@" 2>&1 || exit_code=$?
+elif [ -x "${MOTOR_RUNTIME_BIN_DIR:-/usr/local/bin}/motor-prestop" ]; then
+    "${MOTOR_RUNTIME_BIN_DIR:-/usr/local/bin}/motor-prestop" "$@" 2>&1 || exit_code=$?
+else
+    echo "[prestop] ERROR: motor-prestop was not found"
+    exit_code=1
+fi
 
 echo "[prestop] Exit code: ${exit_code}"
 echo "[prestop] Timestamp: $(date -Iseconds)"

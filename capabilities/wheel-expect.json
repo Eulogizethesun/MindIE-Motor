@@ -1,0 +1,32 @@
+{
+  "schema": 2,
+  "description": "Members a motor wheel must and must not contain. Consumed by scripts/wheel_gate.sh.",
+  "required_members": [
+    "motor/coordinator/workload_shm_rs/lib/libmindie_workload_shm.so",
+    "motor/kv_conductor/bin/motor-kv-conductor",
+    "motor/node_manager/bin/motor-node-manager",
+    "motor/node_manager/bin/motor-kv-shim",
+    "motor/controller/bin/motor-controller",
+    "motor/coordinator/bin/motor-coordinator",
+    "motor/coordinator/bin/motor-register",
+    "motor/deployer/bin/motor-deploy",
+    "motor/deployer/bin/motor-probe",
+    "motor/deployer/bin/motor-prestop",
+    "motor/deployer/bin/motor-tools"
+  ],
+  "forbidden_members": [],
+  "forbidden_suffixes": [],
+  "required_suffixes": [],
+  "notes": [
+    "p0: the cdylib is mandatory because Coordinator cannot start without it (no Python ledger fallback).",
+    "p0 G8 / A11 (11th revision): required_members uses the exact wheel member path motor/kv_conductor/bin/motor-kv-conductor. wheel_gate.sh does exact matching only; there is no '/' suffix fallback.",
+    "p0 G8: the kv-conductor bin target is now motor-kv-conductor; a wheel that omits it fails this gate (build.sh still soft-skips the compile, the gate is what makes the omission loud).",
+    "If a wildcard is ever needed, add required_suffixes:[{suffix,min_count}] instead of loosening required_members.",
+    "p22 does NOT inherit this file: it uses capabilities/wheel-expect-p22.json with its own 10 exact .data/scripts/motor-* members plus forbidden_suffixes:[\".py\"].",
+    "p6: the NodeManager main-chain binary is required so scripts/motor-run can select motor-node-manager (A8); p22 switches to the .data/scripts layout.",
+    "p8: the Controller binary is required so scripts/motor-run can select motor-controller (A8).",
+    "p19: the Deployer binary is required as the exact member motor/deployer/bin/motor-deploy; the deployer entry bypasses the dispatcher (A16) but the wheel still ships it. build.sh and setup.py add the member in the same commit.",
+    "p20: the tools members motor/deployer/bin/{motor-probe,motor-prestop,motor-tools} are required (PLAN §p20 细节 p20-wheel); build.sh/setup.py add them from the same commit so p22 can install them.",
+    "p17: the Coordinator role binary is required as the exact member motor/coordinator/bin/motor-coordinator; the Python daemon supervises it per role (--role obs|mgmt) and p18 adds the daemon takeover. build.sh and setup.py add the member in the same commit."
+  ]
+}

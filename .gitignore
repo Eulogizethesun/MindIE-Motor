@@ -72,6 +72,17 @@ target/
 
 # kv-conductor build output (bundled binary in whl, built by build.sh)
 motor/kv_conductor/bin/
+# node-manager build output (bundled binary in whl, built by build.sh)
+motor/node_manager/bin/
+motor/controller/bin/
+# coordinator role binary (p17: bundled `motor-coordinator` in whl, built by build.sh)
+motor/coordinator/bin/
+# deployer build output (p19: bundled `motor-deploy` binary in whl, built by build.sh)
+motor/deployer/bin/
+
+# tool/agent state directories are not product tree (PLAN §p19 步骤 0, R73-5);
+# without this rule the p19 clean-tree precondition is permanently false.
+**/.omc/
 
 # Jupyter Notebook
 .ipynb_checkpoints
@@ -122,8 +133,6 @@ examples/deployer/output_yamls/*
 examples/features/observability/stack/loki/.build/
 examples/features/observability/stack/generated/
 examples/features/observability/stack/.native-runtime/
-motor/kv_conductor/Cargo.lock
-motor/coordinator/workload_shm_rs/Cargo.lock
 motor/coordinator/workload_shm_rs/lib/
 motor/kv_conductor/curl.sh
 Dockerfile.motor-e2e-kv
@@ -136,3 +145,12 @@ gitleaks
 .motor-local/
 .motor-workspace-local/
 docs/skill_pr_description.md
+
+# Gate evidence directory: files are committed explicitly with `git add -f`
+# (PLAN A9: artifact pointers must be versioned). Ignoring the directory keeps
+# linux-gate snapshots byte-identical to HEAD outside the product paths, which
+# the p18+ `product_tree_equal` predicate requires.
+out/
+
+# A8 runtime mapping staged by build.sh (single source: capabilities/runtime-dispatch.json)
+/motor/runtime-dispatch.json

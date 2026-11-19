@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "process_names": {
+    "mgmt": "MgmtProcess",
+    "obs": "ObsProcess",
+    "inference": "InferenceWorkers"
+  },
+  "start_order": [
+    "MgmtProcess",
+    "ObsProcess",
+    "InferenceWorkers"
+  ],
+  "stop_order": [
+    "InferenceWorkers",
+    "ObsProcess",
+    "MgmtProcess"
+  ],
+  "terminate_timeout_sec": 10.0,
+  "is_running": "any(alive)",
+  "check_interval_sec": 2.0,
+  "restart_window_seconds": 60.0,
+  "max_restart_per_minute": 5,
+  "exitcode_nonzero_is_fatal": true
+}

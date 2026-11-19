@@ -1,0 +1,255 @@
+{
+  "schema": 1,
+  "generated_by": "scripts/gen_p6_messages_golden.py",
+  "git_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "python_version": "3.14.4",
+  "samples": {
+    "register": {
+      "json": {
+        "job_name": "job",
+        "model_name": "model",
+        "engine_type": "vllm",
+        "dispatch_capabilities": [
+          "concurrent_engine_sync"
+        ],
+        "ft_capability": {
+          "enabled": true,
+          "scale_down_supported": true,
+          "external_lb": false,
+          "auto_recovery": false,
+          "fused_mc2_enabled": false,
+          "eplb_enabled": false,
+          "num_redundant_experts": 0
+        },
+        "role": "union",
+        "pod_ip": "10.0.0.1",
+        "business_port": [
+          "8000",
+          "8001"
+        ],
+        "bootstrap_port": 9000,
+        "nm_port": "1026",
+        "parallel_config": {
+          "dp_size": 2,
+          "pcp_size": 1,
+          "tp_size": 1,
+          "ep_size": 1,
+          "pp_size": 1,
+          "world_size": 2,
+          "local_world_size": 1,
+          "dp_master_port": 29500
+        },
+        "enable_multi_endpoints": true,
+        "device_num": 2,
+        "ranktable": {
+          "version": "1.0",
+          "status": "completed",
+          "server_count": "1",
+          "server_list": [
+            {
+              "server_id": "10.0.0.1",
+              "container_ip": "10.0.0.1",
+              "device": [
+                {
+                  "device_ip": "10.0.0.11",
+                  "device_id": "0",
+                  "rank_id": "0",
+                  "super_device_id": null
+                }
+              ]
+            }
+          ]
+        },
+        "nnodes": 2,
+        "is_master": false
+      },
+      "compact": "{\"job_name\":\"job\",\"model_name\":\"model\",\"engine_type\":\"vllm\",\"dispatch_capabilities\":[\"concurrent_engine_sync\"],\"ft_capability\":{\"enabled\":true,\"scale_down_supported\":true,\"external_lb\":false,\"auto_recovery\":false,\"fused_mc2_enabled\":false,\"eplb_enabled\":false,\"num_redundant_experts\":0},\"role\":\"union\",\"pod_ip\":\"10.0.0.1\",\"business_port\":[\"8000\",\"8001\"],\"bootstrap_port\":9000,\"nm_port\":\"1026\",\"parallel_config\":{\"dp_size\":2,\"pcp_size\":1,\"tp_size\":1,\"ep_size\":1,\"pp_size\":1,\"world_size\":2,\"local_world_size\":1,\"dp_master_port\":29500},\"enable_multi_endpoints\":true,\"device_num\":2,\"ranktable\":{\"version\":\"1.0\",\"status\":\"completed\",\"server_count\":\"1\",\"server_list\":[{\"server_id\":\"10.0.0.1\",\"container_ip\":\"10.0.0.1\",\"device\":[{\"device_ip\":\"10.0.0.11\",\"device_id\":\"0\",\"rank_id\":\"0\",\"super_device_id\":null}]}]},\"nnodes\":2,\"is_master\":false}"
+    },
+    "reregister": {
+      "json": {
+        "job_name": "job",
+        "model_name": "model",
+        "engine_type": "vllm",
+        "dispatch_capabilities": [
+          "concurrent_engine_sync"
+        ],
+        "ft_capability": {
+          "enabled": true,
+          "scale_down_supported": false,
+          "external_lb": false,
+          "auto_recovery": false,
+          "fused_mc2_enabled": false,
+          "eplb_enabled": false,
+          "num_redundant_experts": 0
+        },
+        "instance_id": 7,
+        "role": "decode",
+        "pod_ip": "10.0.0.1",
+        "nm_port": "1026",
+        "parallel_config": {
+          "dp_size": 2,
+          "pcp_size": 1,
+          "tp_size": 1,
+          "ep_size": 1,
+          "pp_size": 1,
+          "world_size": 2,
+          "local_world_size": 1,
+          "dp_master_port": 29500
+        },
+        "enable_multi_endpoints": false,
+        "device_num": 2,
+        "endpoints": [
+          {
+            "id": 0,
+            "ip": "10.0.0.1",
+            "business_port": "8000",
+            "bootstrap_port": 9000,
+            "kv_events_port": null,
+            "kv_replay_port": null,
+            "status": "initial",
+            "device_infos": [
+              {
+                "device_ip": "10.0.0.11",
+                "device_id": "0",
+                "rank_id": "0",
+                "super_device_id": null
+              }
+            ],
+            "hb_timestamp": 0.0,
+            "workload": {
+              "active_tokens": 0.0
+            },
+            "headless": false,
+            "engine_rank": null
+          },
+          {
+            "id": 1,
+            "ip": "10.0.0.1",
+            "business_port": "8001",
+            "bootstrap_port": 9001,
+            "kv_events_port": null,
+            "kv_replay_port": null,
+            "status": "normal",
+            "device_infos": [
+              {
+                "device_ip": "10.0.0.11",
+                "device_id": "0",
+                "rank_id": "1",
+                "super_device_id": null
+              }
+            ],
+            "hb_timestamp": 0.0,
+            "workload": {
+              "active_tokens": 0.0
+            },
+            "headless": false,
+            "engine_rank": null
+          }
+        ],
+        "nnodes": 2,
+        "node_rank": 1
+      },
+      "compact": "{\"job_name\":\"job\",\"model_name\":\"model\",\"engine_type\":\"vllm\",\"dispatch_capabilities\":[\"concurrent_engine_sync\"],\"ft_capability\":{\"enabled\":true,\"scale_down_supported\":false,\"external_lb\":false,\"auto_recovery\":false,\"fused_mc2_enabled\":false,\"eplb_enabled\":false,\"num_redundant_experts\":0},\"instance_id\":7,\"role\":\"decode\",\"pod_ip\":\"10.0.0.1\",\"nm_port\":\"1026\",\"parallel_config\":{\"dp_size\":2,\"pcp_size\":1,\"tp_size\":1,\"ep_size\":1,\"pp_size\":1,\"world_size\":2,\"local_world_size\":1,\"dp_master_port\":29500},\"enable_multi_endpoints\":false,\"device_num\":2,\"endpoints\":[{\"id\":0,\"ip\":\"10.0.0.1\",\"business_port\":\"8000\",\"bootstrap_port\":9000,\"kv_events_port\":null,\"kv_replay_port\":null,\"status\":\"initial\",\"device_infos\":[{\"device_ip\":\"10.0.0.11\",\"device_id\":\"0\",\"rank_id\":\"0\",\"super_device_id\":null}],\"hb_timestamp\":0.0,\"workload\":{\"active_tokens\":0.0},\"headless\":false,\"engine_rank\":null},{\"id\":1,\"ip\":\"10.0.0.1\",\"business_port\":\"8001\",\"bootstrap_port\":9001,\"kv_events_port\":null,\"kv_replay_port\":null,\"status\":\"normal\",\"device_infos\":[{\"device_ip\":\"10.0.0.11\",\"device_id\":\"0\",\"rank_id\":\"1\",\"super_device_id\":null}],\"hb_timestamp\":0.0,\"workload\":{\"active_tokens\":0.0},\"headless\":false,\"engine_rank\":null}],\"nnodes\":2,\"node_rank\":1}"
+    },
+    "start_cmd": {
+      "json": {
+        "job_name": "job",
+        "role": "prefill",
+        "instance_id": 7,
+        "endpoints": [
+          {
+            "id": 0,
+            "ip": "10.0.0.1",
+            "business_port": "8000",
+            "bootstrap_port": 9000,
+            "kv_events_port": null,
+            "kv_replay_port": null,
+            "status": "initial",
+            "device_infos": [
+              {
+                "device_ip": "10.0.0.11",
+                "device_id": "0",
+                "rank_id": "0",
+                "super_device_id": null
+              }
+            ],
+            "hb_timestamp": 0.0,
+            "workload": {
+              "active_tokens": 0.0
+            },
+            "headless": false,
+            "engine_rank": null
+          },
+          {
+            "id": 1,
+            "ip": "10.0.0.1",
+            "business_port": "8001",
+            "bootstrap_port": 9001,
+            "kv_events_port": null,
+            "kv_replay_port": null,
+            "status": "normal",
+            "device_infos": [
+              {
+                "device_ip": "10.0.0.11",
+                "device_id": "0",
+                "rank_id": "1",
+                "super_device_id": null
+              }
+            ],
+            "hb_timestamp": 0.0,
+            "workload": {
+              "active_tokens": 0.0
+            },
+            "headless": false,
+            "engine_rank": null
+          }
+        ],
+        "master_dp_ip": "10.0.0.2",
+        "ranktable": {
+          "version": "1.0",
+          "status": "completed",
+          "server_count": "1",
+          "server_list": [
+            {
+              "server_id": "10.0.0.1",
+              "container_ip": "10.0.0.1",
+              "device": [
+                {
+                  "device_ip": "10.0.0.11",
+                  "device_id": "0",
+                  "rank_id": "0",
+                  "super_device_id": null
+                }
+              ]
+            }
+          ]
+        },
+        "d2d_peer_ips": [
+          "10.0.0.3",
+          "10.0.0.4"
+        ],
+        "node_rank": 0,
+        "extra_env": {
+          "MOTOR_TEST_FLAG": "on",
+          "VLLM_ELASTIC_EP_SCALE_UP_LAUNCH": "1"
+        }
+      },
+      "compact": "{\"job_name\":\"job\",\"role\":\"prefill\",\"instance_id\":7,\"endpoints\":[{\"id\":0,\"ip\":\"10.0.0.1\",\"business_port\":\"8000\",\"bootstrap_port\":9000,\"kv_events_port\":null,\"kv_replay_port\":null,\"status\":\"initial\",\"device_infos\":[{\"device_ip\":\"10.0.0.11\",\"device_id\":\"0\",\"rank_id\":\"0\",\"super_device_id\":null}],\"hb_timestamp\":0.0,\"workload\":{\"active_tokens\":0.0},\"headless\":false,\"engine_rank\":null},{\"id\":1,\"ip\":\"10.0.0.1\",\"business_port\":\"8001\",\"bootstrap_port\":9001,\"kv_events_port\":null,\"kv_replay_port\":null,\"status\":\"normal\",\"device_infos\":[{\"device_ip\":\"10.0.0.11\",\"device_id\":\"0\",\"rank_id\":\"1\",\"super_device_id\":null}],\"hb_timestamp\":0.0,\"workload\":{\"active_tokens\":0.0},\"headless\":false,\"engine_rank\":null}],\"master_dp_ip\":\"10.0.0.2\",\"ranktable\":{\"version\":\"1.0\",\"status\":\"completed\",\"server_count\":\"1\",\"server_list\":[{\"server_id\":\"10.0.0.1\",\"container_ip\":\"10.0.0.1\",\"device\":[{\"device_ip\":\"10.0.0.11\",\"device_id\":\"0\",\"rank_id\":\"0\",\"super_device_id\":null}]}]},\"d2d_peer_ips\":[\"10.0.0.3\",\"10.0.0.4\"],\"node_rank\":0,\"extra_env\":{\"MOTOR_TEST_FLAG\":\"on\",\"VLLM_ELASTIC_EP_SCALE_UP_LAUNCH\":\"1\"}}"
+    },
+    "heartbeat": {
+      "json": {
+        "job_name": "job",
+        "ins_id": 7,
+        "ip": "10.0.0.1",
+        "status": {
+          "0": "initial",
+          "1": "normal",
+          "2": "abnormal",
+          "3": "paused",
+          "4": "wait2start"
+        }
+      },
+      "compact": "{\"job_name\":\"job\",\"ins_id\":7,\"ip\":\"10.0.0.1\",\"status\":{\"0\":\"initial\",\"1\":\"normal\",\"2\":\"abnormal\",\"3\":\"paused\",\"4\":\"wait2start\"}}"
+    }
+  }
+}

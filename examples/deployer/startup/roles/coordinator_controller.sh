@@ -32,18 +32,22 @@ do
 done
 
 set_coordinator_env
-# not necessary if no ccae
-python3 -m ccae_reporter.run Coordinator &
-motor_track_helper $!
+# not necessary if no ccae (p20: opt-in guard, default off)
+if [ "${ENABLE_CCAE_REPORTER:-0}" = "1" ]; then
+    python3 -m ccae_reporter.run Coordinator &
+    motor_track_helper $!
+fi
 
-ROLE=coordinator python3 -m motor.coordinator.main &
+ROLE=coordinator bash "${MOTOR_RUN:-/opt/motor/scripts/motor-run}" --component coordinator &
 motor_track_child $!
 
 set_controller_env
-# not necessary if no ccae
-python3 -m ccae_reporter.run Controller &
-motor_track_helper $!
-ROLE=controller python3 -m motor.controller.main --config "$USER_CONFIG_PATH" &
+# not necessary if no ccae (p20: opt-in guard, default off)
+if [ "${ENABLE_CCAE_REPORTER:-0}" = "1" ]; then
+    python3 -m ccae_reporter.run Controller &
+    motor_track_helper $!
+fi
+ROLE=controller bash "${MOTOR_RUN:-/opt/motor/scripts/motor-run}" --component controller -- --config "$USER_CONFIG_PATH" &
 motor_track_child $!
 
 motor_supervise_children

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "atomic": "tmp+rename",
+  "daemon_only_owner": true,
+  "argv_flag": "--config",
+  "child_rereads_user_config": false,
+  "required_fields": [
+    "schema",
+    "component",
+    "generated_at",
+    "config"
+  ],
+  "snapshot_schema": 1
+}

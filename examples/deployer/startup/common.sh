@@ -126,9 +126,18 @@ setup_ascend_cache_path() {
 
 apply_patches() {
     local patch_root="${MOTOR_PATCH_ROOT}"
-    if [ ! -f "${patch_root}/patch_apply.py" ] && [ -f "${SCRIPT_DIR}/../patch/patch_apply.py" ]; then
+    if [ ! -d "${patch_root}" ] && [ -d "${SCRIPT_DIR}/../patch" ]; then
         patch_root="$(cd "${SCRIPT_DIR}/../patch" && pwd)"
         echo "Using patch tree: ${patch_root} (MOTOR_PATCH_ROOT=${MOTOR_PATCH_ROOT} missing)"
+    fi
+    # p20 batch B: motor-tools owns the appliers; MOTOR_RUNTIME_DEPLOYER=python
+    # keeps the reference orchestrator available for rollback.
+    if [ "${MOTOR_RUNTIME_DEPLOYER:-rust}" != "python" ] && command -v motor-tools >/dev/null 2>&1; then
+        if ! motor-tools patch-apply --patch-dir "$patch_root"; then
+            echo "ERROR: patch application failed (see log above); KV events may be silently dropped"
+            return 1
+        fi
+        return 0
     fi
     local patch_script="${patch_root}/patch_apply.py"
     if [ ! -f "$patch_script" ]; then
@@ -165,11 +174,20 @@ CONFIG_SYNC_PID_FILE="$CONFIG_PATH/user_config_sync.pid"
 # Explicitly enabled for colocated CRD P/D instances; legacy configs keep their ports.
 case "${MOTOR_INSTANCE_PORTS_ENABLE:-0}" in
     1|true|TRUE)
-        export MOTOR_INSTANCE_CONFIG_ADAPTER="${MOTOR_INSTANCE_CONFIG_ADAPTER:-$CONFIGMAP_PATH/instance_config.py}"
+        # p20: the adapter is the Rust tool by default; a *.py override keeps
+        # the Python reference available for rollback.
+        export MOTOR_INSTANCE_CONFIG_ADAPTER="${MOTOR_INSTANCE_CONFIG_ADAPTER:-motor-tools instance-config}"
         ;;
     0|false|FALSE|'') ;;
     *) echo "Error: invalid MOTOR_INSTANCE_PORTS_ENABLE" >&2; exit 1 ;;
 esac
+
+run_instance_adapter() {
+    case "$MOTOR_INSTANCE_CONFIG_ADAPTER" in
+        *.py) python3 -I "$MOTOR_INSTANCE_CONFIG_ADAPTER" "$@" ;;
+        *) $MOTOR_INSTANCE_CONFIG_ADAPTER "$@" ;;
+    esac
+}
 
 if [ -n "${MOTOR_INSTANCE_CONFIG_ADAPTER:-}" ] && \
    { [ "$ROLE" = "prefill" ] || [ "$ROLE" = "decode" ]; }; then
@@ -182,7 +200,7 @@ sync_user_config() {
     if [ -f "$USER_CONFIG_FILE" ]; then
         if [ -n "${MOTOR_INSTANCE_CONFIG_ADAPTER:-}" ] && \
            { [ "$ROLE" = "prefill" ] || [ "$ROLE" = "decode" ]; }; then
-            if ! python3 "$MOTOR_INSTANCE_CONFIG_ADAPTER" config \
+            if ! run_instance_adapter config \
                 --source "$USER_CONFIG_FILE" --dest "$USER_CONFIG_DST" \
                 --role "$ROLE" --index "${INSTANCE_INDEX:-0}"; then
                 echo "Error: per-instance config adaptation failed for $ROLE/${INSTANCE_INDEX:-0}" >&2
@@ -210,7 +228,7 @@ apply_instance_port_env() {
         return 0
     fi
     local assignments name value ascend_port="" store_port=""
-    if ! assignments=$(python3 "$MOTOR_INSTANCE_CONFIG_ADAPTER" env \
+    if ! assignments=$(run_instance_adapter env \
         --role "$ROLE" --index "${INSTANCE_INDEX:-0}"); then
         echo "Error: per-instance env adaptation failed" >&2
         return 1
@@ -358,7 +376,7 @@ _motor_deploy_hardware_type() {
         echo "Error: Config file missing" >&2
         return
     fi
-    python3 -c "import json,sys; d=json.load(open(sys.argv[1],encoding='utf-8')); print(d.get('motor_deploy_config',{}).get('hardware_type',''))" "$cfg" 2>/dev/null || echo ""
+    "${MOTOR_TOOLS_BIN:-motor-tools}" hardware-type --config "$cfg" 2>/dev/null || echo ""
 }
 
 is_a5_hardware() {
@@ -420,14 +438,18 @@ gen_ranktable_config() {
         echo "hardware_type is in A5 list, skip gen_ranktable_config (no hccl/ranktable on this platform)"
         return
     fi
-    if [ -f "$CONFIGMAP_PATH/hccl_tools.py" ]; then
-        echo "Using hccl_tools.py to generate ranktable.json..."
+    if command -v "${MOTOR_TOOLS_BIN:-motor-tools}" >/dev/null 2>&1; then
+        echo "Using motor-tools hccl-tools to generate ranktable.json..."
         export HCCL_PATH="$CONFIG_PATH/hccl.json"
         export PATH="/usr/local/Ascend/driver/tools:$PATH"
-        PYTHONUNBUFFERED=1 python3 "$CONFIGMAP_PATH/hccl_tools.py" --hccl_path "$HCCL_PATH"
+        if ! "${MOTOR_TOOLS_BIN:-motor-tools}" hccl-tools --hccl-path "$HCCL_PATH"; then
+            echo "Error: ranktable generation failed" >&2
+            return 1
+        fi
         export RANKTABLE_PATH="$CONFIG_PATH/ranktable.json"
     else
-        echo "hccl_tools.py does not exist, skip ranktable generation"
+        echo "Error: motor-tools is required for ranktable generation" >&2
+        return 1
     fi
 }
 
@@ -439,7 +461,10 @@ gen_kv_store_config() {
         if [ "$ROLE" = "SINGLE_CONTAINER" ]; then
             KVS_MASTER_SERVICE=$POD_IP
         fi
-        python3 "$CONFIGMAP_PATH/mooncake_config.py" pool "$MOONCAKE_CONFIG_PATH" "$USER_CONFIG_PATH"
+        if ! "${MOTOR_TOOLS_BIN:-motor-tools}" mooncake-config pool "$MOONCAKE_CONFIG_PATH" "$USER_CONFIG_PATH"; then
+            echo "Error: kv cache store config generation failed" >&2
+            return 1
+        fi
     fi
 }
 

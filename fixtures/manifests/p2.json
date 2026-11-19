@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "phase": "p2",
+  "corpus": [
+    {
+      "id": "conformance/p2-golden",
+      "component": "conformance",
+      "kind": "conformance-golden",
+      "path": "p2/golden.json",
+      "sha256": "44d9b2d49c9f35e2187a2b5b3a36c2ae3eac9050f3c8669e4421f0d16a212028",
+      "provenance": "generated on the linux-gate venv (Python 3.11.18) from the frozen Python reference (git_commit = python-reference^{commit} = bed3374c) by dumping the pydantic model_dump_json / msgspec encoders with `python -I`; procedure recorded in workflow/improve/20261115T171346Z-2393d5/iter-15/session-15.log; moved from crates/motor-conformance/tests/data/p2_golden.json by the p2 A12 fix-up; reproduction steps in decisions/p2-golden-generator.md (A12.1 decision exception)",
+      "git_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+      "cmd": "decision:decisions/p2-golden-generator.md#p2-golden-generator"
+    }
+  ],
+  "min_corpus": {
+    "conformance-golden": 1
+  },
+  "allowlist": {
+    "conformance-golden": []
+  }
+}

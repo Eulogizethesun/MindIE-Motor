@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "phase": "p18",
+  "corpus": [
+    {
+      "id": "p18/fake-endpoints",
+      "component": "p18",
+      "kind": "endpoint-golden",
+      "path": "p18/fake_endpoints.json",
+      "sha256": "78b7bac9e8e7cd3b8747fb33ec89743a25a551d42c9562ebca1b6ad28c626985",
+      "provenance": "frozen by p18 from PLAN \u00a7p18 \u7ec6\u8282: the standalone smoke model name and the fixed daemon/obs/mgmt/infer endpoints; scripts/p18_gate.sh injects MOTOR_STANDALONE_MODEL and MOTOR_STANDALONE_{OBS,MGMT,INFER}_ENDPOINT from this table (p1 never delivered it and p1's gate is not retroactive)"
+    }
+  ],
+  "min_corpus": {
+    "endpoint-golden": 1
+  },
+  "allowlist": {
+    "endpoint-golden": []
+  }
+}

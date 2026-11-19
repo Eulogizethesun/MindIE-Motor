@@ -1,0 +1,1 @@
+examples/deployer/startup/roles/kv_store_backends/memcache/memcache_meta_service.py|a17-exempt|p20

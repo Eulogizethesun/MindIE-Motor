@@ -77,4 +77,4 @@ else
 fi
 
 echo "pull up $ROLE instance"
-python3 -m motor.node_manager.main
+bash "${MOTOR_RUN:-/opt/motor/scripts/motor-run}" --component node-manager

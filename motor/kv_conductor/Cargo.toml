@@ -18,6 +18,12 @@ authors = ["MindIE Team"]
 # NVIDIA Dynamo kv-router — see THIRD_PARTY_NOTICES.md and licenses/Apache-2.0.txt.
 license = "MulanPSL-2.0"
 
+# A1 exception (p0 G8): package name and source path are frozen, only the bin
+# target is renamed so every Motor process is `motor-*` (Goal p0 G8).
+[[bin]]
+name = "motor-kv-conductor"
+path = "src/main.rs"
+
 [dependencies]
 axum = "0.7"
 tokio = { version = "1", features = ["full"] }

@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "phase": "p7",
+  "reference": "msgspec-typed-decode (vLLM KVEventBatch wire shape)",
+  "msgspec_version": "0.22.0",
+  "provenance": "generated with msgspec: KVEventBatch payloads are encoded in the tagged-map and array_like wire shapes and decoded with a typed msgspec union; expected events are the typed decode result normalized to the Rust view. Wrong-typed present fields, a missing type tag and nil required fields are msgspec decode errors. Unknown tags are an explicit forward-compat divergence.",
+  "cases": [
+    {
+      "id": "map-block-stored-full",
+      "payload_hex": "93cb3ff8000000000000918ba474797065ab426c6f636b53746f726564ac626c6f636b5f686173686573920b16b1706172656e745f626c6f636b5f6861736807a9746f6b656e5f6964739401020304aa626c6f636b5f73697a6520a66d656469756da3637075a76c6f72615f6964c0a96c6f72615f6e616d65c0a967726f75705f69647801b26b765f63616368655f737065635f6b696e64ae66756c6c5f617474656e74696f6ebc6b765f63616368655f737065635f736c6964696e675f77696e646f77c000",
+      "msgspec": "decoded",
+      "expect": "decoded",
+      "dp_rank": 0,
+      "events": [
+        {
+          "kind": "block_stored",
+          "block_hashes": [
+            11,
+            22
+          ],
+          "parent_block_hash": 7,
+          "token_ids": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "block_size": 32,
+          "medium": "cpu",
+          "group_idx": 1
+        }
+      ]
+    },
+    {
+      "id": "map-block-stored-nil-optionals",
+      "payload_hex": "93cb3ff8000000000000918ba474797065ab426c6f636b53746f726564ac626c6f636b5f6861736865739121b1706172656e745f626c6f636b5f68617368c0a9746f6b656e5f696473c0aa626c6f636b5f73697a65c0a66d656469756dc0a76c6f72615f6964c0a96c6f72615f6e616d65c0a967726f75705f696478c0b26b765f63616368655f737065635f6b696e64c0bc6b765f63616368655f737065635f736c6964696e675f77696e646f77c000",
+      "msgspec": "decoded",
+      "expect": "decoded",
+      "dp_rank": 0,
+      "events": [
+        {
+          "kind": "block_stored",
+          "block_hashes": [
+            33
+          ],
+          "parent_block_hash": null,
+          "token_ids": [],
+          "block_size": 0,
+          "medium": null,
+          "group_idx": null
+        }
+      ]
+    },
+    {
+      "id": "map-block-removed",
+      "payload_hex": "93cb3ff80000000000009184a474797065ac426c6f636b52656d6f766564ac626c6f636b5f686173686573922c37a66d656469756da46469736ba967726f75705f6964780200",
+      "msgspec": "decoded",
+      "expect": "decoded",
+      "dp_rank": 0,
+      "events": [
+        {
+          "kind": "block_removed",
+          "block_hashes": [
+            44,
+            55
+          ],
+          "medium": "disk",
+          "group_idx": 2
+        }
+      ]
+    },
+    {
+      "id": "map-all-blocks-cleared",
+      "payload_hex": "93cb3ff80000000000009181a474797065b0416c6c426c6f636b73436c656172656400",
+      "msgspec": "decoded",
+      "expect": "decoded",
+      "dp_rank": 0,
+      "events": [
+        {
+          "kind": "all_blocks_cleared"
+        }
+      ]
+    },
+    {
+      "id": "map-batch-two-events-dp-rank",
+      "payload_hex": "93cb3ff8000000000000928ba474797065ab426c6f636b53746f726564ac626c6f636b5f686173686573920b16b1706172656e745f626c6f636b5f6861736807a9746f6b656e5f6964739401020304aa626c6f636b5f73697a6520a66d656469756da3637075a76c6f72615f6964c0a96c6f72615f6e616d65c0a967726f75705f69647801b26b765f63616368655f737065635f6b696e64ae66756c6c5f617474656e74696f6ebc6b765f63616368655f737065635f736c6964696e675f77696e646f77c084a474797065ac426c6f636b52656d6f766564ac626c6f636b5f686173686573922c37a66d656469756da46469736ba967726f75705f6964780203",
+      "msgspec": "decoded",
+      "expect": "decoded",
+      "dp_rank": 3,
+      "events": [
+        {
+          "kind": "block_stored",
+          "block_hashes": [
+            11,
+            22
+          ],
+          "parent_block_hash": 7,
+          "token_ids": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "block_size": 32,
+          "medium": "cpu",
+          "group_idx": 1
+        },
+        {
+          "kind": "block_removed",
+          "block_hashes": [
+            44,
+            55
+          ],
+          "medium": "disk",
+          "group_idx": 2
+        }
+      ]
+    },
+    {
+      "id": "map-extra-unknown-key",
+      "payload_hex": "93cb3ff80000000000009185a474797065ab426c6f636b53746f726564ac626c6f636b5f6861736865739142a9746f6b656e5f6964739109aa626c6f636b5f73697a6510a86c6f63616c697479ac6675747572652d6669656c6400",
+      "msgspec": "decoded",
+      "expect": "decoded",
+      "dp_rank": 0,
+      "events": [
+        {
+          "kind": "block_stored",
+          "block_hashes": [
+            66
+          ],
+          "parent_block_hash": null,
+          "token_ids": [
+            9
+          ],
+          "block_size": 16,
+          "medium": null,
+          "group_idx": null
+        }
+      ]
+    },
+    {
+      "id": "array-block-stored",
+      "payload_hex": "93cb3ff8000000000000919bab426c6f636b53746f726564914dc092050610a36e7075c0c0c0c0c000",
+      "msgspec": "decoded",
+      "expect": "decoded",
+      "dp_rank": 0,
+      "events": [
+        {
+          "kind": "block_stored",
+          "block_hashes": [
+            77
+          ],
+          "parent_block_hash": null,
+          "token_ids": [
+            5,
+            6
+          ],
+          "block_size": 16,
+          "medium": "npu",
+          "group_idx": null
+        }
+      ]
+    },
+    {
+      "id": "array-block-removed",
+      "payload_hex": "93cb3ff80000000000009194ac426c6f636b52656d6f7665649158a3637075c000",
+      "msgspec": "decoded",
+      "expect": "decoded",
+      "dp_rank": 0,
+      "events": [
+        {
+          "kind": "block_removed",
+          "block_hashes": [
+            88
+          ],
+          "medium": "cpu",
+          "group_idx": null
+        }
+      ]
+    },
+    {
+      "id": "array-all-blocks-cleared",
+      "payload_hex": "93cb3ff80000000000009191b0416c6c426c6f636b73436c656172656400",
+      "msgspec": "decoded",
+      "expect": "decoded",
+      "dp_rank": 0,
+      "events": [
+        {
+          "kind": "all_blocks_cleared"
+        }
+      ]
+    },
+    {
+      "id": "strict-wrong-typed-block-size",
+      "payload_hex": "93cb3ff00000000000009183a474797065ab426c6f636b53746f726564ac626c6f636b5f6861736865739101aa626c6f636b5f73697a65a2333200",
+      "msgspec": "error",
+      "expect": "error",
+      "error": "ValidationError: Expected `int | null`, got `str` - at `$[1][0].block_size`",
+      "events": [],
+      "dp_rank": 0
+    },
+    {
+      "id": "strict-missing-type",
+      "payload_hex": "93cb3ff00000000000009181ac626c6f636b5f686173686573910100",
+      "msgspec": "error",
+      "expect": "error",
+      "error": "ValidationError: Object missing required field `type` - at `$[1][0]`",
+      "events": [],
+      "dp_rank": 0
+    },
+    {
+      "id": "strict-token-ids-not-integers",
+      "payload_hex": "93cb3ff00000000000009183a474797065ab426c6f636b53746f726564ac626c6f636b5f6861736865739101a9746f6b656e5f69647391a17800",
+      "msgspec": "error",
+      "expect": "error",
+      "error": "ValidationError: Expected `int`, got `str` - at `$[1][0].token_ids[0]`",
+      "events": [],
+      "dp_rank": 0
+    },
+    {
+      "id": "strict-block-hashes-not-integers",
+      "payload_hex": "93cb3ff00000000000009182a474797065ab426c6f636b53746f726564ac626c6f636b5f68617368657391aa6e6f742d612d6861736800",
+      "msgspec": "error",
+      "expect": "error",
+      "error": "ValidationError: Expected `int`, got `str` - at `$[1][0].block_hashes[0]`",
+      "events": [],
+      "dp_rank": 0
+    },
+    {
+      "id": "strict-nil-required-block-hashes",
+      "payload_hex": "93cb3ff00000000000009182a474797065ab426c6f636b53746f726564ac626c6f636b5f686173686573c000",
+      "msgspec": "error",
+      "expect": "error",
+      "error": "ValidationError: Expected `array`, got `None` - at `$[1][0].block_hashes`",
+      "events": [],
+      "dp_rank": 0
+    },
+    {
+      "id": "unknown-tag-forward-compat",
+      "payload_hex": "93cb3ff00000000000009182a474797065ac4d7973746572794576656e74ac626c6f636b5f686173686573910100",
+      "msgspec": "error",
+      "expect": "decoded",
+      "dp_rank": 0,
+      "events": [
+        {
+          "kind": "ignored"
+        }
+      ],
+      "reference_divergence": "forward_compat_ignored",
+      "note": "msgspec's closed union rejects unknown tags; kv-conductor keeps them as ignored"
+    }
+  ]
+}

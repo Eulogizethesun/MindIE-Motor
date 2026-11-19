@@ -1,0 +1,385 @@
+{
+  "schema": 1,
+  "phase": "p7",
+  "reference_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "provenance": "generated from the frozen Python reference YuanrongService: _build_cmd argv, _export_client_env diff, _log_root/_role_home, _validate_yuanrong_etcd_address, _command_matches_worker, restart backoff and timeout constants",
+  "log_placeholder": "{log_root}",
+  "constants": {
+    "default_log_root": "/root/ascend/log",
+    "restart_backoff_base_s": 10,
+    "restart_backoff_max_s": 300,
+    "worker_ready_timeout_s": 30,
+    "worker_stop_timeout_s": 30,
+    "worker_kill_timeout_s": 5
+  },
+  "cases": [
+    {
+      "id": "env-and-argv",
+      "env": {
+        "POD_IP": "10.1.2.3",
+        "ETCD_ADDRESS": "etcd-1:2379,etcd-2:2379",
+        "MOTOR_LOG_PATH": "{log_root}/motor.log",
+        "ROLE": "prefill",
+        "LD_LIBRARY_PATH": "/opt/lib:/usr/local/lib",
+        "GOOGLE_LOGTOSTDERR": "1",
+        "GOOGLE_ALSOLOGTOSTDERR": "1"
+      },
+      "config": {
+        "enable": true,
+        "backend": "yuanrong",
+        "etcd_address": "",
+        "worker_port": 31501,
+        "shared_memory_size_mb": 4096,
+        "start_args": [
+          {
+            "max_clients": 1000
+          },
+          {
+            "timeout": 10.5
+          },
+          {
+            "verbose": true
+          },
+          {
+            "role": null
+          }
+        ],
+        "worker_args": [
+          {
+            "enable_metrics": true
+          },
+          {
+            "log_level": "INFO"
+          }
+        ]
+      },
+      "expected": {
+        "argv": [
+          "dscli",
+          "start",
+          "--max_clients",
+          "1000",
+          "--timeout",
+          "10.5",
+          "--verbose",
+          "true",
+          "--role",
+          "-w",
+          "--worker_address",
+          "10.1.2.3:31501",
+          "--etcd_address",
+          "etcd-1:2379,etcd-2:2379",
+          "--shared_memory_size_mb",
+          "4096",
+          "--enable_metrics",
+          "true",
+          "--log_level",
+          "INFO"
+        ],
+        "stop_argv": [
+          "dscli",
+          "stop",
+          "--worker_address",
+          "10.1.2.3:31501"
+        ],
+        "worker_address": "10.1.2.3:31501",
+        "etcd_address": "etcd-1:2379,etcd-2:2379",
+        "shared_memory_size_mb": 4096,
+        "log_root": "{log_root}/yuanrong",
+        "role_home": "{log_root}/yuanrong/prefill",
+        "client_log_dir": "{log_root}/yuanrong/prefill/client",
+        "client_env": {
+          "DS_WORKER_ADDR": "10.1.2.3:31501",
+          "ETCD_ADDRESS": "etcd-1:2379,etcd-2:2379",
+          "DATASYSTEM_LOG_ONLY_WRITE_INFO_FILE": "false",
+          "DATASYSTEM_CLIENT_LOG_DIR": "{log_root}/yuanrong/prefill/client"
+        },
+        "removed_env": [
+          "GOOGLE_ALSOLOGTOSTDERR",
+          "GOOGLE_LOGTOSTDERR"
+        ]
+      }
+    },
+    {
+      "id": "log-root-model-service",
+      "env": {
+        "POD_IP": "10.1.2.4",
+        "MOTOR_LOG_ROOT_PATH": "/data/log",
+        "MODEL_NAME": "model-a",
+        "SERVICE_ID": "svc-1",
+        "ETCD_ADDRESS": "127.0.0.1:2379",
+        "ROLE": "decode"
+      },
+      "config": {
+        "enable": true,
+        "backend": "yuanrong",
+        "etcd_address": "",
+        "worker_port": 31501,
+        "shared_memory_size_mb": 4096,
+        "start_args": [],
+        "worker_args": []
+      },
+      "expected": {
+        "argv": [
+          "dscli",
+          "start",
+          "-w",
+          "--worker_address",
+          "10.1.2.4:31501",
+          "--etcd_address",
+          "127.0.0.1:2379",
+          "--shared_memory_size_mb",
+          "4096"
+        ],
+        "stop_argv": [
+          "dscli",
+          "stop",
+          "--worker_address",
+          "10.1.2.4:31501"
+        ],
+        "worker_address": "10.1.2.4:31501",
+        "etcd_address": "127.0.0.1:2379",
+        "shared_memory_size_mb": 4096,
+        "log_root": "/data/log/model-a/svc-1/yuanrong",
+        "role_home": "/data/log/model-a/svc-1/yuanrong/decode",
+        "client_log_dir": "/data/log/model-a/svc-1/yuanrong/decode/client",
+        "client_env": {
+          "DS_WORKER_ADDR": "10.1.2.4:31501",
+          "ETCD_ADDRESS": "127.0.0.1:2379",
+          "DATASYSTEM_LOG_ONLY_WRITE_INFO_FILE": "false",
+          "DATASYSTEM_CLIENT_LOG_DIR": "/data/log/model-a/svc-1/yuanrong/decode/client",
+          "LD_LIBRARY_PATH": "/usr/local/lib"
+        },
+        "removed_env": []
+      }
+    },
+    {
+      "id": "log-root-default",
+      "env": {
+        "HOST_IP": "10.1.2.5",
+        "MODEL_NAME": "model-a",
+        "ETCD_ADDRESS": "127.0.0.1:2379"
+      },
+      "config": {
+        "enable": true,
+        "backend": "yuanrong",
+        "etcd_address": "",
+        "worker_port": 31501,
+        "shared_memory_size_mb": 4096,
+        "start_args": [],
+        "worker_args": []
+      },
+      "expected": {
+        "argv": [
+          "dscli",
+          "start",
+          "-w",
+          "--worker_address",
+          "10.1.2.5:31501",
+          "--etcd_address",
+          "127.0.0.1:2379",
+          "--shared_memory_size_mb",
+          "4096"
+        ],
+        "stop_argv": [
+          "dscli",
+          "stop",
+          "--worker_address",
+          "10.1.2.5:31501"
+        ],
+        "worker_address": "10.1.2.5:31501",
+        "etcd_address": "127.0.0.1:2379",
+        "shared_memory_size_mb": 4096,
+        "log_root": "/root/ascend/log/yuanrong",
+        "role_home": "/root/ascend/log/yuanrong/worker",
+        "client_log_dir": "/root/ascend/log/yuanrong/worker/client",
+        "client_env": {
+          "DS_WORKER_ADDR": "10.1.2.5:31501",
+          "ETCD_ADDRESS": "127.0.0.1:2379",
+          "DATASYSTEM_LOG_ONLY_WRITE_INFO_FILE": "false",
+          "DATASYSTEM_CLIENT_LOG_DIR": "/root/ascend/log/yuanrong/worker/client",
+          "LD_LIBRARY_PATH": "/usr/local/lib"
+        },
+        "removed_env": []
+      }
+    }
+  ],
+  "etcd_cases": [
+    {
+      "address": "etcd-1:2379",
+      "ok": true
+    },
+    {
+      "address": "etcd-1:2379,etcd-2:2379",
+      "ok": true
+    },
+    {
+      "address": "127.0.0.1:2379",
+      "ok": true
+    },
+    {
+      "address": "[::1]:2379",
+      "ok": true
+    },
+    {
+      "address": "my.etcd.service:2379",
+      "ok": true
+    },
+    {
+      "address": "",
+      "ok": false
+    },
+    {
+      "address": "etcd-1",
+      "ok": false
+    },
+    {
+      "address": "etcd-1:0",
+      "ok": false
+    },
+    {
+      "address": "etcd-1:70000",
+      "ok": false
+    },
+    {
+      "address": "etcd-1:2379,",
+      "ok": false
+    },
+    {
+      "address": "bad_host_:2379",
+      "ok": false
+    },
+    {
+      "address": "-bad:2379",
+      "ok": false
+    },
+    {
+      "address": "[not-v6]:2379",
+      "ok": false
+    }
+  ],
+  "command_cases": [
+    {
+      "command": "/usr/bin/datasystem_worker --worker_address=10.1.2.3:31501 --v=1",
+      "address": "10.1.2.3:31501",
+      "matches": true
+    },
+    {
+      "command": "datasystem_worker --worker_address 10.1.2.3:31501",
+      "address": "10.1.2.3:31501",
+      "matches": true
+    },
+    {
+      "command": "datasystem_worker --worker_address=10.1.2.3:31502",
+      "address": "10.1.2.3:31501",
+      "matches": false
+    },
+    {
+      "command": "/dsworker/datasystem_worker --worker_address=10.1.2.3:31501",
+      "address": "10.1.2.3:31501",
+      "matches": true
+    },
+    {
+      "command": "python -m datasystem_worker --worker_address=10.1.2.3:31501",
+      "address": "10.1.2.3:31501",
+      "matches": false
+    },
+    {
+      "command": "'/usr/bin/datasystem_worker' '--worker_address=10.1.2.3:31501'",
+      "address": "10.1.2.3:31501",
+      "matches": true
+    }
+  ],
+  "backoff": [
+    {
+      "failures": 1,
+      "seconds": 10
+    },
+    {
+      "failures": 2,
+      "seconds": 20
+    },
+    {
+      "failures": 3,
+      "seconds": 40
+    },
+    {
+      "failures": 4,
+      "seconds": 80
+    },
+    {
+      "failures": 5,
+      "seconds": 160
+    },
+    {
+      "failures": 6,
+      "seconds": 300
+    },
+    {
+      "failures": 7,
+      "seconds": 300
+    },
+    {
+      "failures": 8,
+      "seconds": 300
+    }
+  ],
+  "invalid_args": [
+    {
+      "records": [
+        {
+          "w": 1
+        }
+      ],
+      "ok": false
+    },
+    {
+      "records": [
+        {
+          "worker_address": "x"
+        }
+      ],
+      "ok": false
+    },
+    {
+      "records": [
+        {
+          "-bad": 1
+        }
+      ],
+      "ok": false
+    },
+    {
+      "records": [
+        {
+          "two": 1,
+          "three": 2
+        }
+      ],
+      "ok": false
+    },
+    {
+      "records": [
+        {
+          "list": [
+            1,
+            2
+          ]
+        }
+      ],
+      "ok": false
+    },
+    {
+      "records": [
+        {
+          "space name": 1
+        }
+      ],
+      "ok": false
+    }
+  ],
+  "base_env": {
+    "PATH": "/usr/bin:/bin",
+    "HOME": "/root"
+  }
+}

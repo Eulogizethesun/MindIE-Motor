@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "phase": "p9",
+  "reference": "motor/controller/fault_tolerance/k8s/resource_monitor.py",
+  "python_reference_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "source_sha256": {
+    "motor/controller/fault_tolerance/k8s/resource_monitor.py": "cb054196e80c9ac537834fc172e264bd144c6b21398e9b9200ddcebdd2e71c79"
+  },
+  "case_count": 2,
+  "backoff": {
+    "normal": [
+      1.0,
+      2.0,
+      4.0,
+      8.0,
+      16.0,
+      32.0,
+      60.0,
+      60.0
+    ],
+    "expired_410": [
+      2.0,
+      4.0,
+      8.0,
+      16.0,
+      30.0,
+      30.0,
+      30.0,
+      30.0
+    ]
+  },
+  "cases": [
+    {
+      "name": "node_ready_then_duplicate_then_deleted",
+      "events": [
+        {
+          "type": "node",
+          "event": "ADDED",
+          "ready": true
+        },
+        {
+          "type": "node",
+          "event": "MODIFIED",
+          "ready": true
+        },
+        {
+          "type": "node",
+          "event": "MODIFIED",
+          "ready": false
+        },
+        {
+          "type": "node",
+          "event": "DELETED",
+          "ready": false
+        }
+      ],
+      "expected": [
+        {
+          "status": "READY"
+        },
+        null,
+        {
+          "status": "NOT_READY"
+        },
+        {
+          "status": "NOT_READY"
+        }
+      ]
+    },
+    {
+      "name": "configmap_first_change_dedupe_level_change_delete",
+      "events": [
+        {
+          "type": "configmap",
+          "event": "ADDED",
+          "data": {
+            "DeviceInfoCfg": "{\"DeviceInfo\": {\"DeviceList\": {\"huawei.com/npu-Fault\": \"[{\\\"fault_type\\\": \\\"CardUnhealthy\\\", \\\"npu_name\\\": \\\"npu-0\\\", \\\"fault_level\\\": \\\"SeparateNPU\\\", \\\"fault_code\\\": \\\"0x1001\\\"}]\"}}}"
+          }
+        },
+        {
+          "type": "configmap",
+          "event": "MODIFIED",
+          "data": {
+            "DeviceInfoCfg": "{\"DeviceInfo\": {\"DeviceList\": {\"huawei.com/npu-Fault\": \"[{\\\"fault_type\\\": \\\"CardUnhealthy\\\", \\\"npu_name\\\": \\\"npu-0\\\", \\\"fault_level\\\": \\\"SeparateNPU\\\", \\\"fault_code\\\": \\\"0x1001\\\"}]\"}}}"
+          }
+        },
+        {
+          "type": "configmap",
+          "event": "MODIFIED",
+          "data": {
+            "DeviceInfoCfg": "{\"DeviceInfo\": {\"DeviceList\": {\"huawei.com/npu-Fault\": [{\"fault_type\": \"CardUnhealthy\", \"npu_name\": \"npu-7\", \"fault_level\": \"SeparateNPU\", \"fault_code\": \"0x1001\"}]}}}"
+          }
+        },
+        {
+          "type": "configmap",
+          "event": "MODIFIED",
+          "data": {
+            "DeviceInfoCfg": "{\"DeviceInfo\": {\"DeviceList\": {\"huawei.com/npu-Fault\": [{\"fault_type\": \"CardUnhealthy\", \"npu_name\": \"npu-0\", \"fault_level\": \"RestartBusiness\", \"fault_code\": \"0x1001\"}]}}}"
+          }
+        },
+        {
+          "type": "configmap",
+          "event": "DELETED",
+          "data": {}
+        }
+      ],
+      "expected": [
+        {
+          "faults": [
+            {
+              "fault_category": "hardware",
+              "fault_level": 6,
+              "fault_code": 4097,
+              "fault_type": "CardUnhealthy",
+              "npu_name": "npu-0",
+              "origin_fault_level": "SeparateNPU"
+            }
+          ]
+        },
+        null,
+        null,
+        {
+          "faults": [
+            {
+              "fault_category": "hardware",
+              "fault_level": 3,
+              "fault_code": 4097,
+              "fault_type": "CardUnhealthy",
+              "npu_name": "npu-0",
+              "origin_fault_level": "RestartBusiness"
+            }
+          ]
+        },
+        {
+          "faults": []
+        }
+      ]
+    }
+  ]
+}

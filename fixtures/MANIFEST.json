@@ -1,0 +1,119 @@
+{
+  "schema": 2,
+  "git_commit": "bed3374ca0bd41b06dba99381a52d90cb5b7c62e",
+  "python_version": "3.14.4",
+  "recorded_at": "2026-11-16T07:55:00Z",
+  "host": "lzh",
+  "platform": {
+    "os": "windows",
+    "arch": "AMD64"
+  },
+  "deps_lock": {
+    "path": "requirements.txt",
+    "sha256": "049e4f05ffabd05131a710168719227a952335ee609aa0f64b4f5656bbd6a1fb"
+  },
+  "shards": [
+    {
+      "path": "manifests/p0.json",
+      "sha256": "2def8847b2086fb6951b4f8b186490febdea3f7598c11f150c1b41df22d3b72b",
+      "phase": "p0"
+    },
+    {
+      "path": "manifests/p1.json",
+      "sha256": "e01b34a88a7ca59998186cded242b3cc66c10389d09064dd78487453ab1e04e1",
+      "phase": "p1"
+    },
+    {
+      "path": "manifests/p10.json",
+      "sha256": "d2e70edd5c9ef5c2ea4ce9046fb903ebb8b1d62ec029e1511c33f07220f55c19",
+      "phase": "p10"
+    },
+    {
+      "path": "manifests/p11.json",
+      "sha256": "79d8dab2f0775f690873b5d3b3f4f91390b5b27ca4d1005c6c3edb8bec107742",
+      "phase": "p11"
+    },
+    {
+      "path": "manifests/p12.json",
+      "sha256": "bf352074a7e040d1155db8fd7bd341e969507430a657e2ba6a9c03ca7931c3bd",
+      "phase": "p12"
+    },
+    {
+      "path": "manifests/p13.json",
+      "sha256": "6a5bc35f5e13de8ea6d9bf72d39a92bd136fc1433a9a7ce45d36c0000c7317d9",
+      "phase": "p13"
+    },
+    {
+      "path": "manifests/p14.json",
+      "sha256": "8125e41e5b87cd9a47a649f6c3e98671e2af071fb3d578a59c299abe444b38e2",
+      "phase": "p14"
+    },
+    {
+      "path": "manifests/p15.json",
+      "sha256": "bdd179a5bdb12c6d89169b7b94be4b9b5d48333373e5d331790a4b45d9c11668",
+      "phase": "p15"
+    },
+    {
+      "path": "manifests/p16.json",
+      "sha256": "9ac1d9d6f614c8a25b6907db76e81ebbe0b97329b8806466b29246620809e295",
+      "phase": "p16"
+    },
+    {
+      "path": "manifests/p17.json",
+      "sha256": "dbdd2c37cc13635d8ffa4b6c654222c091c34e67a09e12e5e6cd81a0721b30ff",
+      "phase": "p17"
+    },
+    {
+      "path": "manifests/p18.json",
+      "sha256": "9371ed739640f803d75afaf5da7010d0cf2e547dfc6bf576e970f86e50f0cbfb",
+      "phase": "p18"
+    },
+    {
+      "path": "manifests/p19.json",
+      "sha256": "6da38d9bd228911ae73cf1ce758602da3e223a8b2ea2382cb371af95af837639",
+      "phase": "p19"
+    },
+    {
+      "path": "manifests/p2.json",
+      "sha256": "ec63e2e942eb790f8825f64f2a4f87632ed5bbfb8a4c50bdc9752df1b1728193",
+      "phase": "p2"
+    },
+    {
+      "path": "manifests/p20.json",
+      "sha256": "72f09af05eda26f5179edd2625441aaef745d79f1562e51b87d7c8dc4f47303f",
+      "phase": "p20"
+    },
+    {
+      "path": "manifests/p3.json",
+      "sha256": "57386a2d9771a66e1a28dca203613b03b3dabd808366c13dba98eb547e9f5c36",
+      "phase": "p3"
+    },
+    {
+      "path": "manifests/p4.json",
+      "sha256": "8fe0d2e802a6f9fd6d6f23c3e16504493645808c44611ba95906e6a1161a2128",
+      "phase": "p4"
+    },
+    {
+      "path": "manifests/p6.json",
+      "sha256": "c53b707a2560dd8fd2bcfa5c0293c4712477ac6937eea5dab6225e29fa0b42e3",
+      "phase": "p6"
+    },
+    {
+      "path": "manifests/p7.json",
+      "sha256": "f0946ac29bc87b8ad04402f328e69c1e8ff5358a4cd35b58d928b799b2cbdba4",
+      "phase": "p7"
+    },
+    {
+      "path": "manifests/p8.json",
+      "sha256": "7ba8ad9a3dc771b2e9ea5234498af44067f2b89f645cf2d1e4836f1110080703",
+      "phase": "p8"
+    },
+    {
+      "path": "manifests/p9.json",
+      "sha256": "25aeffbc458b5d4da24b78b0318de63b0d42a48ec036974ebfd2c9d5f567b823",
+      "phase": "p9"
+    }
+  ],
+  "tests_files": 274,
+  "python_exempt_entries": 0
+}

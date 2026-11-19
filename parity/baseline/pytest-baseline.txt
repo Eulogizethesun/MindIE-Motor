@@ -1,0 +1,1352 @@
+Checking test dependencies...
+Installing pytest...
+Defaulting to user installation because normal site-packages is not writeable
+Requirement already satisfied: pytest in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (9.2.0)
+Requirement already satisfied: colorama>=0.4 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest) (0.4.6)
+Requirement already satisfied: iniconfig>=2 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest) (2.3.1)
+Requirement already satisfied: packaging>=24 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest) (26.2)
+Requirement already satisfied: pluggy<2,>=1.6 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest) (1.7.0)
+Requirement already satisfied: pygments>=2.15 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest) (2.21.0)
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+Installing pytest-cov...
+Defaulting to user installation because normal site-packages is not writeable
+Requirement already satisfied: pytest-cov in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (7.1.0)
+Requirement already satisfied: coverage>=7.10.6 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from coverage[toml]>=7.10.6->pytest-cov) (7.17.3)
+Requirement already satisfied: pluggy>=1.2 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest-cov) (1.7.0)
+Requirement already satisfied: pytest>=7 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest-cov) (9.2.0)
+Requirement already satisfied: colorama>=0.4 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest>=7->pytest-cov) (0.4.6)
+Requirement already satisfied: iniconfig>=2 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest>=7->pytest-cov) (2.3.1)
+Requirement already satisfied: packaging>=24 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest>=7->pytest-cov) (26.2)
+Requirement already satisfied: pygments>=2.15 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest>=7->pytest-cov) (2.21.0)
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+Installing pytest-asyncio...
+Defaulting to user installation because normal site-packages is not writeable
+Requirement already satisfied: pytest-asyncio in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (1.5.0)
+Requirement already satisfied: pytest>=8.4 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest-asyncio) (9.2.0)
+Requirement already satisfied: colorama>=0.4 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest>=8.4->pytest-asyncio) (0.4.6)
+Requirement already satisfied: iniconfig>=2 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest>=8.4->pytest-asyncio) (2.3.1)
+Requirement already satisfied: packaging>=24 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest>=8.4->pytest-asyncio) (26.2)
+Requirement already satisfied: pluggy<2,>=1.6 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest>=8.4->pytest-asyncio) (1.7.0)
+Requirement already satisfied: pygments>=2.15 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest>=8.4->pytest-asyncio) (2.21.0)
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+Installing pytest-xdist...
+Defaulting to user installation because normal site-packages is not writeable
+Requirement already satisfied: pytest-xdist in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (3.8.0)
+Requirement already satisfied: execnet>=2.1 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest-xdist) (2.1.2)
+Requirement already satisfied: pytest>=7.0.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest-xdist) (9.2.0)
+Requirement already satisfied: colorama>=0.4 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest>=7.0.0->pytest-xdist) (0.4.6)
+Requirement already satisfied: iniconfig>=2 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest>=7.0.0->pytest-xdist) (2.3.1)
+Requirement already satisfied: packaging>=24 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest>=7.0.0->pytest-xdist) (26.2)
+Requirement already satisfied: pluggy<2,>=1.6 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest>=7.0.0->pytest-xdist) (1.7.0)
+Requirement already satisfied: pygments>=2.15 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pytest>=7.0.0->pytest-xdist) (2.21.0)
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+Checking project core dependencies...
+Installing fastapi...
+Defaulting to user installation because normal site-packages is not writeable
+Requirement already satisfied: fastapi>=0.100.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (0.163.1)
+Requirement already satisfied: starlette>=0.46.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from fastapi>=0.100.0) (1.10.0)
+Requirement already satisfied: anyio>=4.1.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from fastapi>=0.100.0) (4.16.0)
+Requirement already satisfied: pydantic>=2.9.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from fastapi>=0.100.0) (2.14.3)
+Requirement already satisfied: typing-extensions>=4.8.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from fastapi>=0.100.0) (4.16.0)
+Requirement already satisfied: typing-inspection>=0.4.2 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from fastapi>=0.100.0) (0.4.5)
+Requirement already satisfied: annotated-doc>=0.0.2 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from fastapi>=0.100.0) (0.0.6)
+Requirement already satisfied: opentelemetry-api>=1.44.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from fastapi>=0.100.0) (1.45.2)
+Requirement already satisfied: idna>=2.8 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from anyio>=4.1.0->fastapi>=0.100.0) (3.18)
+Requirement already satisfied: annotated-types>=0.6.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pydantic>=2.9.0->fastapi>=0.100.0) (0.8.0)
+Requirement already satisfied: pydantic-core==2.50.4 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pydantic>=2.9.0->fastapi>=0.100.0) (2.50.4)
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+Installing uvicorn...
+Defaulting to user installation because normal site-packages is not writeable
+Requirement already satisfied: uvicorn>=0.15.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from uvicorn[standard]>=0.15.0) (0.54.0)
+Requirement already satisfied: click>=7.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from uvicorn>=0.15.0->uvicorn[standard]>=0.15.0) (8.5.1)
+Requirement already satisfied: h11>=0.8 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from uvicorn>=0.15.0->uvicorn[standard]>=0.15.0) (0.16.0)
+Requirement already satisfied: httptools>=0.8.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from uvicorn[standard]>=0.15.0) (0.9.0)
+Requirement already satisfied: python-dotenv>=0.13 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from uvicorn[standard]>=0.15.0) (1.2.4)
+Requirement already satisfied: pyyaml>=5.1 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from uvicorn[standard]>=0.15.0) (6.0.3)
+Requirement already satisfied: watchfiles>=0.20 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from uvicorn[standard]>=0.15.0) (1.3.0)
+Requirement already satisfied: websockets>=13.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from uvicorn[standard]>=0.15.0) (17.4)
+Requirement already satisfied: anyio>=3.0.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from watchfiles>=0.20->uvicorn[standard]>=0.15.0) (4.16.0)
+Requirement already satisfied: idna>=2.8 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from anyio>=3.0.0->watchfiles>=0.20->uvicorn[standard]>=0.15.0) (3.18)
+Requirement already satisfied: typing_extensions>=4.16.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from anyio>=3.0.0->watchfiles>=0.20->uvicorn[standard]>=0.15.0) (4.16.0)
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+Installing grpcio...
+Defaulting to user installation because normal site-packages is not writeable
+Requirement already satisfied: grpcio>=1.82.1 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (1.85.1)
+Requirement already satisfied: typing-extensions~=4.12 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from grpcio>=1.82.1) (4.16.0)
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+Installing grpcio-tools...
+Defaulting to user installation because normal site-packages is not writeable
+Requirement already satisfied: grpcio-tools>=1.82.1 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (1.85.1)
+Requirement already satisfied: protobuf<8.0.0,>=7.35.1 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (7.36.2)
+Requirement already satisfied: grpcio>=1.85.1 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from grpcio-tools>=1.82.1) (1.85.1)
+Requirement already satisfied: setuptools>=77.0.1 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from grpcio-tools>=1.82.1) (84.2.1)
+Requirement already satisfied: typing-extensions~=4.12 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from grpcio>=1.85.1->grpcio-tools>=1.82.1) (4.16.0)
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+Installing pydantic...
+Defaulting to user installation because normal site-packages is not writeable
+Requirement already satisfied: pydantic<3.0.0,>=2.0.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (2.14.3)
+Requirement already satisfied: annotated-types>=0.6.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pydantic<3.0.0,>=2.0.0) (0.8.0)
+Requirement already satisfied: pydantic-core==2.50.4 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pydantic<3.0.0,>=2.0.0) (2.50.4)
+Requirement already satisfied: typing-extensions>=4.16.0 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pydantic<3.0.0,>=2.0.0) (4.16.0)
+Requirement already satisfied: typing-inspection>=0.4.4 in C:\Users\74020\AppData\Roaming\Python\Python314\site-packages (from pydantic<3.0.0,>=2.0.0) (0.4.5)
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+Installing pyOpenSSL...
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+Checking HTTP client dependencies...
+Installing requests...
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+Installing httpx...
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+Dependency check completed
+Checking and generating protobuf files...
+Generating code from ./motor/common/etcd/proto/auth.proto...
+✓ Successfully generated code from ./motor/common/etcd/proto/auth.proto
+  Fixed import paths in auth_pb2_grpc.py
+  Fixed import paths in auth_pb2.py
+Generating code from ./motor/common/etcd/proto/kv.proto...
+✓ Successfully generated code from ./motor/common/etcd/proto/kv.proto
+  Fixed import paths in kv_pb2_grpc.py
+  Fixed import paths in kv_pb2.py
+Generating code from ./motor/common/etcd/proto/rpc.proto...
+✓ Successfully generated code from ./motor/common/etcd/proto/rpc.proto
+  Fixed import paths in rpc_pb2_grpc.py
+  Fixed import paths in rpc_pb2.py
+All protobuf files generated successfully.
+Executing command: pytest --color=yes -n 6  tests/config tests/common
+C:\Users\74020\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+C:\Users\74020\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+C:\Users\74020\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+C:\Users\74020\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+C:\Users\74020\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+C:\Users\74020\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+C:\Users\74020\AppData\Roaming\Python\Python314\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+[1m============================= test session starts =============================[0m
+platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- C:\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\myprogram\code\motor\MindIE-Motor
+configfile: pytest.ini
+plugins: anyio-4.16.0, asyncio-1.5.0, cov-7.1.0, xdist-3.8.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 6/6 workers
+6 workers [487 items]
+
+scheduling tests via LoadScheduling
+
+tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_returns_default_when_motor_coordinator_missing 
+tests/config/test_resolver.py::test_sglang_parallel_key_variants[key2-expected2] 
+tests/common/alarm/test_precision_issue_alarm.py::test_build_precision_moi_uses_environment_without_prefill_instance 
+tests/config/test_resolver.py::test_sglang_cp_underscore 
+tests/common/alarm/test_enums.py::test_alarm_reason_enum_values_match_wire_contract[ClusterConnectionReason-expected_values0] 
+tests/config/test_resolver.py::test_vllm_model_name_matches_engine_default[] 
+[gw2][36m [  0%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_parallel_key_variants[key2-expected2] 
+[gw1][36m [  0%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_cp_underscore 
+[gw0][36m [  0%] [0m[32mPASSED[0m tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_returns_default_when_motor_coordinator_missing 
+[gw3][36m [  0%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_model_name_matches_engine_default[] 
+tests/config/test_resolver.py::test_sglang_parallel_key_variants[key3-expected3] 
+[gw4][36m [  1%] [0m[32mPASSED[0m tests/common/alarm/test_enums.py::test_alarm_reason_enum_values_match_wire_contract[ClusterConnectionReason-expected_values0] 
+[gw5][36m [  1%] [0m[32mPASSED[0m tests/common/alarm/test_precision_issue_alarm.py::test_build_precision_moi_uses_environment_without_prefill_instance 
+tests/common/alarm/test_precision_issue_alarm.py::test_precision_alarm_clear_reuses_raise_moi_after_pod_ip_changes[4] 
+tests/config/test_resolver.py::test_vllm_model_name_matches_engine_default[name2] 
+[gw2][36m [  1%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_parallel_key_variants[key3-expected3] 
+tests/config/test_resolver.py::test_sglang_parallel_key_variants[key4-expected4] 
+[gw3][36m [  1%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_model_name_matches_engine_default[name2] 
+tests/config/test_resolver.py::test_vllm_model_name_preserves_legacy_name_when_native_name_is_absent 
+tests/config/test_resolver.py::test_sglang_cp_not_enabled_without_flag 
+[gw1][36m [  1%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_cp_not_enabled_without_flag 
+tests/config/test_resolver.py::test_sglang_cp_not_enabled_when_flag_false 
+[gw1][36m [  2%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_cp_not_enabled_when_flag_false 
+[gw5][36m [  2%] [0m[32mPASSED[0m tests/common/alarm/test_precision_issue_alarm.py::test_precision_alarm_clear_reuses_raise_moi_after_pod_ip_changes[4] 
+tests/common/alarm/test_precision_issue_alarm.py::test_precision_alarm_clear_reuses_raise_moi_after_pod_ip_changes[None] 
+[gw2][36m [  2%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_parallel_key_variants[key4-expected4] 
+tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_returns_default_when_motor_coordinator_not_dict 
+[gw0][36m [  2%] [0m[32mPASSED[0m tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_returns_default_when_motor_coordinator_not_dict 
+tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_returns_default_when_prefill_kv_event_config_missing 
+[gw0][36m [  2%] [0m[32mPASSED[0m tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_returns_default_when_prefill_kv_event_config_missing 
+tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_returns_default_when_prefill_kv_event_config_not_dict 
+[gw0][36m [  3%] [0m[32mPASSED[0m tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_returns_default_when_prefill_kv_event_config_not_dict 
+[gw5][36m [  3%] [0m[32mPASSED[0m tests/common/alarm/test_precision_issue_alarm.py::test_precision_alarm_clear_reuses_raise_moi_after_pod_ip_changes[None] 
+tests/config/test_resolver.py::test_sglang_parallel_key_variants[key5-expected5] 
+[gw3][36m [  3%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_model_name_preserves_legacy_name_when_native_name_is_absent 
+tests/common/alarm/test_alarm.py::test_alarm_creation_clear_and_formatted_query 
+[gw3][36m [  3%] [0m[32mPASSED[0m tests/common/alarm/test_alarm.py::test_alarm_creation_clear_and_formatted_query 
+tests/common/alarm/test_alarm.py::test_cluster_connection_alarm_builds_location_and_clear_state[False] 
+[gw2][36m [  3%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_parallel_key_variants[key5-expected5] 
+tests/common/alarm/test_record.py::test_record_defaults_when_environment_is_absent 
+[gw5][36m [  4%] [0m[32mPASSED[0m tests/common/alarm/test_record.py::test_record_defaults_when_environment_is_absent 
+tests/common/alarm/test_record.py::test_record_reads_identity_from_environment_at_creation 
+[gw5][36m [  4%] [0m[32mPASSED[0m tests/common/alarm/test_record.py::test_record_reads_identity_from_environment_at_creation 
+tests/config/test_resolver.py::test_vllm_enable_multi_endpoints_default 
+[gw2][36m [  4%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_enable_multi_endpoints_default 
+tests/config/test_resolver.py::test_local_world_size_includes_pcp 
+[gw1][36m [  4%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_local_world_size_includes_pcp 
+tests/config/test_resolver.py::test_local_world_size_pcp_defaults_to_1 
+[gw1][36m [  4%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_local_world_size_pcp_defaults_to_1 
+tests/config/test_resolver.py::test_world_size_includes_pcp 
+[gw1][36m [  5%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_world_size_includes_pcp 
+tests/common/alarm/test_record.py::test_update_time_uses_both_time_sources 
+[gw5][36m [  5%] [0m[32mPASSED[0m tests/common/alarm/test_record.py::test_update_time_uses_both_time_sources 
+tests/config/test_resolver.py::test_vllm_enable_multi_endpoints_explicit 
+[gw2][36m [  5%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_enable_multi_endpoints_explicit 
+tests/config/test_resolver.py::test_vllm_parallel_key_variants[key0-expected0] 
+[gw1][36m [  5%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_parallel_key_variants[key0-expected0] 
+tests/config/test_resolver.py::test_vllm_parallel_key_variants[key1-expected1] 
+[gw1][36m [  5%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_parallel_key_variants[key1-expected1] 
+tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_returns_default_when_re_register_interval_missing 
+[gw0][36m [  6%] [0m[32mPASSED[0m tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_returns_default_when_re_register_interval_missing 
+tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_returns_default_when_re_register_interval_is_none 
+tests/common/alarm/test_enums.py::test_alarm_reason_enum_values_match_wire_contract[CoordinatorExceptionReason-expected_values1] 
+[gw4][36m [  6%] [0m[32mPASSED[0m tests/common/alarm/test_enums.py::test_alarm_reason_enum_values_match_wire_contract[CoordinatorExceptionReason-expected_values1] 
+tests/common/alarm/test_enums.py::test_alarm_reason_enum_values_match_wire_contract[InstanceExceptionReason-expected_values2] 
+tests/config/test_resolver.py::test_vllm_enable_multi_endpoints_true 
+[gw2][36m [  6%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_enable_multi_endpoints_true 
+tests/config/test_resolver.py::test_sglang_enable_multi_endpoints_default 
+[gw2][36m [  6%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_enable_multi_endpoints_default 
+tests/config/test_resolver.py::test_sglang_enable_multi_endpoints_explicit 
+[gw2][36m [  6%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_enable_multi_endpoints_explicit 
+tests/config/test_resolver.py::test_vllm_model_name_both_variants 
+[gw2][36m [  7%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_model_name_both_variants 
+tests/config/test_resolver.py::test_sglang_model_name_both_variants 
+[gw3][36m [  7%] [0m[32mPASSED[0m tests/common/alarm/test_alarm.py::test_cluster_connection_alarm_builds_location_and_clear_state[False] 
+tests/common/alarm/test_alarm.py::test_cluster_connection_alarm_builds_location_and_clear_state[True] 
+[gw3][36m [  7%] [0m[32mPASSED[0m tests/common/alarm/test_alarm.py::test_cluster_connection_alarm_builds_location_and_clear_state[True] 
+tests/common/alarm/test_alarm.py::test_cluster_connection_alarm_omits_empty_cluster_ip 
+[gw3][36m [  7%] [0m[32mPASSED[0m tests/common/alarm/test_alarm.py::test_cluster_connection_alarm_omits_empty_cluster_ip 
+tests/common/alarm/test_alarm.py::test_coordinator_exception_alarm_builds_payload[False] 
+[gw0][36m [  8%] [0m[32mPASSED[0m tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_returns_default_when_re_register_interval_is_none 
+tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_returns_configured_value 
+[gw0][36m [  8%] [0m[32mPASSED[0m tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_returns_configured_value 
+tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_accepts_string_value 
+[gw2][36m [  8%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_model_name_both_variants 
+tests/config/test_resolver.py::test_vllm_npu_mem_utils_both_variants 
+tests/common/alarm/test_record.py::test_utc_time_helper_converts_seconds_to_integer_milliseconds 
+[gw5][36m [  8%] [0m[32mPASSED[0m tests/common/alarm/test_record.py::test_utc_time_helper_converts_seconds_to_integer_milliseconds 
+tests/common/alarm/test_record.py::test_local_time_helper_uses_utc_epoch 
+[gw5][36m [  8%] [0m[32mPASSED[0m tests/common/alarm/test_record.py::test_local_time_helper_uses_utc_epoch 
+[gw3][36m [  9%] [0m[32mPASSED[0m tests/common/alarm/test_alarm.py::test_coordinator_exception_alarm_builds_payload[False] 
+tests/common/alarm/test_alarm.py::test_coordinator_exception_alarm_builds_payload[True] 
+tests/config/test_resolver.py::test_vllm_parallel_key_variants[key2-expected2] 
+[gw1][36m [  9%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_parallel_key_variants[key2-expected2] 
+[gw2][36m [  9%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_npu_mem_utils_both_variants 
+tests/config/test_resolver.py::test_sglang_npu_mem_utils_both_variants 
+[gw2][36m [  9%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_npu_mem_utils_both_variants 
+tests/config/test_resolver.py::test_get_engine_key_returns_first_match 
+tests/common/alarm/test_record.py::test_format_maps_model_fields_to_external_contract 
+tests/config/test_resolver.py::test_vllm_parallel_key_variants[key3-expected3] 
+[gw1][36m [  9%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_parallel_key_variants[key3-expected3] 
+tests/config/test_resolver.py::test_vllm_parallel_key_variants[key4-expected4] 
+[gw4][36m [ 10%] [0m[32mPASSED[0m tests/common/alarm/test_enums.py::test_alarm_reason_enum_values_match_wire_contract[InstanceExceptionReason-expected_values2] 
+tests/common/alarm/test_enums.py::test_alarm_reason_enum_values_match_wire_contract[MasterToSlaveReason-expected_values3] 
+[gw1][36m [ 10%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_parallel_key_variants[key4-expected4] 
+[gw3][36m [ 10%] [0m[32mPASSED[0m tests/common/alarm/test_alarm.py::test_coordinator_exception_alarm_builds_payload[True] 
+tests/common/alarm/test_alarm.py::test_instance_exception_alarm_tracks_instance[False] 
+[gw3][36m [ 10%] [0m[32mPASSED[0m tests/common/alarm/test_alarm.py::test_instance_exception_alarm_tracks_instance[False] 
+tests/common/alarm/test_alarm.py::test_instance_exception_alarm_tracks_instance[True] 
+[gw2][36m [ 10%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_get_engine_key_returns_first_match 
+tests/config/test_resolver.py::test_vllm_parallel_key_variants[key5-expected5] 
+[gw0][36m [ 11%] [0m[32mPASSED[0m tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_accepts_string_value 
+tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_accepts_zero 
+[gw0][36m [ 11%] [0m[32mPASSED[0m tests/config/test_config_utils.py::TestResolveReRegisterIntervalSec::test_accepts_zero 
+tests/config/test_config_utils.py::TestHasMotorControllerConfig::test_returns_false_when_config_path_missing 
+tests/config/test_resolver.py::test_get_engine_key_skips_missing 
+[gw2][36m [ 11%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_get_engine_key_skips_missing 
+tests/config/test_resolver.py::test_get_engine_key_returns_none_when_all_missing 
+[gw2][36m [ 11%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_get_engine_key_returns_none_when_all_missing 
+tests/config/test_resolver.py::test_sglang_world_size_uses_local_when_dp_attention_enabled 
+[gw2][36m [ 11%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_world_size_uses_local_when_dp_attention_enabled 
+tests/config/test_resolver.py::test_sglang_world_size_keeps_legacy_when_dp_attention_unset 
+[gw1][36m [ 12%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_parallel_key_variants[key5-expected5] 
+tests/config/test_resolver.py::test_vllm_parallel_key_variants[key6-expected6] 
+[gw1][36m [ 12%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_parallel_key_variants[key6-expected6] 
+[gw0][36m [ 12%] [0m[32mPASSED[0m tests/config/test_config_utils.py::TestHasMotorControllerConfig::test_returns_false_when_config_path_missing 
+tests/config/test_config_utils.py::TestHasMotorControllerConfig::test_returns_true_when_motor_controller_config_present 
+[gw4][36m [ 12%] [0m[32mPASSED[0m tests/common/alarm/test_enums.py::test_alarm_reason_enum_values_match_wire_contract[MasterToSlaveReason-expected_values3] 
+tests/common/alarm/test_enums.py::test_alarm_reason_enum_values_match_wire_contract[RequestCongestionReason-expected_values4] 
+[gw4][36m [ 12%] [0m[32mPASSED[0m tests/common/alarm/test_enums.py::test_alarm_reason_enum_values_match_wire_contract[RequestCongestionReason-expected_values4] 
+[gw2][36m [ 13%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_world_size_keeps_legacy_when_dp_attention_unset 
+tests/config/test_resolver.py::test_vllm_world_size_unaffected_by_enable_multi_endpoints_false 
+[gw5][36m [ 13%] [0m[32mPASSED[0m tests/common/alarm/test_record.py::test_format_maps_model_fields_to_external_contract 
+tests/common/alarm/test_enums.py::test_alarm_reason_enum_values_match_wire_contract[ScaleP2DReason-expected_values5] 
+[gw4][36m [ 13%] [0m[32mPASSED[0m tests/common/alarm/test_enums.py::test_alarm_reason_enum_values_match_wire_contract[ScaleP2DReason-expected_values5] 
+[gw0][36m [ 13%] [0m[32mPASSED[0m tests/config/test_config_utils.py::TestHasMotorControllerConfig::test_returns_true_when_motor_controller_config_present 
+tests/config/test_resolver.py::test_vllm_parallel_key_variants[key7-expected7] 
+[gw1][36m [ 13%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_parallel_key_variants[key7-expected7] 
+tests/config/test_resolver.py::test_vllm_parallel_key_variants[key8-expected8] 
+[gw1][36m [ 14%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_parallel_key_variants[key8-expected8] 
+tests/config/test_resolver.py::test_vllm_parallel_key_variants[key9-expected9] 
+[gw1][36m [ 14%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_parallel_key_variants[key9-expected9] 
+[gw3][36m [ 14%] [0m[32mPASSED[0m tests/common/alarm/test_alarm.py::test_instance_exception_alarm_tracks_instance[True] 
+tests/common/alarm/test_alarm.py::test_service_level_degradation_defaults 
+[gw3][36m [ 14%] [0m[32mPASSED[0m tests/common/alarm/test_alarm.py::test_service_level_degradation_defaults 
+tests/common/http/test_security_utils.py::test_filter_sensitive_headers_drops_sensitive_keys_and_keeps_others 
+[gw5][36m [ 14%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_headers_drops_sensitive_keys_and_keeps_others 
+tests/common/alarm/test_enums.py::test_alarm_reason_enum_values_match_wire_contract[ServerExceptionReason-expected_values6] 
+[gw4][36m [ 15%] [0m[32mPASSED[0m tests/common/alarm/test_enums.py::test_alarm_reason_enum_values_match_wire_contract[ServerExceptionReason-expected_values6] 
+tests/common/alarm/test_event.py::test_event_creation_and_formatted_properties 
+tests/common/alarm/test_deserialize.py::test_deserialize_tolerates_unknown_enum_field_values 
+[gw3][36m [ 15%] [0m[32mPASSED[0m tests/common/alarm/test_deserialize.py::test_deserialize_tolerates_unknown_enum_field_values 
+tests/common/alarm/test_enums.py::test_enum_values_match_wire_contract[Category-expected_values0] 
+[gw2][36m [ 15%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_world_size_unaffected_by_enable_multi_endpoints_false 
+tests/config/test_resolver.py::test_vllm_model_name_matches_engine_default[None] 
+[gw2][36m [ 15%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_model_name_matches_engine_default[None] 
+tests/config/test_config_utils.py::TestHasMotorControllerConfig::test_returns_false_for_standalone_coordinator_only_config 
+[gw0][36m [ 16%] [0m[32mPASSED[0m tests/config/test_config_utils.py::TestHasMotorControllerConfig::test_returns_false_for_standalone_coordinator_only_config 
+tests/config/test_hardware_type.py::test_hardware_type_a5_is_ascend950_only 
+[gw0][36m [ 16%] [0m[32mPASSED[0m tests/config/test_hardware_type.py::test_hardware_type_a5_is_ascend950_only 
+[gw4][36m [ 16%] [0m[32mPASSED[0m tests/common/alarm/test_event.py::test_event_creation_and_formatted_properties 
+tests/common/alarm/test_event.py::test_master_to_slave_event_uses_component_configuration[MasterToSlaveComponent.CONTROLLER-Controller-0xFC001000-Controller Master To Slave Alarm-1:failures caused the original main controller to malfunction] 
+[gw4][36m [ 16%] [0m[32mPASSED[0m tests/common/alarm/test_event.py::test_master_to_slave_event_uses_component_configuration[MasterToSlaveComponent.CONTROLLER-Controller-0xFC001000-Controller Master To Slave Alarm-1:failures caused the original main controller to malfunction] 
+tests/common/alarm/test_event.py::test_master_to_slave_event_uses_component_configuration[MasterToSlaveComponent.COORDINATOR-Coordinator-0xFC001008-Coordinator Master To Slave Alarm-1:failures caused the original main coordinator to malfunction] 
+tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_scalars[None-expected2] 
+[gw2][36m [ 16%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_scalars[None-expected2] 
+tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_scalars[True-expected3] 
+[gw2][36m [ 17%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_scalars[True-expected3] 
+tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_scalars[7-expected4] 
+tests/config/test_resolver.py::test_factory_returns_vllm_by_default 
+[gw3][36m [ 17%] [0m[32mPASSED[0m tests/common/alarm/test_enums.py::test_enum_values_match_wire_contract[Category-expected_values0] 
+tests/common/alarm/test_enums.py::test_enum_values_match_wire_contract[Cleared-expected_values1] 
+[gw3][36m [ 17%] [0m[32mPASSED[0m tests/common/alarm/test_enums.py::test_enum_values_match_wire_contract[Cleared-expected_values1] 
+[gw4][36m [ 17%] [0m[32mPASSED[0m tests/common/alarm/test_event.py::test_master_to_slave_event_uses_component_configuration[MasterToSlaveComponent.COORDINATOR-Coordinator-0xFC001008-Coordinator Master To Slave Alarm-1:failures caused the original main coordinator to malfunction] 
+tests/common/alarm/test_event.py::test_request_congestion_event_preserves_diagnostic_information 
+tests/common/http/test_security_utils.py::test_filter_sensitive_headers_matches_keys_case_insensitively 
+[gw5][36m [ 17%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_headers_matches_keys_case_insensitively 
+tests/common/http/test_security_utils.py::test_filter_sensitive_headers_drops_strict_priority_token_value 
+tests/config/test_resolver.py::test_vllm_parallel_key_variants[key10-expected10] 
+[gw1][36m [ 18%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_parallel_key_variants[key10-expected10] 
+tests/config/test_resolver.py::test_vllm_parallel_key_variants[key11-expected11] 
+[gw2][36m [ 18%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_scalars[7-expected4] 
+tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_scalars[1.5-expected5] 
+[gw2][36m [ 18%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_scalars[1.5-expected5] 
+tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_scalars[value6-expected6] 
+[gw1][36m [ 18%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_parallel_key_variants[key11-expected11] 
+tests/config/test_resolver.py::test_sglang_parallel_key_variants[key0-expected0] 
+[gw1][36m [ 18%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_parallel_key_variants[key0-expected0] 
+tests/config/test_resolver.py::test_sglang_parallel_key_variants[key1-expected1] 
+[gw1][36m [ 19%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_parallel_key_variants[key1-expected1] 
+tests/common/http/test_security_utils.py::test_filter_sensitive_body_matches_keys_by_case_insensitive_substring[tokenizer] 
+[gw0][36m [ 19%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_factory_returns_vllm_by_default 
+[gw2][36m [ 19%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_scalars[value6-expected6] 
+tests/common/alarm/test_enums.py::test_enum_values_match_wire_contract[ClearCategory-expected_values2] 
+[gw3][36m [ 19%] [0m[32mPASSED[0m tests/common/alarm/test_enums.py::test_enum_values_match_wire_contract[ClearCategory-expected_values2] 
+tests/common/alarm/test_enums.py::test_enum_values_match_wire_contract[Severity-expected_values3] 
+[gw4][36m [ 19%] [0m[32mPASSED[0m tests/common/alarm/test_event.py::test_request_congestion_event_preserves_diagnostic_information 
+tests/config/test_resolver.py::test_factory_returns_vllm_for_unknown 
+[gw0][36m [ 20%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_factory_returns_vllm_for_unknown 
+tests/config/test_resolver.py::test_factory_returns_sglang 
+[gw0][36m [ 20%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_factory_returns_sglang 
+tests/config/test_resolver.py::test_vllm_cp_underscore 
+[gw3][36m [ 20%] [0m[32mPASSED[0m tests/common/alarm/test_enums.py::test_enum_values_match_wire_contract[Severity-expected_values3] 
+tests/common/alarm/test_enums.py::test_enum_values_match_wire_contract[EventType-expected_values4] 
+[gw3][36m [ 20%] [0m[32mPASSED[0m tests/common/alarm/test_enums.py::test_enum_values_match_wire_contract[EventType-expected_values4] 
+tests/common/alarm/test_enums.py::test_enum_values_match_wire_contract[ScaleInReason-expected_values5] 
+[gw3][36m [ 20%] [0m[32mPASSED[0m tests/common/alarm/test_enums.py::test_enum_values_match_wire_contract[ScaleInReason-expected_values5] 
+tests/common/alarm/test_enums.py::test_enum_values_match_wire_contract[ServiceAffectedType-expected_values6] 
+[gw0][36m [ 21%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_cp_underscore 
+tests/common/alarm/test_event.py::test_scale_p2d_event_describes_recovered_and_killed_instances 
+[gw4][36m [ 21%] [0m[32mPASSED[0m tests/common/alarm/test_event.py::test_scale_p2d_event_describes_recovered_and_killed_instances 
+tests/common/alarm/test_event.py::test_server_exception_event_serializes_endpoint_ids[1-1] 
+[gw4][36m [ 21%] [0m[32mPASSED[0m tests/common/alarm/test_event.py::test_server_exception_event_serializes_endpoint_ids[1-1] 
+tests/common/alarm/test_event.py::test_server_exception_event_serializes_endpoint_ids[2-2] 
+[gw4][36m [ 21%] [0m[32mPASSED[0m tests/common/alarm/test_event.py::test_server_exception_event_serializes_endpoint_ids[2-2] 
+tests/common/http/test_security_utils.py::test_build_safe_body_structure_stops_at_max_depth 
+tests/common/alarm/test_precision_issue_alarm.py::test_precision_alarm_identity_fallbacks[environment0-model-1-service-1] 
+[gw2][36m [ 21%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_build_safe_body_structure_stops_at_max_depth 
+tests/common/http/test_security_utils.py::test_build_safe_body_structure_respects_max_items 
+[gw2][36m [ 22%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_build_safe_body_structure_respects_max_items 
+tests/common/http/test_security_utils.py::test_sanitize_error_message_redacts_file_paths[Failed to open /etc/passwd-passwd] 
+[gw2][36m [ 22%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_sanitize_error_message_redacts_file_paths[Failed to open /etc/passwd-passwd] 
+[gw5][36m [ 22%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_headers_drops_strict_priority_token_value 
+tests/common/http/test_security_utils.py::test_filter_sensitive_headers_accepts_framework_headers_object 
+[gw5][36m [ 22%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_headers_accepts_framework_headers_object 
+tests/config/test_resolver.py::test_vllm_cp_hyphen 
+[gw0][36m [ 22%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_cp_hyphen 
+tests/config/test_resolver.py::test_vllm_cp_both_forms_are_equivalent 
+[gw0][36m [ 23%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_vllm_cp_both_forms_are_equivalent 
+tests/config/test_resolver.py::test_sglang_cp_hyphen 
+[gw0][36m [ 23%] [0m[32mPASSED[0m tests/config/test_resolver.py::test_sglang_cp_hyphen 
+tests/common/logger/test_logger.py::TestResolveLoggerName::test_secondlevel_components_use_second_level 
+tests/common/http/test_security_utils.py::test_filter_sensitive_headers_returns_empty_mapping_for_empty_or_non_mapping_input[None] 
+[gw5][36m [ 23%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_headers_returns_empty_mapping_for_empty_or_non_mapping_input[None] 
+tests/common/http/test_security_utils.py::test_filter_sensitive_headers_returns_empty_mapping_for_empty_or_non_mapping_input[headers1] 
+[gw1][36m [ 23%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_body_matches_keys_by_case_insensitive_substring[tokenizer] 
+tests/common/http/test_security_utils.py::test_filter_sensitive_body_matches_keys_by_case_insensitive_substring[api_key] 
+[gw1][36m [ 24%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_body_matches_keys_by_case_insensitive_substring[api_key] 
+tests/common/http/test_security_utils.py::test_filter_sensitive_body_matches_keys_by_case_insensitive_substring[social_security_number] 
+[gw1][36m [ 24%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_body_matches_keys_by_case_insensitive_substring[social_security_number] 
+tests/common/http/test_security_utils.py::test_filter_sensitive_body_recurses_into_nested_containers 
+[gw0][36m [ 24%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestResolveLoggerName::test_secondlevel_components_use_second_level 
+[gw4][36m [ 24%] [0m[32mPASSED[0m tests/common/alarm/test_precision_issue_alarm.py::test_precision_alarm_identity_fallbacks[environment0-model-1-service-1] 
+tests/common/alarm/test_precision_issue_alarm.py::test_precision_alarm_identity_fallbacks[environment1-model-1-system-1] 
+[gw4][36m [ 24%] [0m[32mPASSED[0m tests/common/alarm/test_precision_issue_alarm.py::test_precision_alarm_identity_fallbacks[environment1-model-1-system-1] 
+tests/common/http/test_security_utils.py::test_sanitize_error_message_redacts_file_paths[Error at C:\\Users\\admin\\secret.txt-secret] 
+[gw2][36m [ 25%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_sanitize_error_message_redacts_file_paths[Error at C:\\Users\\admin\\secret.txt-secret] 
+tests/common/http/test_security_utils.py::test_sanitize_error_message_redacts_file_location 
+[gw2][36m [ 25%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_sanitize_error_message_redacts_file_location 
+tests/common/http/test_security_utils.py::test_sanitize_error_message_falls_back_when_nothing_is_left[] 
+[gw1][36m [ 25%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_body_recurses_into_nested_containers 
+tests/common/http/test_security_utils.py::test_filter_sensitive_body_stops_at_max_depth 
+tests/common/alarm/test_precision_issue_alarm.py::test_precision_alarm_identity_fallbacks[environment2- model-1 -model-1] 
+[gw4][36m [ 25%] [0m[32mPASSED[0m tests/common/alarm/test_precision_issue_alarm.py::test_precision_alarm_identity_fallbacks[environment2- model-1 -model-1] 
+tests/common/alarm/test_precision_issue_alarm.py::test_precision_alarm_supports_missing_prefill_instance 
+[gw4][36m [ 25%] [0m[32mPASSED[0m tests/common/alarm/test_precision_issue_alarm.py::test_precision_alarm_supports_missing_prefill_instance 
+tests/common/alarm/test_precision_issue_alarm.py::test_build_precision_moi_prefers_explicit_pod_ip 
+tests/common/logger/test_logger.py::TestResolveLoggerName::test_non_motor_name_unchanged 
+[gw0][36m [ 26%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestResolveLoggerName::test_non_motor_name_unchanged 
+[gw2][36m [ 26%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_sanitize_error_message_falls_back_when_nothing_is_left[] 
+[gw1][36m [ 26%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_body_stops_at_max_depth 
+tests/common/http/test_security_utils.py::test_filter_sensitive_body_returns_scalars_and_empty_containers_unchanged[text] 
+[gw1][36m [ 26%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_body_returns_scalars_and_empty_containers_unchanged[text] 
+[gw3][36m [ 26%] [0m[32mPASSED[0m tests/common/alarm/test_enums.py::test_enum_values_match_wire_contract[ServiceAffectedType-expected_values6] 
+tests/common/http/test_security_utils.py::test_log_audit_event_logs_request_details 
+[gw3][36m [ 27%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_log_audit_event_logs_request_details 
+tests/common/http/test_security_utils.py::test_log_audit_event_derives_identity[headers0-client0-authenticated_user-expected_client0] 
+[gw3][36m [ 27%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_log_audit_event_derives_identity[headers0-client0-authenticated_user-expected_client0] 
+tests/common/http/test_security_utils.py::test_log_audit_event_derives_identity[headers1-client1-anonymous-expected_client1] 
+tests/common/http/test_security_utils.py::test_sanitize_error_message_falls_back_when_nothing_is_left[   ] 
+[gw2][36m [ 27%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_sanitize_error_message_falls_back_when_nothing_is_left[   ] 
+tests/common/http/test_security_utils.py::test_sanitize_error_message_falls_back_when_nothing_is_left[Traceback (most recent call last):\n  RuntimeError: boom] 
+[gw2][36m [ 27%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_sanitize_error_message_falls_back_when_nothing_is_left[Traceback (most recent call last):\n  RuntimeError: boom] 
+tests/common/http/test_security_utils.py::test_sanitize_error_message_removes_function_location 
+tests/common/logger/test_logger.py::TestLogFormatter::test_newline_formatter_output 
+[gw0][36m [ 27%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestLogFormatter::test_newline_formatter_output 
+tests/common/logger/test_logger.py::TestLogFormatter::test_colored_formatter_adds_ansi 
+[gw0][36m [ 28%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestLogFormatter::test_colored_formatter_adds_ansi 
+tests/common/logger/test_logger.py::TestLogFormatter::test_default_date_format 
+[gw0][36m [ 28%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestLogFormatter::test_default_date_format 
+[gw5][36m [ 28%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_headers_returns_empty_mapping_for_empty_or_non_mapping_input[headers1] 
+tests/common/http/test_security_utils.py::test_filter_sensitive_headers_returns_empty_mapping_for_empty_or_non_mapping_input[not-a-mapping] 
+[gw3][36m [ 28%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_log_audit_event_derives_identity[headers1-client1-anonymous-expected_client1] 
+tests/common/http/test_security_utils.py::test_log_audit_event_derives_identity[headers2-None-anonymous-expected_client2] 
+[gw2][36m [ 28%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_sanitize_error_message_removes_function_location 
+tests/common/http/test_security_utils.py::test_sanitize_error_message_keeps_plain_message 
+tests/common/logger/test_logger.py::TestLogFormatter::test_default_log_format_has_process_and_module 
+[gw0][36m [ 29%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestLogFormatter::test_default_log_format_has_process_and_module 
+tests/common/logger/test_logger.py::TestLogFormatter::test_newline_formatter_multiline_message 
+[gw3][36m [ 29%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_log_audit_event_derives_identity[headers2-None-anonymous-expected_client2] 
+[gw2][36m [ 29%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_sanitize_error_message_keeps_plain_message 
+tests/common/http/test_security_utils.py::test_sanitize_error_message_truncates_long_message 
+tests/common/http/test_security_utils.py::test_filter_sensitive_body_returns_scalars_and_empty_containers_unchanged[42] 
+[gw1][36m [ 29%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_body_returns_scalars_and_empty_containers_unchanged[42] 
+tests/common/http/test_security_utils.py::test_filter_sensitive_body_returns_scalars_and_empty_containers_unchanged[1.5] 
+[gw4][36m [ 29%] [0m[32mPASSED[0m tests/common/alarm/test_precision_issue_alarm.py::test_build_precision_moi_prefers_explicit_pod_ip 
+tests/common/alarm/test_precision_issue_alarm.py::test_build_precision_moi_caches_environment_ip 
+[gw4][36m [ 30%] [0m[32mPASSED[0m tests/common/alarm/test_precision_issue_alarm.py::test_build_precision_moi_caches_environment_ip 
+[gw5][36m [ 30%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_headers_returns_empty_mapping_for_empty_or_non_mapping_input[not-a-mapping] 
+tests/common/http/test_security_utils.py::test_filter_sensitive_headers_returns_empty_mapping_for_empty_or_non_mapping_input[headers3] 
+[gw5][36m [ 30%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_headers_returns_empty_mapping_for_empty_or_non_mapping_input[headers3] 
+tests/common/http/test_security_utils.py::test_filter_sensitive_body_drops_sensitive_keys 
+[gw5][36m [ 30%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_body_drops_sensitive_keys 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_strips_leading_slashes[/api/v1/chat-api/v1/chat] 
+[gw3][36m [ 31%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_strips_leading_slashes[/api/v1/chat-api/v1/chat] 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_strips_leading_slashes[api/v1/chat-api/v1/chat] 
+[gw3][36m [ 31%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_strips_leading_slashes[api/v1/chat-api/v1/chat] 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_strips_leading_slashes[-] 
+tests/common/logger/test_logger.py::TestThirdPartySuppression::test_third_party_warning_not_routed_to_motor_buckets 
+[gw4][36m [ 31%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestThirdPartySuppression::test_third_party_warning_not_routed_to_motor_buckets 
+tests/common/logger/test_logger.py::TestThirdPartySuppression::test_suppress_noisy_libs_at_all_levels 
+[gw1][36m [ 31%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_body_returns_scalars_and_empty_containers_unchanged[1.5] 
+tests/common/http/test_security_utils.py::test_filter_sensitive_body_returns_scalars_and_empty_containers_unchanged[True] 
+[gw1][36m [ 31%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_body_returns_scalars_and_empty_containers_unchanged[True] 
+tests/common/http/test_security_utils.py::test_filter_sensitive_body_returns_scalars_and_empty_containers_unchanged[None] 
+[gw1][36m [ 32%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_body_returns_scalars_and_empty_containers_unchanged[None] 
+tests/common/http/test_security_utils.py::test_filter_sensitive_body_matches_keys_by_case_insensitive_substring[PASSWORD] 
+[gw4][36m [ 32%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestThirdPartySuppression::test_suppress_noisy_libs_at_all_levels 
+[gw3][36m [ 32%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_strips_leading_slashes[-] 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[..] 
+[gw3][36m [ 32%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[..] 
+[gw5][36m [ 32%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_body_matches_keys_by_case_insensitive_substring[PASSWORD] 
+tests/common/http/test_security_utils.py::test_filter_sensitive_body_matches_keys_by_case_insensitive_substring[my_token] 
+[gw5][36m [ 33%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_body_matches_keys_by_case_insensitive_substring[my_token] 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[%5C] 
+tests/common/logger/test_logger.py::TestThirdPartySuppression::test_reconfigure_updates_buckets_and_resuppresses 
+[gw4][36m [ 33%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestThirdPartySuppression::test_reconfigure_updates_buckets_and_resuppresses 
+tests/common/http/test_security_utils.py::test_filter_sensitive_body_returns_scalars_and_empty_containers_unchanged[value5] 
+[gw1][36m [ 33%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_body_returns_scalars_and_empty_containers_unchanged[value5] 
+tests/common/http/test_security_utils.py::test_filter_sensitive_body_returns_scalars_and_empty_containers_unchanged[value6] 
+[gw2][36m [ 33%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_sanitize_error_message_truncates_long_message 
+tests/common/logger/test_zmq_handler.py::test_init_without_address_env_stays_disconnected 
+[gw2][36m [ 33%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_init_without_address_env_stays_disconnected 
+[gw0][36m [ 34%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestLogFormatter::test_newline_formatter_multiline_message 
+tests/common/logger/test_logger.py::TestLogFormatter::test_newline_formatter_without_message_placeholder 
+[gw0][36m [ 34%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestLogFormatter::test_newline_formatter_without_message_placeholder 
+[gw5][36m [ 34%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[%5C] 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[a?b] 
+[gw5][36m [ 34%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[a?b] 
+tests/common/logger/test_zmq_handler.py::test_init_creates_push_socket_and_connects_to_env_address 
+[gw2][36m [ 34%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_init_creates_push_socket_and_connects_to_env_address 
+tests/common/logger/test_zmq_handler.py::test_init_swallows_zmq_error_at_each_stage[create] 
+[gw1][36m [ 35%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_filter_sensitive_body_returns_scalars_and_empty_containers_unchanged[value6] 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[../etc/passwd] 
+[gw3][36m [ 35%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[../etc/passwd] 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[a/../b] 
+[gw3][36m [ 35%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[a/../b] 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[//a] 
+tests/common/logger/test_logger.py::TestThirdPartySuppression::test_reconfigure_does_not_touch_root_handlers 
+[gw4][36m [ 35%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestThirdPartySuppression::test_reconfigure_does_not_touch_root_handlers 
+tests/common/logger/test_logger.py::TestThirdPartySuppression::test_default_key_applies_to_all_third_party 
+[gw2][36m [ 35%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_init_swallows_zmq_error_at_each_stage[create] 
+tests/common/logger/test_zmq_handler.py::test_init_swallows_zmq_error_at_each_stage[set_hwm] 
+[gw2][36m [ 36%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_init_swallows_zmq_error_at_each_stage[set_hwm] 
+tests/common/logger/test_zmq_handler.py::test_init_swallows_zmq_error_at_each_stage[connect] 
+[gw2][36m [ 36%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_init_swallows_zmq_error_at_each_stage[connect] 
+tests/common/logger/test_zmq_handler.py::test_emit_sends_utf8_encoded_formatted_message[plain ascii message-prefix plain ascii message] 
+[gw4][36m [ 36%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestThirdPartySuppression::test_default_key_applies_to_all_third_party 
+tests/common/logger/test_logger.py::TestThirdPartySuppression::test_default_with_specific_override 
+[gw4][36m [ 36%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestThirdPartySuppression::test_default_with_specific_override 
+tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_dict_and_truncates_fields 
+[gw1][36m [ 36%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_dict_and_truncates_fields 
+tests/common/logger/test_logger.py::TestLogFormatter::test_newline_formatter_exc_info_no_repeated_header 
+[gw0][36m [ 37%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestLogFormatter::test_newline_formatter_exc_info_no_repeated_header 
+tests/common/logger/test_logger.py::TestLogFormatter::test_max_length_formatter_keeps_newlines_when_under_limit 
+[gw3][36m [ 37%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[//a] 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[///a] 
+[gw3][36m [ 37%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[///a] 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[a//b] 
+[gw3][36m [ 37%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[a//b] 
+tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_sequences 
+[gw1][36m [ 37%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_sequences 
+tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_scalars[hello-expected0] 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[%2e%2e] 
+[gw0][36m [ 38%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestLogFormatter::test_max_length_formatter_keeps_newlines_when_under_limit 
+tests/common/logger/test_logger.py::TestLogFormatter::test_max_length_formatter_collapses_newlines_before_truncate 
+[gw0][36m [ 38%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestLogFormatter::test_max_length_formatter_collapses_newlines_before_truncate 
+[gw2][36m [ 38%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_emit_sends_utf8_encoded_formatted_message[plain ascii message-prefix plain ascii message] 
+tests/common/logger/test_zmq_handler.py::test_emit_sends_utf8_encoded_formatted_message[\u4e2d\u6587\u65e5\u5fd7\u6d88\u606f-prefix \xe4\xb8\xad\xe6\x96\x87\xe6\x97\xa5\xe5\xbf\x97\xe6\xb6\x88\xe6\x81\xaf] 
+[gw1][36m [ 38%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_scalars[hello-expected0] 
+tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_scalars[hi-expected1] 
+[gw1][36m [ 39%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_build_safe_body_structure_summarizes_scalars[hi-expected1] 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[a*b] 
+[gw5][36m [ 39%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[a*b] 
+[gw3][36m [ 39%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[%2e%2e] 
+tests/common/logger/test_logger.py::TestLogFormatter::test_max_length_formatter_no_ellipsis_when_collapse_fits 
+[gw0][36m [ 39%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestLogFormatter::test_max_length_formatter_no_ellipsis_when_collapse_fits 
+tests/common/logger/test_logger.py::TestThirdPartySuppression::test_get_logger_does_not_attach_to_root 
+[gw0][36m [ 39%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestThirdPartySuppression::test_get_logger_does_not_attach_to_root 
+tests/common/logger/test_logger.py::TestThirdPartySuppression::test_third_party_info_filtered_by_root_warning 
+tests/common/resources/test_dispatch_compatibility.py::test_classify_vllm_dispatch_profile_handoff 
+[gw1][36m [ 40%] [0m[32mPASSED[0m tests/common/resources/test_dispatch_compatibility.py::test_classify_vllm_dispatch_profile_handoff 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[a:b] 
+[gw5][36m [ 40%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[a:b] 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_too_long_path 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[%2f] 
+[gw3][36m [ 40%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_dangerous_patterns[%2f] 
+tests/common/utils/test_config_watcher.py::test_watcher_start_stop 
+[gw0][36m [ 40%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestThirdPartySuppression::test_third_party_info_filtered_by_root_warning 
+[gw2][36m [ 40%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_emit_sends_utf8_encoded_formatted_message[\u4e2d\u6587\u65e5\u5fd7\u6d88\u606f-prefix \xe4\xb8\xad\xe6\x96\x87\xe6\x97\xa5\xe5\xbf\x97\xe6\xb6\x88\xe6\x81\xaf] 
+tests/common/resources/test_dispatch_compatibility.py::test_classify_vllm_dispatch_profile_mooncake_v2_handoff_with_decode_colocation 
+[gw1][36m [ 41%] [0m[32mPASSED[0m tests/common/resources/test_dispatch_compatibility.py::test_classify_vllm_dispatch_profile_mooncake_v2_handoff_with_decode_colocation 
+tests/common/resources/test_dispatch_compatibility.py::test_classify_vllm_dispatch_profile_ascend_multi_connector_follows_transport 
+[gw5][36m [ 41%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_rejects_too_long_path 
+tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_accepts_path_at_length_limit 
+[gw5][36m [ 41%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_and_sanitize_path_accepts_path_at_length_limit 
+tests/common/http/test_security_utils.py::test_validate_file_security_accepts_regular_file 
+tests/common/logger/test_zmq_handler.py::test_emit_swallows_send_failure_marks_disconnected_and_warns_once 
+[gw0][36m [ 41%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_emit_swallows_send_failure_marks_disconnected_and_warns_once 
+tests/common/logger/test_logger.py::TestThirdPartySuppression::test_default_behavior_unchanged_when_none 
+[gw4][36m [ 41%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestThirdPartySuppression::test_default_behavior_unchanged_when_none 
+tests/common/logger/test_zmq_handler.py::test_emit_drops_line_and_warns_once_when_collector_unreachable 
+[gw2][36m [ 42%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_emit_drops_line_and_warns_once_when_collector_unreachable 
+[gw1][36m [ 42%] [0m[32mPASSED[0m tests/common/resources/test_dispatch_compatibility.py::test_classify_vllm_dispatch_profile_ascend_multi_connector_follows_transport 
+tests/common/resources/test_dispatch_compatibility.py::test_classify_vllm_dispatch_profile_unknown_connector 
+tests/common/logger/test_zmq_handler.py::test_send_failure_triggers_immediate_reconnect 
+tests/common/logger/test_logger.py::TestThirdPartySuppression::test_third_party_log_levels_applied_when_motor_debug 
+[gw4][36m [ 42%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestThirdPartySuppression::test_third_party_log_levels_applied_when_motor_debug 
+tests/common/logger/test_logger_handler.py::TestCompressedRotatingFileHandler::test_close_cleans_up_resources 
+[gw1][36m [ 42%] [0m[32mPASSED[0m tests/common/resources/test_dispatch_compatibility.py::test_classify_vllm_dispatch_profile_unknown_connector 
+tests/common/resources/test_dispatch_compatibility.py::test_decode_colocation_requires_recognized_connector_not_explicit_profile 
+[gw1][36m [ 42%] [0m[32mPASSED[0m tests/common/resources/test_dispatch_compatibility.py::test_decode_colocation_requires_recognized_connector_not_explicit_profile 
+tests/common/resources/test_http_msg_spec.py::test_instance_event_rejects_duplicate_ids 
+tests/common/logger/test_zmq_handler.py::test_emit_without_address_drops_line_and_warns_once 
+[gw2][36m [ 43%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_emit_without_address_drops_line_and_warns_once 
+tests/common/logger/test_zmq_handler.py::test_reconnect_is_throttled_within_interval 
+[gw0][36m [ 43%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_send_failure_triggers_immediate_reconnect 
+tests/common/logger/test_zmq_handler.py::test_reconnect_swallows_close_error_of_old_socket 
+[gw5][36m [ 43%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_file_security_accepts_regular_file 
+tests/common/http/test_security_utils.py::test_validate_file_security_raises_for_missing_file 
+[gw1][36m [ 43%] [0m[32mPASSED[0m tests/common/resources/test_http_msg_spec.py::test_instance_event_rejects_duplicate_ids 
+tests/common/resources/test_readonly_instance_copy.py::test_to_instance_preserves_dispatch_fields 
+[gw1][36m [ 43%] [0m[32mPASSED[0m tests/common/resources/test_readonly_instance_copy.py::test_to_instance_preserves_dispatch_fields 
+tests/common/resources/test_readonly_instance_copy.py::test_to_instance_dispatch_capabilities_is_independent_copy 
+[gw5][36m [ 44%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_file_security_raises_for_missing_file 
+[gw2][36m [ 44%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_reconnect_is_throttled_within_interval 
+tests/common/http/test_security_utils.py::test_validate_file_security_rejects_symbolic_link 
+[gw0][36m [ 44%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_reconnect_swallows_close_error_of_old_socket 
+tests/common/logger/test_zmq_handler.py::test_send_failure_with_warned_flag_does_not_warn_again 
+[gw1][36m [ 44%] [0m[32mPASSED[0m tests/common/resources/test_readonly_instance_copy.py::test_to_instance_dispatch_capabilities_is_independent_copy 
+tests/common/logger/test_zmq_handler.py::test_reconnect_after_interval_closes_old_socket_and_sends_on_new 
+[gw2][36m [ 44%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_reconnect_after_interval_closes_old_socket_and_sends_on_new 
+tests/common/logger/test_zmq_handler.py::test_emit_swallows_hwm_eagain_without_raising 
+tests/common/resources/test_readonly_instance_copy.py::test_to_instance_preserves_independent_ft_capability_copy 
+[gw1][36m [ 45%] [0m[32mPASSED[0m tests/common/resources/test_readonly_instance_copy.py::test_to_instance_preserves_independent_ft_capability_copy 
+tests/common/resources/test_readonly_instance_copy.py::test_deepcopy_preserves_dispatch_fields 
+[gw5][36m [ 45%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_file_security_rejects_symbolic_link 
+tests/common/http/test_security_utils.py::test_validate_file_security_warns_on_insecure_permissions[438-True] 
+[gw1][36m [ 45%] [0m[32mPASSED[0m tests/common/resources/test_readonly_instance_copy.py::test_deepcopy_preserves_dispatch_fields 
+[gw0][36m [ 45%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_send_failure_with_warned_flag_does_not_warn_again 
+tests/common/logger/test_zmq_handler.py::test_emit_fallback_hwm_warning_reported_after_interval 
+tests/common/utils/test_config_watcher.py::test_watcher_reloads_atomically_replaced_config 
+[gw4][36m [ 45%] [0m[32mPASSED[0m tests/common/logger/test_logger_handler.py::TestCompressedRotatingFileHandler::test_close_cleans_up_resources 
+tests/common/logger/test_logger_handler.py::TestCompressedRotatingFileHandler::test_compress_file_creates_gz_file 
+[gw5][36m [ 46%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_file_security_warns_on_insecure_permissions[438-True] 
+tests/common/http/test_security_utils.py::test_validate_file_security_warns_on_insecure_permissions[400-True] 
+[gw2][36m [ 46%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_emit_swallows_hwm_eagain_without_raising 
+tests/common/logger/test_zmq_handler.py::test_hwm_drops_reported_once_per_interval_then_reset 
+[gw0][36m [ 46%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_emit_fallback_hwm_warning_reported_after_interval 
+[gw5][36m [ 46%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_file_security_warns_on_insecure_permissions[400-True] 
+tests/common/logger/test_zmq_handler.py::test_emit_fallback_send_failure_marks_disconnected_and_reconnects 
+[gw2][36m [ 47%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_hwm_drops_reported_once_per_interval_then_reset 
+tests/common/http/test_security_utils.py::test_validate_file_security_warns_on_insecure_permissions[384-False] 
+tests/common/utils/test_engine_ft_client.py::test_apply_uses_vllm_async_contract 
+[gw5][36m [ 47%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_file_security_warns_on_insecure_permissions[384-False] 
+[gw4][36m [ 47%] [0m[32mPASSED[0m tests/common/logger/test_logger_handler.py::TestCompressedRotatingFileHandler::test_compress_file_creates_gz_file 
+[gw2][36m [ 47%] [0m[32mPASSED[0m tests/common/utils/test_engine_ft_client.py::test_apply_uses_vllm_async_contract 
+tests/common/logger/test_logger_handler.py::TestCompressedRotatingFileHandler::test_do_rollover_generates_timestamped_backup 
+[gw0][36m [ 47%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_emit_fallback_send_failure_marks_disconnected_and_reconnects 
+tests/common/utils/test_engine_ft_client.py::test_status_does_not_fall_back_when_versioned_path_fails 
+tests/common/http/test_security_utils.py::test_validate_file_security_ignores_stat_without_mode 
+tests/common/logger/test_zmq_handler.py::test_emit_falls_back_to_raw_message_when_formatting_fails 
+[gw5][36m [ 48%] [0m[32mPASSED[0m tests/common/http/test_security_utils.py::test_validate_file_security_ignores_stat_without_mode 
+tests/common/logger/test_logger.py::TestResolveLoggerName::test_toplevel_components_use_first_level 
+[gw2][36m [ 48%] [0m[32mPASSED[0m tests/common/utils/test_engine_ft_client.py::test_status_does_not_fall_back_when_versioned_path_fails 
+tests/common/utils/test_engine_ft_client.py::test_status_propagates_elastic_scaling_503 
+[gw0][36m [ 48%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_emit_falls_back_to_raw_message_when_formatting_fails 
+[gw5][36m [ 48%] [0m[32mPASSED[0m tests/common/logger/test_logger.py::TestResolveLoggerName::test_toplevel_components_use_first_level 
+tests/common/logger/test_zmq_handler.py::test_emit_fallback_send_eagain_counts_hwm_drop 
+[gw2][36m [ 48%] [0m[32mPASSED[0m tests/common/utils/test_engine_ft_client.py::test_status_propagates_elastic_scaling_503 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[job_name-JOB_NAME-None] 
+tests/common/utils/test_engine_ft_client.py::test_status_keeps_other_503_as_http_error 
+[gw4][36m [ 49%] [0m[32mPASSED[0m tests/common/logger/test_logger_handler.py::TestCompressedRotatingFileHandler::test_do_rollover_generates_timestamped_backup 
+[gw5][36m [ 49%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[job_name-JOB_NAME-None] 
+[gw0][36m [ 49%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_emit_fallback_send_eagain_counts_hwm_drop 
+tests/common/logger/test_logger_handler.py::TestCompressedRotatingFileHandler::test_perform_cleanup_respects_size_limit 
+tests/common/logger/test_zmq_handler.py::test_close_releases_socket_and_resets_state 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[config_path-CONFIG_PATH-None] 
+[gw5][36m [ 49%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[config_path-CONFIG_PATH-None] 
+[gw0][36m [ 49%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_close_releases_socket_and_resets_state 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[hccl_path-HCCL_PATH-None] 
+tests/common/logger/test_zmq_handler.py::test_close_without_socket_is_safe 
+[gw5][36m [ 50%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[hccl_path-HCCL_PATH-None] 
+[gw0][36m [ 50%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_close_without_socket_is_safe 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[ranktable_path-RANKTABLE_PATH-None] 
+tests/common/logger/test_zmq_handler.py::test_emit_after_close_drops_line_within_reconnect_interval 
+[gw5][36m [ 50%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[ranktable_path-RANKTABLE_PATH-None] 
+[gw4][36m [ 50%] [0m[32mPASSED[0m tests/common/logger/test_logger_handler.py::TestCompressedRotatingFileHandler::test_perform_cleanup_respects_size_limit 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[user_config_path-USER_CONFIG_PATH-None] 
+tests/common/logger/test_logger_handler.py::TestCompressedRotatingFileHandler::test_process_cleanup_queue_removes_files 
+[gw5][36m [ 50%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[user_config_path-USER_CONFIG_PATH-None] 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[role-ROLE-None] 
+[gw5][36m [ 51%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[role-ROLE-None] 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[index-INDEX-None] 
+[gw4][36m [ 51%] [0m[32mPASSED[0m tests/common/logger/test_logger_handler.py::TestCompressedRotatingFileHandler::test_process_cleanup_queue_removes_files 
+[gw5][36m [ 51%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[index-INDEX-None] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[job_name-JOB_NAME-None] 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[pod_ip-POD_IP-None] 
+[gw5][36m [ 51%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[pod_ip-POD_IP-None] 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[coordinator_service-COORDINATOR_SERVICE-mindie-motor-coordinator-service.mindie-motor.svc.cluster.local] 
+[gw4][36m [ 51%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[job_name-JOB_NAME-None] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[config_path-CONFIG_PATH-None] 
+[gw5][36m [ 52%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[coordinator_service-COORDINATOR_SERVICE-mindie-motor-coordinator-service.mindie-motor.svc.cluster.local] 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[mmc_local_service_mode-MMC_LOCAL_SERVICE_MODE-] 
+[gw4][36m [ 52%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[config_path-CONFIG_PATH-None] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[hccl_path-HCCL_PATH-None] 
+[gw5][36m [ 52%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[mmc_local_service_mode-MMC_LOCAL_SERVICE_MODE-] 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[mmc_config_store_url-MMC_CONFIG_STORE_URL-] 
+[gw2][36m [ 52%] [0m[32mPASSED[0m tests/common/utils/test_engine_ft_client.py::test_status_keeps_other_503_as_http_error 
+[gw4][36m [ 52%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[hccl_path-HCCL_PATH-None] 
+tests/common/utils/test_engine_ft_client.py::test_apply_rejects_non_scale_down_instruction[restart] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[ranktable_path-RANKTABLE_PATH-None] 
+[gw5][36m [ 53%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[mmc_config_store_url-MMC_CONFIG_STORE_URL-] 
+tests/common/utils/test_env.py::test_coordinator_service_fallback_used_when_own_variable_unset[coordinator_infer_service] 
+[gw2][36m [ 53%] [0m[32mPASSED[0m tests/common/utils/test_engine_ft_client.py::test_apply_rejects_non_scale_down_instruction[restart] 
+[gw4][36m [ 53%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[ranktable_path-RANKTABLE_PATH-None] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[user_config_path-USER_CONFIG_PATH-None] 
+[gw5][36m [ 53%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_coordinator_service_fallback_used_when_own_variable_unset[coordinator_infer_service] 
+tests/common/utils/test_env.py::test_coordinator_service_fallback_used_when_own_variable_unset[coordinator_obs_service] 
+tests/common/utils/test_engine_ft_client.py::test_apply_accepts_retry_instruction 
+[gw5][36m [ 54%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_coordinator_service_fallback_used_when_own_variable_unset[coordinator_obs_service] 
+[gw4][36m [ 54%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[user_config_path-USER_CONFIG_PATH-None] 
+[gw2][36m [ 54%] [0m[32mPASSED[0m tests/common/utils/test_engine_ft_client.py::test_apply_accepts_retry_instruction 
+tests/common/utils/test_env.py::test_fallback_prefers_own_variable_over_coordinator_service[coordinator_infer_service] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[role-ROLE-None] 
+tests/common/utils/test_engine_ft_client.py::test_apply_rejection_exposes_http_status_without_retry_classification 
+[gw5][36m [ 54%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_fallback_prefers_own_variable_over_coordinator_service[coordinator_infer_service] 
+tests/common/utils/test_env.py::test_fallback_prefers_own_variable_over_coordinator_service[coordinator_obs_service] 
+[gw4][36m [ 54%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[role-ROLE-None] 
+[gw5][36m [ 55%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_fallback_prefers_own_variable_over_coordinator_service[coordinator_obs_service] 
+[gw2][36m [ 55%] [0m[32mPASSED[0m tests/common/utils/test_engine_ft_client.py::test_apply_rejection_exposes_http_status_without_retry_classification 
+tests/common/utils/test_engine_ft_client.py::test_query_entry_selects_matching_rank 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[index-INDEX-None] 
+[gw4][36m [ 55%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[index-INDEX-None] 
+tests/common/utils/test_env.py::test_motor_restart_local_service_defaults_to_true 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[pod_ip-POD_IP-None] 
+[gw5][36m [ 55%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_motor_restart_local_service_defaults_to_true 
+tests/common/utils/test_env.py::test_motor_restart_local_service_enabled_when_set_to_one 
+[gw2][36m [ 55%] [0m[32mPASSED[0m tests/common/utils/test_engine_ft_client.py::test_query_entry_selects_matching_rank 
+tests/common/utils/test_engine_ft_client.py::test_query_entry_rejects_single_engine_when_public_id_changes 
+[gw5][36m [ 56%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_motor_restart_local_service_enabled_when_set_to_one 
+tests/common/utils/test_env.py::test_motor_restart_local_service_disabled_when_set_to_other_value 
+[gw4][36m [ 56%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[pod_ip-POD_IP-None] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[coordinator_service-COORDINATOR_SERVICE-mindie-motor-coordinator-service.mindie-motor.svc.cluster.local] 
+[gw4][36m [ 56%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[coordinator_service-COORDINATOR_SERVICE-mindie-motor-coordinator-service.mindie-motor.svc.cluster.local] 
+[gw0][36m [ 56%] [0m[32mPASSED[0m tests/common/logger/test_zmq_handler.py::test_emit_after_close_drops_line_within_reconnect_interval 
+[gw5][36m [ 56%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_motor_restart_local_service_disabled_when_set_to_other_value 
+tests/common/utils/test_etcd_client.py::test_acquire_lock_success 
+tests/common/resources/test_dispatch_compatibility.py::test_classify_vllm_dispatch_profile_layerwise 
+[gw2][36m [ 57%] [0m[32mPASSED[0m tests/common/utils/test_engine_ft_client.py::test_query_entry_rejects_single_engine_when_public_id_changes 
+tests/common/utils/test_engine_ft_client.py::test_query_entries_returns_status_by_endpoint_id 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[coordinator_infer_service-COORDINATOR_INFER_SERVICE-mindie-motor-coordinator-service.mindie-motor.svc.cluster.local] 
+[gw4][36m [ 57%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[coordinator_infer_service-COORDINATOR_INFER_SERVICE-mindie-motor-coordinator-service.mindie-motor.svc.cluster.local] 
+[gw0][36m [ 57%] [0m[32mPASSED[0m tests/common/resources/test_dispatch_compatibility.py::test_classify_vllm_dispatch_profile_layerwise 
+tests/common/utils/test_env.py::test_module_env_singleton_is_usable 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[coordinator_infer_service-COORDINATOR_INFER_SERVICE-mindie-motor-coordinator-service.mindie-motor.svc.cluster.local] 
+[gw4][36m [ 57%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_module_env_singleton_is_usable 
+[gw5][36m [ 57%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_acquire_lock_success 
+tests/common/utils/test_etcd_client.py::test_init_default_parameters 
+[gw0][36m [ 58%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[coordinator_infer_service-COORDINATOR_INFER_SERVICE-mindie-motor-coordinator-service.mindie-motor.svc.cluster.local] 
+tests/common/utils/test_etcd_client.py::test_acquire_lock_failure 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[coordinator_obs_service-COORDINATOR_OBS_SERVICE-mindie-motor-coordinator-service.mindie-motor.svc.cluster.local] 
+[gw0][36m [ 58%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[coordinator_obs_service-COORDINATOR_OBS_SERVICE-mindie-motor-coordinator-service.mindie-motor.svc.cluster.local] 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[controller_service-CONTROLLER_SERVICE-mindie-motor-controller-service.mindie-motor.svc.cluster.local] 
+[gw0][36m [ 58%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[controller_service-CONTROLLER_SERVICE-mindie-motor-controller-service.mindie-motor.svc.cluster.local] 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[conductor_service-KV_CONDUCTOR_SERVICE-] 
+[gw5][36m [ 58%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_acquire_lock_failure 
+tests/common/utils/test_etcd_client.py::test_acquire_lock_exception 
+[gw0][36m [ 58%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[conductor_service-KV_CONDUCTOR_SERVICE-] 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[kv_store_backend-KV_STORE_BACKEND-] 
+[gw4][36m [ 59%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_init_default_parameters 
+[gw0][36m [ 59%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[kv_store_backend-KV_STORE_BACKEND-] 
+[gw2][36m [ 59%] [0m[32mPASSED[0m tests/common/utils/test_engine_ft_client.py::test_query_entries_returns_status_by_endpoint_id 
+tests/common/utils/test_etcd_client.py::test_init_with_certificates 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[kv_cache_store_port-KV_CACHE_STORE_PORT-] 
+tests/common/utils/test_engine_ft_client.py::test_apply_instructions_dispatches_once_to_every_endpoint 
+[gw0][36m [ 59%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[kv_cache_store_port-KV_CACHE_STORE_PORT-] 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[kvs_master_service-KVS_MASTER_SERVICE-] 
+[gw5][36m [ 59%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_acquire_lock_exception 
+[gw2][36m [ 60%] [0m[32mPASSED[0m tests/common/utils/test_engine_ft_client.py::test_apply_instructions_dispatches_once_to_every_endpoint 
+tests/common/utils/test_etcd_client.py::test_renew_lease_success 
+[gw0][36m [ 60%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[kvs_master_service-KVS_MASTER_SERVICE-] 
+tests/common/utils/test_etcd_client.py::test_release_lock_not_exist 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[mmc_local_config_path-MMC_LOCAL_CONFIG_PATH-] 
+[gw0][36m [ 60%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[mmc_local_config_path-MMC_LOCAL_CONFIG_PATH-] 
+[gw4][36m [ 60%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_init_with_certificates 
+tests/common/utils/test_env.py::test_env_property_when_variable_unset[mooncake_config_path-MOONCAKE_CONFIG_PATH-] 
+tests/common/utils/test_etcd_client.py::test_init_with_missing_certificates 
+[gw0][36m [ 60%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_unset[mooncake_config_path-MOONCAKE_CONFIG_PATH-] 
+[gw5][36m [ 61%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_renew_lease_success 
+tests/common/utils/test_etcd_client.py::test_delete_key_not_found 
+[gw2][36m [ 61%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_release_lock_not_exist 
+tests/common/utils/test_etcd_client.py::test_renew_lease_lock_not_found 
+tests/common/utils/test_etcd_client.py::test_release_lock_exception 
+[gw4][36m [ 61%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_init_with_missing_certificates 
+tests/common/utils/test_etcd_client.py::test_get_key_with_namespace_and_job_name_already_has_namespace 
+[gw4][36m [ 61%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_get_key_with_namespace_and_job_name_already_has_namespace 
+tests/common/utils/test_etcd_client.py::test_get_key_with_namespace_and_job_name_no_prefix_has_namespace 
+[gw4][36m [ 62%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_get_key_with_namespace_and_job_name_no_prefix_has_namespace 
+[gw2][36m [ 62%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_release_lock_exception 
+[gw5][36m [ 62%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_renew_lease_lock_not_found 
+tests/common/utils/test_etcd_client.py::test_renew_lease_expired 
+tests/common/utils/test_etcd_client.py::test_put_json_with_pydantic_model 
+tests/common/utils/test_etcd_client.py::test_prefix_range_end_normal_case 
+[gw0][36m [ 62%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_delete_key_not_found 
+[gw4][36m [ 62%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_prefix_range_end_normal_case 
+tests/common/utils/test_etcd_client.py::test_delete_key_exception 
+tests/common/utils/test_etcd_client.py::test_prefix_range_end_empty_string 
+[gw4][36m [ 63%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_prefix_range_end_empty_string 
+tests/common/utils/test_http_client.py::test_init_with_valid_parameters 
+[gw2][36m [ 63%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_put_json_with_pydantic_model 
+tests/common/utils/test_etcd_client.py::test_put_json_with_dict 
+[gw0][36m [ 63%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_delete_key_exception 
+tests/common/utils/test_etcd_client.py::test_lock_context_success 
+[gw2][36m [ 63%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_put_json_with_dict 
+tests/common/utils/test_etcd_client.py::test_put_json_with_lease 
+[gw0][36m [ 63%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_lock_context_success 
+tests/common/utils/test_etcd_client.py::test_lock_context_acquire_failure 
+[gw2][36m [ 64%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_put_json_with_lease 
+tests/common/utils/test_etcd_client.py::test_delete_prefix_success 
+[gw0][36m [ 64%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_lock_context_acquire_failure 
+tests/common/utils/test_etcd_client.py::test_close_success 
+[gw4][36m [ 64%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_init_with_valid_parameters 
+[gw2][36m [ 64%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_delete_prefix_success 
+tests/common/utils/test_http_client.py::test_init_with_missing_cert_files 
+tests/common/utils/test_etcd_client.py::test_delete_prefix_failure 
+[gw4][36m [ 64%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_init_with_missing_cert_files 
+tests/common/utils/test_http_client.py::test_init_without_certificates 
+[gw0][36m [ 65%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_close_success 
+[gw4][36m [ 65%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_init_without_certificates 
+tests/common/utils/test_http_client.py::test_async_client_applies_configured_keepalive_expiry 
+tests/common/utils/test_etcd_client.py::test_close_with_exception 
+[gw2][36m [ 65%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_delete_prefix_failure 
+[gw4][36m [ 65%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_async_client_applies_configured_keepalive_expiry 
+tests/common/utils/test_http_client.py::test_init_applies_custom_headers 
+tests/common/utils/test_etcd_client.py::test_delete_key_success 
+[gw4][36m [ 65%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_init_applies_custom_headers 
+[gw5][36m [ 66%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_renew_lease_expired 
+tests/common/utils/test_http_client.py::test_url_construction 
+tests/common/utils/test_etcd_client.py::test_renew_lease_exception 
+[gw0][36m [ 66%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_close_with_exception 
+[gw4][36m [ 66%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_url_construction 
+tests/common/utils/test_etcd_client.py::test_persist_data_success 
+tests/common/utils/test_http_client.py::test_successful_requests[GET] 
+[gw2][36m [ 66%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_delete_key_success 
+tests/common/utils/test_http_client.py::test_successful_requests[POST] 
+[gw4][36m [ 66%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_successful_requests[GET] 
+tests/common/utils/test_http_client.py::test_async_client_expires_idle_connections_before_server_boundary 
+[gw5][36m [ 67%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_renew_lease_exception 
+[gw0][36m [ 67%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_persist_data_success 
+tests/common/utils/test_etcd_client.py::test_release_lock_success 
+[gw4][36m [ 67%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_async_client_expires_idle_connections_before_server_boundary 
+tests/common/utils/test_http_client.py::test_request_timeout 
+[gw2][36m [ 67%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_successful_requests[POST] 
+tests/common/utils/test_http_client.py::test_async_client_preserves_custom_connection_limits 
+[gw0][36m [ 67%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_request_timeout 
+tests/common/utils/test_http_client.py::test_ssl_error_handling 
+[gw4][36m [ 68%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_async_client_preserves_custom_connection_limits 
+tests/common/utils/test_http_client.py::test_post_bytes_sends_raw_body 
+tests/common/utils/test_http_client_ipv6.py::TestSafeHTTPSClientIPv6::test_base_url_normalized[127.0.0.1:1025-http://127.0.0.1:1025] 
+[gw5][36m [ 68%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_release_lock_success 
+[gw0][36m [ 68%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_post_bytes_sends_raw_body 
+[gw4][36m [ 68%] [0m[32mPASSED[0m tests/common/utils/test_http_client_ipv6.py::TestSafeHTTPSClientIPv6::test_base_url_normalized[127.0.0.1:1025-http://127.0.0.1:1025] 
+[gw2][36m [ 68%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_ssl_error_handling 
+tests/common/utils/test_http_client.py::test_post_bytes_json_headers_override 
+tests/common/utils/test_etcd_client.py::test_persist_data_lock_failure 
+tests/common/utils/test_http_client_ipv6.py::TestSafeHTTPSClientIPv6::test_base_url_normalized[localhost:1025-http://localhost:1025] 
+[gw0][36m [ 69%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_post_bytes_json_headers_override 
+[gw4][36m [ 69%] [0m[32mPASSED[0m tests/common/utils/test_http_client_ipv6.py::TestSafeHTTPSClientIPv6::test_base_url_normalized[localhost:1025-http://localhost:1025] 
+tests/common/utils/test_http_client.py::test_http_error_handling 
+tests/common/utils/test_http_client.py::test_http_error_msgpack_body_extracts_error 
+tests/common/utils/test_http_client_ipv6.py::TestSafeHTTPSClientIPv6::test_base_url_normalized[::1:1025-http://[::1]:1025] 
+[gw5][36m [ 69%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_persist_data_lock_failure 
+[gw4][36m [ 69%] [0m[32mPASSED[0m tests/common/utils/test_http_client_ipv6.py::TestSafeHTTPSClientIPv6::test_base_url_normalized[::1:1025-http://[::1]:1025] 
+[gw0][36m [ 70%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_http_error_msgpack_body_extracts_error 
+[gw2][36m [ 70%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_http_error_handling 
+tests/common/utils/test_http_client.py::test_http_error_json_body_extracts_error 
+tests/common/utils/test_http_client_ipv6.py::TestSafeHTTPSClientIPv6::test_base_url_normalized[[::1]:1025-http://[::1]:1025] 
+[gw0][36m [ 70%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_http_error_json_body_extracts_error 
+tests/common/utils/test_http_client.py::test_generic_exception_handling 
+[gw4][36m [ 70%] [0m[32mPASSED[0m tests/common/utils/test_http_client_ipv6.py::TestSafeHTTPSClientIPv6::test_base_url_normalized[[::1]:1025-http://[::1]:1025] 
+tests/common/utils/test_etcd_client.py::test_persist_data_put_json_failure 
+tests/common/utils/test_http_client.py::test_http_error_non_error_body_falls_back_to_text 
+tests/common/utils/test_http_client_ipv6.py::TestSafeHTTPSClientIPv6::test_base_url_normalized[2001:db8::1:1025-http://[2001:db8::1]:1025] 
+[gw4][36m [ 70%] [0m[32mPASSED[0m tests/common/utils/test_http_client_ipv6.py::TestSafeHTTPSClientIPv6::test_base_url_normalized[2001:db8::1:1025-http://[2001:db8::1]:1025] 
+[gw5][36m [ 71%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_persist_data_put_json_failure 
+tests/common/utils/test_etcd_client.py::test_restore_data_success 
+tests/common/utils/test_http_client_ipv6.py::TestSafeHTTPSClientIPv6::test_base_url_normalized[[2001:db8::1]:1025-http://[2001:db8::1]:1025] 
+[gw4][36m [ 71%] [0m[32mPASSED[0m tests/common/utils/test_http_client_ipv6.py::TestSafeHTTPSClientIPv6::test_base_url_normalized[[2001:db8::1]:1025-http://[2001:db8::1]:1025] 
+[gw2][36m [ 71%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_generic_exception_handling 
+[gw5][36m [ 71%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_restore_data_success 
+tests/common/utils/test_http_client_ipv6.py::TestAsyncSafeHTTPSClientIPv6::test_base_url_normalized[127.0.0.1:1025-http://127.0.0.1:1025] 
+tests/common/utils/test_http_client.py::test_context_manager 
+[gw2][36m [ 71%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_context_manager 
+tests/common/utils/test_http_client.py::test_close_method 
+[gw2][36m [ 72%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_close_method 
+tests/common/utils/test_etcd_client.py::test_restore_data_exception 
+[gw0][36m [ 72%] [0m[32mPASSED[0m tests/common/utils/test_http_client.py::test_http_error_non_error_body_falls_back_to_text 
+tests/common/utils/test_http_client_ipv6.py::TestHTTPClientPoolKeyNormalization::test_pool_key_unified_for_ipv6_literal 
+[gw0][36m [ 72%] [0m[32mPASSED[0m tests/common/utils/test_http_client_ipv6.py::TestHTTPClientPoolKeyNormalization::test_pool_key_unified_for_ipv6_literal 
+tests/common/utils/test_image_utils.py::test_parse_jpeg_size 
+tests/common/utils/test_http_client_ipv6.py::TestHTTPClientPoolKeyNormalization::test_pool_key_distinguishes_v4_from_v6 
+[gw0][36m [ 72%] [0m[32mPASSED[0m tests/common/utils/test_http_client_ipv6.py::TestHTTPClientPoolKeyNormalization::test_pool_key_distinguishes_v4_from_v6 
+[gw5][36m [ 72%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_restore_data_exception 
+tests/common/utils/test_http_client_ipv6.py::TestHTTPClientPoolKeyNormalization::test_pool_key_format_ipv4 
+tests/common/utils/test_etcd_client.py::test_get_prefix_data_success 
+[gw0][36m [ 73%] [0m[32mPASSED[0m tests/common/utils/test_http_client_ipv6.py::TestHTTPClientPoolKeyNormalization::test_pool_key_format_ipv4 
+tests/common/utils/test_http_client_ipv6.py::TestHTTPClientPoolKeyNormalization::test_pool_key_format_ipv6 
+[gw0][36m [ 73%] [0m[32mPASSED[0m tests/common/utils/test_http_client_ipv6.py::TestHTTPClientPoolKeyNormalization::test_pool_key_format_ipv6 
+tests/common/utils/test_image_utils.py::test_parse_png_size 
+[gw5][36m [ 73%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_get_prefix_data_success 
+tests/common/utils/test_etcd_client.py::test_get_prefix_data_with_model_class 
+[gw5][36m [ 73%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_get_prefix_data_with_model_class 
+tests/common/utils/test_etcd_client.py::test_get_prefix_data_exception 
+[gw5][36m [ 73%] [0m[32mPASSED[0m tests/common/utils/test_etcd_client.py::test_get_prefix_data_exception 
+tests/common/utils/test_locks.py::TestLock::test_revoke_lease_silent_failure 
+[gw5][36m [ 74%] [0m[32mPASSED[0m tests/common/utils/test_locks.py::TestLock::test_revoke_lease_silent_failure 
+tests/common/utils/test_net.py::TestNormalizeIPAddress::test_normalize[127.0.0.1-127.0.0.1] 
+[gw5][36m [ 74%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestNormalizeIPAddress::test_normalize[127.0.0.1-127.0.0.1] 
+tests/common/utils/test_net.py::TestNormalizeIPAddress::test_normalize[ 127.0.0.1 -127.0.0.1] 
+[gw5][36m [ 74%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestNormalizeIPAddress::test_normalize[ 127.0.0.1 -127.0.0.1] 
+tests/common/utils/test_net.py::TestNormalizeIPAddress::test_normalize[2001:db8::1-2001:db8::1] 
+[gw5][36m [ 74%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestNormalizeIPAddress::test_normalize[2001:db8::1-2001:db8::1] 
+tests/common/utils/test_net.py::TestNormalizeIPAddress::test_normalize[[2001:db8::1]-2001:db8::1] 
+[gw5][36m [ 74%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestNormalizeIPAddress::test_normalize[[2001:db8::1]-2001:db8::1] 
+tests/common/utils/test_net.py::TestNormalizeIPAddress::test_reject_non_ip[] 
+[gw5][36m [ 75%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestNormalizeIPAddress::test_reject_non_ip[] 
+tests/common/utils/test_net.py::TestNormalizeIPAddress::test_reject_non_ip[controller.example.com] 
+[gw5][36m [ 75%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestNormalizeIPAddress::test_reject_non_ip[controller.example.com] 
+tests/common/utils/test_net.py::TestDetectFamily::test_ipv4_literal[127.0.0.1] 
+[gw5][36m [ 75%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestDetectFamily::test_ipv4_literal[127.0.0.1] 
+tests/common/utils/test_net.py::TestDetectFamily::test_ipv4_literal[0.0.0.0] 
+[gw5][36m [ 75%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestDetectFamily::test_ipv4_literal[0.0.0.0] 
+tests/common/utils/test_net.py::TestDetectFamily::test_ipv4_literal[10.0.0.1] 
+[gw5][36m [ 75%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestDetectFamily::test_ipv4_literal[10.0.0.1] 
+tests/common/utils/test_net.py::TestDetectFamily::test_ipv4_literal[192.168.1.1] 
+[gw5][36m [ 76%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestDetectFamily::test_ipv4_literal[192.168.1.1] 
+tests/common/utils/test_net.py::TestDetectFamily::test_ipv6_literal[::1] 
+[gw5][36m [ 76%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestDetectFamily::test_ipv6_literal[::1] 
+tests/common/utils/test_net.py::TestDetectFamily::test_ipv6_literal[::] 
+[gw5][36m [ 76%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestDetectFamily::test_ipv6_literal[::] 
+tests/common/utils/test_net.py::TestDetectFamily::test_ipv6_literal[2001:db8::1] 
+[gw5][36m [ 76%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestDetectFamily::test_ipv6_literal[2001:db8::1] 
+tests/common/utils/test_net.py::TestDetectFamily::test_ipv6_literal[fe80::1] 
+[gw5][36m [ 77%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestDetectFamily::test_ipv6_literal[fe80::1] 
+tests/common/utils/test_net.py::TestDetectFamily::test_ipv6_literal[fd00::1] 
+[gw2][36m [ 77%] [0m[32mPASSED[0m tests/common/utils/test_image_utils.py::test_parse_jpeg_size 
+tests/common/utils/test_image_utils.py::test_parse_jpeg_size_invalid_raises 
+[gw5][36m [ 77%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestDetectFamily::test_ipv6_literal[fd00::1] 
+[gw0][36m [ 77%] [0m[32mPASSED[0m tests/common/utils/test_image_utils.py::test_parse_png_size 
+tests/common/utils/test_net.py::TestDetectFamily::test_ipv6_literal[[::1]] 
+tests/common/utils/test_locks.py::TestLock::test_init_with_etcd_client 
+[gw2][36m [ 77%] [0m[32mPASSED[0m tests/common/utils/test_image_utils.py::test_parse_jpeg_size_invalid_raises 
+tests/common/utils/test_image_utils.py::test_fast_get_hw_with_base64 
+[gw5][36m [ 78%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestDetectFamily::test_ipv6_literal[[::1]] 
+[gw2][36m [ 78%] [0m[32mPASSED[0m tests/common/utils/test_image_utils.py::test_fast_get_hw_with_base64 
+tests/common/utils/test_image_utils.py::test_get_hw_from_local_png_and_file_uri 
+tests/common/utils/test_net.py::TestDetectFamily::test_ipv6_literal[[2001:db8::1]] 
+[gw0][36m [ 78%] [0m[32mPASSED[0m tests/common/utils/test_locks.py::TestLock::test_init_with_etcd_client 
+[gw5][36m [ 78%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestDetectFamily::test_ipv6_literal[[2001:db8::1]] 
+tests/common/utils/test_locks.py::TestLock::test_acquire_success 
+tests/common/utils/test_net.py::TestDetectFamily::test_domain_or_empty_falls_back_to_ipv4[localhost] 
+[gw5][36m [ 78%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestDetectFamily::test_domain_or_empty_falls_back_to_ipv4[localhost] 
+tests/common/utils/test_net.py::TestDetectFamily::test_domain_or_empty_falls_back_to_ipv4[etcd.default.svc.cluster.local] 
+[gw0][36m [ 79%] [0m[32mPASSED[0m tests/common/utils/test_locks.py::TestLock::test_acquire_success 
+[gw5][36m [ 79%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestDetectFamily::test_domain_or_empty_falls_back_to_ipv4[etcd.default.svc.cluster.local] 
+tests/common/utils/test_net.py::TestDetectFamily::test_domain_or_empty_falls_back_to_ipv4[example.com] 
+tests/common/utils/test_locks.py::TestLock::test_acquire_failure 
+[gw5][36m [ 79%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestDetectFamily::test_domain_or_empty_falls_back_to_ipv4[example.com] 
+tests/common/utils/test_net.py::TestDetectFamily::test_domain_or_empty_falls_back_to_ipv4[] 
+[gw2][36m [ 79%] [0m[32mPASSED[0m tests/common/utils/test_image_utils.py::test_get_hw_from_local_png_and_file_uri 
+[gw0][36m [ 79%] [0m[32mPASSED[0m tests/common/utils/test_locks.py::TestLock::test_acquire_failure 
+[gw5][36m [ 80%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestDetectFamily::test_domain_or_empty_falls_back_to_ipv4[] 
+tests/common/utils/test_net.py::TestFormatHost::test_pass_through[127.0.0.1-127.0.0.1] 
+tests/common/utils/test_locks.py::TestLock::test_acquire_exception 
+tests/common/utils/test_image_utils.py::test_get_mul_token_for_base64_and_local 
+[gw5][36m [ 80%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestFormatHost::test_pass_through[127.0.0.1-127.0.0.1] 
+tests/common/utils/test_net.py::TestFormatHost::test_pass_through[localhost-localhost] 
+[gw5][36m [ 80%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestFormatHost::test_pass_through[localhost-localhost] 
+[gw0][36m [ 80%] [0m[32mPASSED[0m tests/common/utils/test_locks.py::TestLock::test_acquire_exception 
+tests/common/utils/test_net.py::TestFormatHost::test_pass_through[example.com-example.com] 
+[gw5][36m [ 80%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestFormatHost::test_pass_through[example.com-example.com] 
+tests/common/utils/test_locks.py::TestLock::test_revoke_lease_silent_success 
+tests/common/utils/test_net.py::TestFormatHost::test_pass_through[-] 
+[gw0][36m [ 81%] [0m[32mPASSED[0m tests/common/utils/test_locks.py::TestLock::test_revoke_lease_silent_success 
+[gw5][36m [ 81%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestFormatHost::test_pass_through[-] 
+tests/common/utils/test_net.py::TestFormatHost::test_already_wrapped_is_idempotent[[2001:db8::1]] 
+tests/common/utils/test_net.py::TestFormatAddress::test_format[::1-1025-[::1]:1025] 
+[gw0][36m [ 81%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestFormatHost::test_already_wrapped_is_idempotent[[2001:db8::1]] 
+[gw5][36m [ 81%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestFormatAddress::test_format[::1-1025-[::1]:1025] 
+tests/common/utils/test_net.py::TestFormatAddress::test_format[2001:db8::1-2379-[2001:db8::1]:2379] 
+tests/common/utils/test_net.py::TestFormatAddress::test_format[127.0.0.1-1025-127.0.0.1:1025] 
+[gw2][36m [ 81%] [0m[32mPASSED[0m tests/common/utils/test_image_utils.py::test_get_mul_token_for_base64_and_local 
+[gw0][36m [ 82%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestFormatAddress::test_format[127.0.0.1-1025-127.0.0.1:1025] 
+[gw5][36m [ 82%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestFormatAddress::test_format[2001:db8::1-2379-[2001:db8::1]:2379] 
+tests/common/utils/test_net.py::TestFormatHost::test_wrap_ipv6[::1-[::1]] 
+[gw2][36m [ 82%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestFormatHost::test_wrap_ipv6[::1-[::1]] 
+tests/common/utils/test_net.py::TestFormatHost::test_wrap_ipv6[2001:db8::1-[2001:db8::1]] 
+tests/common/utils/test_net.py::TestFormatAddress::test_format[[::1]-1025-[::1]:1025] 
+tests/common/utils/test_net.py::TestFormatAddress::test_format[localhost-8080-localhost:8080] 
+[gw0][36m [ 82%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestFormatAddress::test_format[localhost-8080-localhost:8080] 
+[gw5][36m [ 82%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestFormatAddress::test_format[[::1]-1025-[::1]:1025] 
+[gw2][36m [ 83%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestFormatHost::test_wrap_ipv6[2001:db8::1-[2001:db8::1]] 
+tests/common/utils/test_net.py::TestFormatHost::test_wrap_ipv6[fe80::1-[fe80::1]] 
+tests/common/utils/test_net.py::TestSplitAddress::test_split_with_port[[2001:db8::1]:2379-expected3] 
+tests/common/utils/test_net.py::TestSplitAddress::test_split_with_port[127.0.0.1:1025-expected0] 
+[gw5][36m [ 83%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestSplitAddress::test_split_with_port[[2001:db8::1]:2379-expected3] 
+[gw2][36m [ 83%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestFormatHost::test_wrap_ipv6[fe80::1-[fe80::1]] 
+[gw0][36m [ 83%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestSplitAddress::test_split_with_port[127.0.0.1:1025-expected0] 
+tests/common/utils/test_net.py::TestSplitAddress::test_split_with_port[localhost:8080-expected1] 
+tests/common/utils/test_net.py::TestSplitAddress::test_split_without_port[] 
+[gw5][36m [ 83%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestSplitAddress::test_split_without_port[] 
+[gw0][36m [ 84%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestSplitAddress::test_split_with_port[localhost:8080-expected1] 
+tests/common/utils/test_net.py::TestFormatHost::test_already_wrapped_is_idempotent[[::1]] 
+tests/common/utils/test_net.py::TestSplitAddress::test_split_without_port[127.0.0.1] 
+tests/common/utils/test_net.py::TestSplitAddress::test_split_with_port[[::1]:1025-expected2] 
+[gw2][36m [ 84%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestFormatHost::test_already_wrapped_is_idempotent[[::1]] 
+tests/common/utils/test_net.py::TestSplitAddress::test_split_without_port[localhost] 
+[gw0][36m [ 84%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestSplitAddress::test_split_with_port[[::1]:1025-expected2] 
+[gw5][36m [ 84%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestSplitAddress::test_split_without_port[127.0.0.1] 
+tests/common/utils/test_net.py::TestSplitAddress::test_split_unbracketed_ipv6_with_port[2001:db8::1:1025-expected1] 
+[gw2][36m [ 85%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestSplitAddress::test_split_without_port[localhost] 
+tests/common/utils/test_net.py::TestSplitAddress::test_split_without_port[2001:db8::1] 
+[gw0][36m [ 85%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestSplitAddress::test_split_unbracketed_ipv6_with_port[2001:db8::1:1025-expected1] 
+tests/common/utils/test_net.py::TestSplitAddress::test_split_without_port[::1] 
+[gw5][36m [ 85%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestSplitAddress::test_split_without_port[2001:db8::1] 
+tests/common/utils/test_net.py::TestSplitAddress::test_round_trip_ipv4 
+[gw0][36m [ 85%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestSplitAddress::test_round_trip_ipv4 
+[gw2][36m [ 85%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestSplitAddress::test_split_without_port[::1] 
+tests/common/utils/test_net.py::TestSplitAddress::test_split_unbracketed_ipv6_with_port[::1:1025-expected0] 
+tests/common/utils/test_net.py::TestSplitAddress::test_round_trip_ipv6 
+[gw2][36m [ 86%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestSplitAddress::test_round_trip_ipv6 
+tests/common/utils/test_port_allocator.py::TestParseHostPort::test_parse[[2001:db8::1]:2379-8080-expected1] 
+[gw0][36m [ 86%] [0m[32mPASSED[0m tests/common/utils/test_port_allocator.py::TestParseHostPort::test_parse[[2001:db8::1]:2379-8080-expected1] 
+[gw5][36m [ 86%] [0m[32mPASSED[0m tests/common/utils/test_net.py::TestSplitAddress::test_split_unbracketed_ipv6_with_port[::1:1025-expected0] 
+tests/common/utils/test_port_allocator.py::TestParseHostPort::test_parse[etcd.local-8080-expected3] 
+tests/common/utils/test_port_allocator.py::TestParseHostPort::test_parse[127.0.0.1:1025-8080-expected0] 
+[gw5][36m [ 86%] [0m[32mPASSED[0m tests/common/utils/test_port_allocator.py::TestParseHostPort::test_parse[etcd.local-8080-expected3] 
+[gw2][36m [ 86%] [0m[32mPASSED[0m tests/common/utils/test_port_allocator.py::TestParseHostPort::test_parse[127.0.0.1:1025-8080-expected0] 
+tests/common/utils/test_port_allocator.py::TestParseHostPort::test_parse[2001:db8::1:2379-8080-expected2] 
+tests/common/utils/test_port_allocator.py::TestParseHostPort::test_parse[-8080-expected4] 
+[gw0][36m [ 87%] [0m[32mPASSED[0m tests/common/utils/test_port_allocator.py::TestParseHostPort::test_parse[2001:db8::1:2379-8080-expected2] 
+[gw5][36m [ 87%] [0m[32mPASSED[0m tests/common/utils/test_port_allocator.py::TestParseHostPort::test_parse[-8080-expected4] 
+tests/common/utils/test_port_allocator.py::TestPortAllocatorIpv6::test_probe_tcp_uses_ipv6_family 
+tests/common/utils/test_port_allocator.py::TestPortAllocatorIpv6::test_probe_tcp_strips_brackets 
+tests/common/utils/test_port_allocator.py::TestPortAllocatorIpv6::test_probe_tcp_uses_ipv4_family 
+[gw2][36m [ 87%] [0m[32mPASSED[0m tests/common/utils/test_port_allocator.py::TestPortAllocatorIpv6::test_probe_tcp_uses_ipv6_family 
+[gw0][36m [ 87%] [0m[32mPASSED[0m tests/common/utils/test_port_allocator.py::TestPortAllocatorIpv6::test_probe_tcp_strips_brackets 
+tests/common/utils/test_process_title.py::test_node_manager_sets_title_on_import 
+tests/common/utils/test_port_allocator.py::TestPortAllocatorIpv6::test_check_remote_reachable_uses_ipv6_family 
+[gw5][36m [ 87%] [0m[32mPASSED[0m tests/common/utils/test_port_allocator.py::TestPortAllocatorIpv6::test_probe_tcp_uses_ipv4_family 
+[gw2][36m [ 88%] [0m[32mPASSED[0m tests/common/utils/test_port_allocator.py::TestPortAllocatorIpv6::test_check_remote_reachable_uses_ipv6_family 
+tests/common/utils/test_process_title.py::test_node_manager_main_does_not_reset_title 
+tests/common/utils/test_process_utils.py::test_set_process_title_calls_setproctitle 
+[gw2][36m [ 88%] [0m[32mPASSED[0m tests/common/utils/test_process_utils.py::test_set_process_title_calls_setproctitle 
+tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_same_class_returns_same_instance 
+[gw2][36m [ 88%] [0m[32mPASSED[0m tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_same_class_returns_same_instance 
+tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_concurrent_creation_returns_single_instance 
+[gw2][36m [ 88%] [0m[32mPASSED[0m tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_concurrent_creation_returns_single_instance 
+tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_constructor_arguments_still_return_same_instance 
+[gw2][36m [ 88%] [0m[32mPASSED[0m tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_constructor_arguments_still_return_same_instance 
+tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_init_runs_on_every_constructor_call 
+[gw2][36m [ 89%] [0m[32mPASSED[0m tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_init_runs_on_every_constructor_call 
+tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_subclass_instances_are_isolated 
+[gw2][36m [ 89%] [0m[32mPASSED[0m tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_subclass_instances_are_isolated 
+tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_grandchild_is_isolated_from_parent 
+[gw2][36m [ 89%] [0m[32mPASSED[0m tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_grandchild_is_isolated_from_parent 
+tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_mixin_subclass_is_isolated 
+[gw2][36m [ 89%] [0m[32mPASSED[0m tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_mixin_subclass_is_isolated 
+tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_reset_instances_allows_new_object 
+[gw2][36m [ 89%] [0m[32mPASSED[0m tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_reset_instances_allows_new_object 
+tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_reset_one_class_does_not_affect_another 
+[gw2][36m [ 90%] [0m[32mPASSED[0m tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_reset_one_class_does_not_affect_another 
+tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_reset_lock_keeps_cached_instance 
+[gw2][36m [ 90%] [0m[32mPASSED[0m tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_reset_lock_keeps_cached_instance 
+tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_reset_lock_still_enforces_uniqueness 
+[gw2][36m [ 90%] [0m[32mPASSED[0m tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_reset_lock_still_enforces_uniqueness 
+tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_reset_instances_and_lock_then_concurrent_uniqueness 
+[gw2][36m [ 90%] [0m[32mPASSED[0m tests/common/utils/test_singleton.py::TestThreadSafeSingleton::test_reset_instances_and_lock_then_concurrent_uniqueness 
+tests/common/utils/test_snapshot_utils.py::test_is_restored_from_host_side_snapshot 
+[gw2][36m [ 90%] [0m[32mPASSED[0m tests/common/utils/test_snapshot_utils.py::test_is_restored_from_host_side_snapshot 
+tests/common/utils/test_snapshot_utils.py::test_load_snapshot_metadata_success 
+[gw2][36m [ 91%] [0m[32mPASSED[0m tests/common/utils/test_snapshot_utils.py::test_load_snapshot_metadata_success 
+tests/common/utils/test_snapshot_utils.py::test_load_snapshot_metadata_file_not_found 
+[gw2][36m [ 91%] [0m[32mPASSED[0m tests/common/utils/test_snapshot_utils.py::test_load_snapshot_metadata_file_not_found 
+tests/common/utils/test_snapshot_utils.py::test_load_snapshot_metadata_invalid_json 
+[gw2][36m [ 91%] [0m[32mPASSED[0m tests/common/utils/test_snapshot_utils.py::test_load_snapshot_metadata_invalid_json 
+tests/common/utils/test_snapshot_utils.py::test_load_snapshot_metadata_non_object_root 
+[gw2][36m [ 91%] [0m[32mPASSED[0m tests/common/utils/test_snapshot_utils.py::test_load_snapshot_metadata_non_object_root 
+tests/common/utils/test_snapshot_utils.py::test_load_snapshot_metadata_invalid_field_type 
+[gw2][36m [ 91%] [0m[32mPASSED[0m tests/common/utils/test_snapshot_utils.py::test_load_snapshot_metadata_invalid_field_type 
+tests/common/utils/test_snapshot_utils.py::test_update_snapshot_metadata 
+[gw2][36m [ 92%] [0m[32mPASSED[0m tests/common/utils/test_snapshot_utils.py::test_update_snapshot_metadata 
+tests/common/utils/test_snapshot_utils.py::test_update_snapshot_metadata_file_not_found 
+[gw2][36m [ 92%] [0m[32mPASSED[0m tests/common/utils/test_snapshot_utils.py::test_update_snapshot_metadata_file_not_found 
+tests/common/utils/test_snapshot_utils.py::test_get_pod_ip_success 
+[gw2][36m [ 92%] [0m[32mPASSED[0m tests/common/utils/test_snapshot_utils.py::test_get_pod_ip_success 
+tests/common/utils/test_snapshot_utils.py::test_get_pod_ip_raises_when_all_targets_fail 
+[gw2][36m [ 92%] [0m[32mPASSED[0m tests/common/utils/test_snapshot_utils.py::test_get_pod_ip_raises_when_all_targets_fail 
+tests/common/utils/test_startup_banner.py::test_render_startup_banner_uses_motor_version_and_role 
+[gw2][36m [ 93%] [0m[32mPASSED[0m tests/common/utils/test_startup_banner.py::test_render_startup_banner_uses_motor_version_and_role 
+tests/common/utils/test_startup_banner.py::test_render_startup_banner_formats_node_manager_role 
+[gw2][36m [ 93%] [0m[32mPASSED[0m tests/common/utils/test_startup_banner.py::test_render_startup_banner_formats_node_manager_role 
+tests/common/utils/test_startup_banner.py::test_log_startup_banner_logs_once 
+[gw2][36m [ 93%] [0m[32mPASSED[0m tests/common/utils/test_startup_banner.py::test_log_startup_banner_logs_once 
+tests/common/utils/test_startup_banner.py::test_log_startup_banner_disabled_by_env 
+[gw2][36m [ 93%] [0m[32mPASSED[0m tests/common/utils/test_startup_banner.py::test_log_startup_banner_disabled_by_env 
+[gw5][36m [ 93%] [0m[32mPASSED[0m tests/common/utils/test_process_title.py::test_node_manager_main_does_not_reset_title 
+tests/common/utils/test_process_utils.py::test_set_process_title_import_error_no_raise 
+[gw5][36m [ 94%] [0m[32mPASSED[0m tests/common/utils/test_process_utils.py::test_set_process_title_import_error_no_raise 
+[gw0][36m [ 94%] [0m[32mPASSED[0m tests/common/utils/test_process_title.py::test_node_manager_sets_title_on_import 
+tests/common/utils/test_process_utils.py::test_set_process_title_sets_logging_process_name 
+[gw0][36m [ 94%] [0m[32mPASSED[0m tests/common/utils/test_process_utils.py::test_set_process_title_sets_logging_process_name 
+[gw3][36m [ 94%] [0m[32mPASSED[0m tests/common/utils/test_config_watcher.py::test_watcher_start_stop 
+tests/common/utils/test_config_watcher.py::test_watcher_with_nonexistent_file 
+[gw3][36m [ 94%] [0m[32mPASSED[0m tests/common/utils/test_config_watcher.py::test_watcher_with_nonexistent_file 
+tests/common/utils/test_config_watcher.py::test_config_reload_callback 
+[gw4][36m [ 95%] [0m[32mPASSED[0m tests/common/utils/test_http_client_ipv6.py::TestAsyncSafeHTTPSClientIPv6::test_base_url_normalized[127.0.0.1:1025-http://127.0.0.1:1025] 
+tests/common/utils/test_http_client_ipv6.py::TestAsyncSafeHTTPSClientIPv6::test_base_url_normalized[[::1]:1025-http://[::1]:1025] 
+[gw1][36m [ 95%] [0m[32mPASSED[0m tests/common/utils/test_config_watcher.py::test_watcher_reloads_atomically_replaced_config 
+tests/common/utils/test_config_watcher.py::test_watcher_initialization 
+[gw1][36m [ 95%] [0m[32mPASSED[0m tests/common/utils/test_config_watcher.py::test_watcher_initialization 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[coordinator_obs_service-COORDINATOR_OBS_SERVICE-mindie-motor-coordinator-service.mindie-motor.svc.cluster.local] 
+[gw1][36m [ 95%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[coordinator_obs_service-COORDINATOR_OBS_SERVICE-mindie-motor-coordinator-service.mindie-motor.svc.cluster.local] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[controller_service-CONTROLLER_SERVICE-mindie-motor-controller-service.mindie-motor.svc.cluster.local] 
+[gw1][36m [ 95%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[controller_service-CONTROLLER_SERVICE-mindie-motor-controller-service.mindie-motor.svc.cluster.local] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[conductor_service-KV_CONDUCTOR_SERVICE-] 
+[gw1][36m [ 96%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[conductor_service-KV_CONDUCTOR_SERVICE-] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[kv_store_backend-KV_STORE_BACKEND-] 
+[gw1][36m [ 96%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[kv_store_backend-KV_STORE_BACKEND-] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[kv_cache_store_port-KV_CACHE_STORE_PORT-] 
+[gw1][36m [ 96%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[kv_cache_store_port-KV_CACHE_STORE_PORT-] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[kvs_master_service-KVS_MASTER_SERVICE-] 
+[gw1][36m [ 96%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[kvs_master_service-KVS_MASTER_SERVICE-] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[mmc_local_config_path-MMC_LOCAL_CONFIG_PATH-] 
+[gw1][36m [ 96%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[mmc_local_config_path-MMC_LOCAL_CONFIG_PATH-] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[mooncake_config_path-MOONCAKE_CONFIG_PATH-] 
+[gw1][36m [ 97%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[mooncake_config_path-MOONCAKE_CONFIG_PATH-] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[mmc_local_service_mode-MMC_LOCAL_SERVICE_MODE-] 
+[gw1][36m [ 97%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[mmc_local_service_mode-MMC_LOCAL_SERVICE_MODE-] 
+tests/common/utils/test_env.py::test_env_property_when_variable_set[mmc_config_store_url-MMC_CONFIG_STORE_URL-] 
+[gw1][36m [ 97%] [0m[32mPASSED[0m tests/common/utils/test_env.py::test_env_property_when_variable_set[mmc_config_store_url-MMC_CONFIG_STORE_URL-] 
+[gw3][36m [ 97%] [0m[31mFAILED[0m tests/common/utils/test_config_watcher.py::test_config_reload_callback 
+tests/common/utils/test_config_watcher.py::test_watcher_with_controller_config 
+[gw4][36m [ 97%] [0m[32mPASSED[0m tests/common/utils/test_http_client_ipv6.py::TestAsyncSafeHTTPSClientIPv6::test_base_url_normalized[[::1]:1025-http://[::1]:1025] 
+tests/common/utils/test_http_client_ipv6.py::TestAsyncSafeHTTPSClientIPv6::test_base_url_normalized[::1:1025-http://[::1]:1025] 
+[gw3][36m [ 98%] [0m[31mFAILED[0m tests/common/utils/test_config_watcher.py::test_watcher_with_controller_config 
+tests/common/utils/test_config_watcher.py::test_watcher_with_update_callback 
+[gw3][36m [ 98%] [0m[32mPASSED[0m tests/common/utils/test_config_watcher.py::test_watcher_with_update_callback 
+tests/common/utils/test_config_watcher.py::test_watcher_callback_execution 
+[gw3][36m [ 98%] [0m[32mPASSED[0m tests/common/utils/test_config_watcher.py::test_watcher_callback_execution 
+tests/common/utils/test_config_watcher.py::test_watcher_with_config_update_integration 
+[gw4][36m [ 98%] [0m[32mPASSED[0m tests/common/utils/test_http_client_ipv6.py::TestAsyncSafeHTTPSClientIPv6::test_base_url_normalized[::1:1025-http://[::1]:1025] 
+tests/common/utils/test_http_client_ipv6.py::TestAsyncSafeHTTPSClientIPv6::test_base_url_normalized[2001:db8::1:1025-http://[2001:db8::1]:1025] 
+[gw3][36m [ 98%] [0m[31mFAILED[0m tests/common/utils/test_config_watcher.py::test_watcher_with_config_update_integration 
+tests/common/utils/test_consecutive_counter.py::test_record_hits_threshold 
+[gw3][36m [ 99%] [0m[32mPASSED[0m tests/common/utils/test_consecutive_counter.py::test_record_hits_threshold 
+tests/common/utils/test_consecutive_counter.py::test_record_miss_resets 
+[gw3][36m [ 99%] [0m[32mPASSED[0m tests/common/utils/test_consecutive_counter.py::test_record_miss_resets 
+tests/common/utils/test_consecutive_counter.py::test_reset_clears_count 
+[gw3][36m [ 99%] [0m[32mPASSED[0m tests/common/utils/test_consecutive_counter.py::test_reset_clears_count 
+tests/common/utils/test_engine_ft_client.py::test_query_uses_versioned_status_path 
+[gw3][36m [ 99%] [0m[32mPASSED[0m tests/common/utils/test_engine_ft_client.py::test_query_uses_versioned_status_path 
+[gw4][36m [100%] [0m[32mPASSED[0m tests/common/utils/test_http_client_ipv6.py::TestAsyncSafeHTTPSClientIPv6::test_base_url_normalized[2001:db8::1:1025-http://[2001:db8::1]:1025] 
+
+================================== FAILURES ===================================
+[31m[1m_________________________ test_config_reload_callback _________________________[0m
+[gw3] win32 -- Python 3.14.4 C:\Python314\python.exe
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_config_reload_callback[39;49;00m():[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Test that reload callback is called when config changes"""[39;49;00m[90m[39;49;00m
+        [94mwith[39;49;00m tempfile.NamedTemporaryFile(mode=[33m'[39;49;00m[33mw[39;49;00m[33m'[39;49;00m, suffix=[33m'[39;49;00m[33m.json[39;49;00m[33m'[39;49;00m, delete=[94mFalse[39;49;00m) [94mas[39;49;00m f:[90m[39;49;00m
+            config_path = f.name[90m[39;49;00m
+            json.dump({[33m"[39;49;00m[33mkey[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mvalue1[39;49;00m[33m"[39;49;00m}, f)[90m[39;49;00m
+    [90m[39;49;00m
+        reload_called = [94mFalse[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [94mdef[39;49;00m[90m [39;49;00m[92mmock_reload[39;49;00m():[90m[39;49;00m
+            [94mnonlocal[39;49;00m reload_called[90m[39;49;00m
+            reload_called = [94mTrue[39;49;00m[90m[39;49;00m
+            [94mreturn[39;49;00m [94mTrue[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            watcher = ConfigWatcher(config_path, mock_reload, debounce_seconds=[94m0.1[39;49;00m)[90m[39;49;00m
+            watcher.start()[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Wait a bit for watcher to start[39;49;00m[90m[39;49;00m
+            time.sleep([94m0.05[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Modify the file[39;49;00m[90m[39;49;00m
+            [94mwith[39;49;00m [96mopen[39;49;00m(config_path, [33m'[39;49;00m[33mw[39;49;00m[33m'[39;49;00m, encoding=[33m'[39;49;00m[33mutf-8[39;49;00m[33m'[39;49;00m) [94mas[39;49;00m f:[90m[39;49;00m
+                json.dump({[33m"[39;49;00m[33mkey[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mvalue2[39;49;00m[33m"[39;49;00m}, f)[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Wait for reload[39;49;00m[90m[39;49;00m
+            time.sleep([94m0.05[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+>           [94massert[39;49;00m reload_called [95mis[39;49;00m [94mTrue[39;49;00m[90m[39;49;00m
+[1m[31mE           assert False is True[0m
+
+[1m[31mtests\common\utils\test_config_watcher.py[0m:117: AssertionError
+---------------------------- Captured stdout call -----------------------------
+(MainProcess pid=68056) INFO 11-15 19:59:44 [utils][config_watcher.py:158] Started watching configuration file: C:\Users\74020\AppData\Local\Temp\tmp3moh66em.json
+(MainProcess pid=68056) INFO 11-15 19:59:45 [utils][config_watcher.py:195] Config watcher stopped successfully
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m utils:config_watcher.py:158 Started watching configuration file: C:\Users\74020\AppData\Local\Temp\tmp3moh66em.json
+[32mINFO    [0m utils:config_watcher.py:195 Config watcher stopped successfully
+[31m[1m_____________________ test_watcher_with_controller_config _____________________[0m
+[gw3] win32 -- Python 3.14.4 C:\Python314\python.exe
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_watcher_with_controller_config[39;49;00m():[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Test watcher integration with ControllerConfig"""[39;49;00m[90m[39;49;00m
+        [94mimport[39;49;00m[90m [39;49;00m[04m[96muuid[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [90m# Create a unique config file for this test to avoid parallel test interference[39;49;00m[90m[39;49;00m
+        unique_id = [96mstr[39;49;00m(uuid.uuid4())[:[94m8[39;49;00m][90m[39;49;00m
+        temp_dir = tempfile.gettempdir()[90m[39;49;00m
+        config_path = os.path.join(temp_dir, [33mf[39;49;00m[33m"[39;49;00m[33mtest_watcher_config_[39;49;00m[33m{[39;49;00munique_id[33m}[39;49;00m[33m.json[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+        watcher = [94mNone[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            [90m# Create initial config[39;49;00m[90m[39;49;00m
+            config_data = {[90m[39;49;00m
+                [33m"[39;49;00m[33mlogging_config[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33mlog_level[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mINFO[39;49;00m[33m"[39;49;00m},[90m[39;49;00m
+                [33m"[39;49;00m[33mapi_config[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33mcontroller_api_host[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33m127.0.0.1[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33mcontroller_api_port[39;49;00m[33m"[39;49;00m: [94m8000[39;49;00m},[90m[39;49;00m
+            }[90m[39;49;00m
+    [90m[39;49;00m
+            [94mwith[39;49;00m [96mopen[39;49;00m(config_path, [33m'[39;49;00m[33mw[39;49;00m[33m'[39;49;00m, encoding=[33m'[39;49;00m[33mutf-8[39;49;00m[33m'[39;49;00m) [94mas[39;49;00m f:[90m[39;49;00m
+                json.dump(config_data, f)[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Load config[39;49;00m[90m[39;49;00m
+            config = ControllerConfig.from_json(config_path)[90m[39;49;00m
+            [94massert[39;49;00m config.logging_config.log_level == [33m"[39;49;00m[33mINFO[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Start watcher[39;49;00m[90m[39;49;00m
+            watcher = ConfigWatcher(config_path, config.reload, debounce_seconds=[94m0.1[39;49;00m)[90m[39;49;00m
+            watcher.start()[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Wait for watcher to start[39;49;00m[90m[39;49;00m
+            time.sleep([94m0.05[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Modify config[39;49;00m[90m[39;49;00m
+            config_data[[33m"[39;49;00m[33mlogging_config[39;49;00m[33m"[39;49;00m][[33m"[39;49;00m[33mlog_level[39;49;00m[33m"[39;49;00m] = [33m"[39;49;00m[33mDEBUG[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            [94mwith[39;49;00m [96mopen[39;49;00m(config_path, [33m'[39;49;00m[33mw[39;49;00m[33m'[39;49;00m, encoding=[33m'[39;49;00m[33mutf-8[39;49;00m[33m'[39;49;00m) [94mas[39;49;00m f:[90m[39;49;00m
+                json.dump(config_data, f)[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Wait for reload with retry logic[39;49;00m[90m[39;49;00m
+            max_attempts = [94m10[39;49;00m[90m[39;49;00m
+            reloaded = [94mFalse[39;49;00m[90m[39;49;00m
+            [94mfor[39;49;00m attempt [95min[39;49;00m [96mrange[39;49;00m(max_attempts):[90m[39;49;00m
+                time.sleep([94m0.05[39;49;00m)[90m[39;49;00m
+                [94mif[39;49;00m config.logging_config.log_level == [33m"[39;49;00m[33mDEBUG[39;49;00m[33m"[39;49;00m:[90m[39;49;00m
+                    reloaded = [94mTrue[39;49;00m[90m[39;49;00m
+                    [94mbreak[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Check if config was reloaded[39;49;00m[90m[39;49;00m
+>           [94massert[39;49;00m reloaded, ([90m[39;49;00m
+                [33mf[39;49;00m[33m"[39;49;00m[33mConfig reload failed after [39;49;00m[33m{[39;49;00mmax_attempts[33m}[39;49;00m[33m attempts. Current log_level: [39;49;00m[33m{[39;49;00mconfig.logging_config.log_level[33m}[39;49;00m[33m"[39;49;00m[90m[39;49;00m
+            )[90m[39;49;00m
+[1m[31mE           AssertionError: Config reload failed after 10 attempts. Current log_level: INFO[0m
+[1m[31mE           assert False[0m
+
+[1m[31mtests\common\utils\test_config_watcher.py[0m:170: AssertionError
+---------------------------- Captured stdout call -----------------------------
+(MainProcess pid=68056) INFO 11-15 19:59:46 [config][config_utils.py:485] Loading configuration file: C:\Users\74020\AppData\Local\Temp\test_watcher_config_52477d64.json
+(MainProcess pid=68056) INFO 11-15 19:59:46 [config][config_utils.py:487] Successfully loaded configuration file: C:\Users\74020\AppData\Local\Temp\test_watcher_config_52477d64.json
+(MainProcess pid=68056) INFO 11-15 19:59:46 [config][config_utils.py:499] Configuration loading completed
+(MainProcess pid=68056) INFO 11-15 19:59:46 [utils][config_watcher.py:158] Started watching configuration file: C:\Users\74020\AppData\Local\Temp\test_watcher_config_52477d64.json
+(MainProcess pid=68056) INFO 11-15 19:59:47 [utils][config_watcher.py:195] Config watcher stopped successfully
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m config:config_utils.py:485 Loading configuration file: C:\Users\74020\AppData\Local\Temp\test_watcher_config_52477d64.json
+[32mINFO    [0m config:config_utils.py:487 Successfully loaded configuration file: C:\Users\74020\AppData\Local\Temp\test_watcher_config_52477d64.json
+[32mINFO    [0m config:config_utils.py:499 Configuration loading completed
+[32mINFO    [0m utils:config_watcher.py:158 Started watching configuration file: C:\Users\74020\AppData\Local\Temp\test_watcher_config_52477d64.json
+[32mINFO    [0m utils:config_watcher.py:195 Config watcher stopped successfully
+[31m[1m_________________ test_watcher_with_config_update_integration _________________[0m
+[gw3] win32 -- Python 3.14.4 C:\Python314\python.exe
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92mtest_watcher_with_config_update_integration[39;49;00m():[90m[39;49;00m
+    [90m    [39;49;00m[33m"""Test end-to-end config file change triggers update callback"""[39;49;00m[90m[39;49;00m
+        [90m# Create temporary config files[39;49;00m[90m[39;49;00m
+        [94mwith[39;49;00m tempfile.TemporaryDirectory() [94mas[39;49;00m temp_dir:[90m[39;49;00m
+            config_file = os.path.join(temp_dir, [33m"[39;49;00m[33mtest_config.json[39;49;00m[33m"[39;49;00m)[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Initial config[39;49;00m[90m[39;49;00m
+            initial_config = {[33m"[39;49;00m[33mlogging_config[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33mlog_level[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mINFO[39;49;00m[33m"[39;49;00m}}[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Updated config[39;49;00m[90m[39;49;00m
+            updated_config = {[33m"[39;49;00m[33mlogging_config[39;49;00m[33m"[39;49;00m: {[33m"[39;49;00m[33mlog_level[39;49;00m[33m"[39;49;00m: [33m"[39;49;00m[33mDEBUG[39;49;00m[33m"[39;49;00m}}[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Write initial config[39;49;00m[90m[39;49;00m
+            [94mwith[39;49;00m [96mopen[39;49;00m(config_file, [33m'[39;49;00m[33mw[39;49;00m[33m'[39;49;00m, encoding=[33m'[39;49;00m[33mutf-8[39;49;00m[33m'[39;49;00m) [94mas[39;49;00m f:[90m[39;49;00m
+                json.dump(initial_config, f)[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Create mock config object[39;49;00m[90m[39;49;00m
+            mock_config = MagicMock()[90m[39;49;00m
+            mock_config.config_path = config_file[90m[39;49;00m
+            mock_config.reload.return_value = [94mTrue[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+            [90m# Create mock callback[39;49;00m[90m[39;49;00m
+            mock_callback = MagicMock()[90m[39;49;00m
+    [90m[39;49;00m
+            [94mwith[39;49;00m patch([33m'[39;49;00m[33mos.path.exists[39;49;00m[33m'[39;49;00m, return_value=[94mTrue[39;49;00m):[90m[39;49;00m
+                [90m# Create and start watcher[39;49;00m[90m[39;49;00m
+                watcher = ConfigWatcher([90m[39;49;00m
+                    config_path=config_file, reload_callback=mock_config.reload, config_update_callback=mock_callback[90m[39;49;00m
+                )[90m[39;49;00m
+    [90m[39;49;00m
+                watcher.start()[90m[39;49;00m
+    [90m[39;49;00m
+                [90m# Simulate file modification[39;49;00m[90m[39;49;00m
+                time.sleep([94m0.01[39;49;00m)  [90m# Reduced delay to ensure watcher is ready[39;49;00m[90m[39;49;00m
+                [94mwith[39;49;00m [96mopen[39;49;00m(config_file, [33m'[39;49;00m[33mw[39;49;00m[33m'[39;49;00m, encoding=[33m'[39;49;00m[33mutf-8[39;49;00m[33m'[39;49;00m) [94mas[39;49;00m f:[90m[39;49;00m
+                    json.dump(updated_config, f)[90m[39;49;00m
+    [90m[39;49;00m
+                [90m# Wait for watcher to detect change[39;49;00m[90m[39;49;00m
+                time.sleep([94m0.05[39;49;00m)  [90m# Reduced wait time[39;49;00m[90m[39;49;00m
+    [90m[39;49;00m
+                [90m# Stop watcher[39;49;00m[90m[39;49;00m
+                watcher.stop()[90m[39;49;00m
+    [90m[39;49;00m
+                [90m# Verify callback was called[39;49;00m[90m[39;49;00m
+>               mock_callback.assert_called()[90m[39;49;00m
+
+[1m[31mtests\common\utils\test_config_watcher.py[0m:275: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <MagicMock id='2827808010128'>
+
+    [0m[94mdef[39;49;00m[90m [39;49;00m[92massert_called[39;49;00m([96mself[39;49;00m):[90m[39;49;00m
+    [90m    [39;49;00m[33m"""assert that the mock was called at least once[39;49;00m
+    [33m    """[39;49;00m[90m[39;49;00m
+        [94mif[39;49;00m [96mself[39;49;00m.call_count == [94m0[39;49;00m:[90m[39;49;00m
+            msg = ([33m"[39;49;00m[33mExpected [39;49;00m[33m'[39;49;00m[33m%s[39;49;00m[33m'[39;49;00m[33m to have been called.[39;49;00m[33m"[39;49;00m %[90m[39;49;00m
+                   ([96mself[39;49;00m._mock_name [95mor[39;49;00m [33m'[39;49;00m[33mmock[39;49;00m[33m'[39;49;00m))[90m[39;49;00m
+>           [94mraise[39;49;00m [96mAssertionError[39;49;00m(msg)[90m[39;49;00m
+[1m[31mE           AssertionError: Expected 'mock' to have been called.[0m
+
+[1m[31mC:\Python314\Lib\unittest\mock.py[0m:955: AssertionError
+---------------------------- Captured stdout call -----------------------------
+(MainProcess pid=68056) INFO 11-15 19:59:47 [utils][config_watcher.py:158] Started watching configuration file: C:\Users\74020\AppData\Local\Temp\tmpc11jb1g9\test_config.json
+(MainProcess pid=68056) INFO 11-15 19:59:48 [utils][config_watcher.py:195] Config watcher stopped successfully
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m utils:config_watcher.py:158 Started watching configuration file: C:\Users\74020\AppData\Local\Temp\tmpc11jb1g9\test_config.json
+[32mINFO    [0m utils:config_watcher.py:195 Config watcher stopped successfully
+[36m[1m=========================== short test summary info ===========================[0m
+[31mFAILED[0m tests/common/utils/test_config_watcher.py::[1mtest_config_reload_callback[0m - assert False is True
+[31mFAILED[0m tests/common/utils/test_config_watcher.py::[1mtest_watcher_with_controller_config[0m - AssertionError: Config reload failed after 10 attempts. Current log_level: ...
+[31mFAILED[0m tests/common/utils/test_config_watcher.py::[1mtest_watcher_with_config_update_integration[0m - AssertionError: Expected 'mock' to have been called.
+[31m======================== [31m[1m3 failed[0m, [32m484 passed[0m[31m in 8.01s[0m[31m ========================[0m
+
+==========================================
+Test Result Summary
+==========================================
+Test Status:
+  ✓ Passed: 484
+  ✗ Failed: 3
+
+Overall Status:
+  ✗ Tests failed
+
+Hint: Check the output above for detailed information about failed tests
+==========================================
+

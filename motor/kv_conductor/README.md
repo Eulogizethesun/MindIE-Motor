@@ -12,7 +12,7 @@ kv-conductor 以**可选组件**的形式随 motor wheel 发布。完整的构�
 
 ```bash
 cd motor/kv_conductor && cargo build --release
-# 二进制产出：target/release/kv-conductor
+# 二进制产出：target/release/motor-kv-conductor
 ```
 
 `Cargo.lock` 由构建生成，当前未纳入版本管理。需要固定依赖版本时，CI 应保存并复用锁文件，
@@ -35,7 +35,7 @@ bash build.sh
 `build.sh` 会自动检测 kv-conductor 二进制：
 
 - `KV_CONDUCTOR_PREBUILT=/path/to/binary` → 使用指定的预构建二进制
-- `bin/kv-conductor` 已存在且未设 `SKIP_KV_CONDUCTOR_BUILD=0` → 跳过 cargo，直接打包
+- `bin/motor-kv-conductor` 已存在且未设 `SKIP_KV_CONDUCTOR_BUILD=0` → 跳过 cargo，直接打包
 - `SKIP_KV_CONDUCTOR_BUILD=1` → 跳过 cargo（无 bin 则省略该 crate）
 - 缺二进制、有 `cargo` 且能探测到 libzmq（`pkg-config --exists libzmq` 或 `zmq.h`）→ `cargo build --release` 并复制到 `bin/`
 - 有 `cargo` 但缺 libzmq → **WARNING 后自动跳过**（不因此让整个 `build.sh` 失败）
@@ -68,7 +68,7 @@ python -c "from motor.kv_conductor import is_available; print(is_available())"
 python -m motor.kv_conductor --port 13333
 
 # 或直接运行二进制
-./motor/kv_conductor/target/release/kv-conductor --port 13333
+./motor/kv_conductor/target/release/motor-kv-conductor --port 13333
 ```
 
 缓存维护参数（均有默认值）：
@@ -85,8 +85,8 @@ kv-conductor \
 TTL 清理由后台周期任务完成，ingest 路径不再执行惰性全量扫描；因此即使事件流量停止，
 过期数据也会被回收。实际最长驻留时间约为对应 TTL 加一个 maintenance 周期。
 
-Python 入口依次查找包内 `motor/kv_conductor/bin/kv-conductor`、源码
-`target/release/kv-conductor` 和 `PATH`，不要求固定安装到 `/usr/local/bin`。
+Python 入口依次查找包内 `motor/kv_conductor/bin/motor-kv-conductor`、源码
+`target/release/motor-kv-conductor` 和 `PATH`，不要求固定安装到 `/usr/local/bin`。
 启动脚本 `kv_conductor.sh` 使用 `exec python -m motor.kv_conductor`。
 
 ## 功能
