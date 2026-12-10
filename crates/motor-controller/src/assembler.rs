@@ -218,6 +218,26 @@ impl Default for AssemblerConfig {
 /// ETCD key prefix used by the Python assembler.
 pub const ASSEMBLER_PREFIX: &str = "/controller/instance_assembler";
 
+/// One [`RegisterStatus::Assembled`] instance whose start command has not been
+/// acknowledged yet by every NodeManager (`_start_commmand_sender` works from
+/// the same snapshot: the instance is already in the [`InstanceManager`] and
+/// the metadata stays here until the send succeeds).
+#[derive(Debug, Clone, PartialEq)]
+pub struct PendingStart {
+    /// Job name keyed in [`InstanceAssembler::instances`].
+    pub job_name: String,
+    /// Instance snapshot handed to the NodeManagers.
+    pub instance: Instance,
+    /// Expected PCP cross-node count.
+    pub nnodes: i64,
+    /// Master DP IP (`snapshot_dp_master_ip` or the first registered pod).
+    pub master_dp_ip: Option<String>,
+    /// Instance-level ranktable carried by the start command.
+    pub ranktable: Option<Ranktable>,
+    /// Failed send attempts so far.
+    pub attempts: i64,
+}
+
 /// Result of one registration attempt.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RegisterOutcome {
@@ -466,6 +486,119 @@ impl<C: Clock, S: AssemblerStore> InstanceAssembler<C, S> {
         self.instances.insert(msg.job_name.clone(), metadata);
         self.persist_if_enabled();
         RegisterOutcome::Accepted
+    }
+
+    /// Python `Instance.is_endpoints_enough` plus the cross-node readiness
+    /// rule from `_assemble_instance`.
+    ///
+    /// `nnodes == 1`: multi-endpoint instances need `dp_size` endpoints,
+    /// single-endpoint instances need `ceil(world_size / device_num)` node
+    /// managers. `nnodes > 1`: multi-endpoint needs `dp_size * nnodes`
+    /// managers, single-endpoint keeps the endpoint-count rule (the reference
+    /// compares against `>=` there).
+    #[must_use]
+    pub fn is_instance_ready(instance: &Instance, nnodes: i64) -> bool {
+        let Some(parallel) = instance.parallel_config.as_ref() else {
+            return false;
+        };
+        if nnodes > 1 {
+            let expected = if instance.enable_multi_endpoints {
+                usize::try_from(parallel.dp_size.max(0))
+                    .unwrap_or(0)
+                    .saturating_mul(usize::try_from(nnodes).unwrap_or(0))
+            } else {
+                expected_node_count(instance)
+            };
+            return expected > 0 && instance.node_managers.len() >= expected;
+        }
+        if instance.enable_multi_endpoints {
+            return usize::try_from(parallel.dp_size.max(0))
+                .is_ok_and(|dp_size| instance.endpoints_num() == dp_size);
+        }
+        let expected = expected_node_count(instance);
+        expected > 0 && instance.node_managers.len() == expected
+    }
+
+    /// `_assemble_instance`: promote every fully registered instance into the
+    /// [`InstanceManager`] and return the promoted job names.
+    ///
+    /// The metadata stays in [`Self::instances`] with
+    /// [`RegisterStatus::Assembled`] until [`Self::complete_start`] removes it
+    /// after the start command was acknowledged (Python's
+    /// `_start_commmand_sender` contract).
+    pub fn assemble_ready(&mut self, manager: &InstanceManager) -> Vec<String> {
+        let job_names: Vec<String> = self.instances.keys().cloned().collect();
+        let mut promoted = Vec::new();
+        for job_name in job_names {
+            let Some(metadata) = self.instances.get(&job_name) else {
+                continue;
+            };
+            if metadata.register_status == RegisterStatus::Assembled {
+                continue;
+            }
+            if !Self::is_instance_ready(&metadata.instance, metadata.nnodes) {
+                continue;
+            }
+            let mut metadata = self
+                .instances
+                .remove(&job_name)
+                .expect("metadata present after the readiness check");
+            metadata.register_status = RegisterStatus::Assembled;
+            let instance = metadata.instance.clone();
+            manager.add_instance(instance);
+            self.instances.insert(job_name.clone(), metadata);
+            promoted.push(job_name);
+        }
+        promoted
+    }
+
+    /// Assembled instances whose start command still has to be delivered.
+    #[must_use]
+    pub fn pending_start_jobs(&self) -> Vec<PendingStart> {
+        self.instances
+            .iter()
+            .filter(|(_, metadata)| metadata.register_status == RegisterStatus::Assembled)
+            .map(|(job_name, metadata)| PendingStart {
+                job_name: job_name.clone(),
+                instance: metadata.instance.clone(),
+                nnodes: metadata.nnodes,
+                master_dp_ip: metadata.snapshot_dp_master_ip.clone().or_else(|| {
+                    metadata
+                        .instance
+                        .get_node_managers()
+                        .first()
+                        .map(|node_manager| node_manager.pod_ip.clone())
+                }),
+                ranktable: metadata.ranktable.clone(),
+                attempts: metadata.start_command_send_times,
+            })
+            .collect()
+    }
+
+    /// Every NodeManager acknowledged the start command: drop the metadata
+    /// (`_start_commmand_sender` pops the job after a successful send).
+    pub fn complete_start(&mut self, job_name: &str) {
+        self.instances.remove(job_name);
+        self.persist_if_enabled();
+    }
+
+    /// One failed start-command attempt.
+    ///
+    /// Returns `true` when the retry budget is exhausted and the metadata was
+    /// dropped, mirroring `send_cmd_retry_times` in the Python sender.
+    pub fn fail_start(&mut self, job_name: &str, max_retry_times: i64) -> bool {
+        let aborted = match self.instances.get_mut(job_name) {
+            Some(metadata) => {
+                metadata.start_command_send_times += 1;
+                metadata.start_command_send_times >= max_retry_times.max(1)
+            }
+            None => return false,
+        };
+        if aborted {
+            self.instances.remove(job_name);
+        }
+        self.persist_if_enabled();
+        aborted
     }
 
     /// Persist the current state as the Python `PersistentState` envelope.
@@ -717,6 +850,24 @@ fn updated_master_dp_ip(instance: &Instance, fallback: &str) -> String {
         .first()
         .map(|endpoint| endpoint.ip.clone())
         .unwrap_or_else(|| fallback.to_string())
+}
+
+/// `_get_expected_endpoint_count` for single-endpoint instances:
+/// `ceil(world_size / device_num_of_the_first_node_manager)`.
+fn expected_node_count(instance: &Instance) -> usize {
+    let Some(parallel) = instance.parallel_config.as_ref() else {
+        return 0;
+    };
+    let device_num_per_node = instance
+        .get_node_managers()
+        .first()
+        .map(|node_manager| node_manager.device_num)
+        .unwrap_or(0);
+    if device_num_per_node <= 0 {
+        return 0;
+    }
+    usize::try_from((parallel.world_size.max(0) + device_num_per_node - 1) / device_num_per_node)
+        .unwrap_or(0)
 }
 
 /// `_missing_dp_ranks`: original DP ranks minus the endpoints of registered pods.

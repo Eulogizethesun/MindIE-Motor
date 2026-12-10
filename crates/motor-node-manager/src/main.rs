@@ -17,6 +17,7 @@
 
 #![forbid(unsafe_code)]
 
+use std::collections::BTreeMap;
 use std::net::TcpListener;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -26,7 +27,7 @@ use motor_config::node_manager::NodeManagerConfig;
 use motor_rt::app::{AppCore, StdinLines};
 use motor_rt::app::{Application, Module};
 use motor_rt::http::ConnectionMode;
-use motor_types::StartCmdMsg;
+use motor_types::{Endpoint, EndpointStatus, PDRole, StartCmdMsg};
 use serde_json::{Map, Value};
 
 use motor_node_manager::api_ready::ApiReadyGate;
@@ -36,10 +37,11 @@ use motor_node_manager::controller_client::{
 };
 use motor_node_manager::daemon::{Daemon, RestartError, SuicideArbiter, SuicideConfig};
 use motor_node_manager::endpoint_state::HeartbeatState;
+use motor_node_manager::native_engine::{
+    NativeEngineError, NativeEngineService, NativeEngineServiceConfig, PullRequest,
+};
 use motor_node_manager::register::RegisterState;
-
-#[cfg(feature = "aux")]
-use std::collections::BTreeMap;
+use motor_node_manager::supervisor::{HttpReadinessProbe, StdProcessSpawner};
 
 #[cfg(feature = "aux")]
 use motor_node_manager::aux::engine_ft::{
@@ -54,10 +56,79 @@ use motor_node_manager::aux::kv_shim::KvShimSupervisor;
 #[cfg(feature = "aux")]
 use motor_node_manager::aux::yuanrong::{StdWorkerProbe, YuanrongParams, YuanrongService};
 #[cfg(feature = "aux")]
-use motor_node_manager::supervisor::{CommandSpec, StdProcessSpawner};
+use motor_node_manager::supervisor::CommandSpec;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const HEARTBEAT_TIMEOUT: Duration = Duration::from_secs(5);
+/// Grace period between the supervised `TERM` and the `KILL` of an engine.
+const ENGINE_STOP_GRACE: Duration = Duration::from_secs(5);
+/// Engine supervision tick (death detection + readiness observation).
+const ENGINE_SUPERVISION_INTERVAL: Duration = Duration::from_secs(1);
+
+/// Owned launch parameters of the native engine service.
+///
+/// Kept beside the service (not inside it) so a relaunch can borrow them while
+/// mutating the supervisor state.
+struct EngineParams {
+    role: PDRole,
+    instance_id: i64,
+    endpoints: Vec<Endpoint>,
+    master_dp_ip: String,
+    d2d_peer_ips: Option<Vec<String>>,
+    node_rank: i64,
+    base_env: BTreeMap<String, String>,
+    extra_env: Option<BTreeMap<String, String>>,
+}
+
+/// The native engine service plus the parameters it was launched with.
+struct EngineRuntime {
+    params: EngineParams,
+    service: NativeEngineService<StdProcessSpawner, HttpReadinessProbe>,
+}
+
+impl EngineRuntime {
+    fn pull(&mut self, now: Instant) -> Result<(), NativeEngineError> {
+        let request = PullRequest {
+            role: self.params.role,
+            endpoints: &self.params.endpoints,
+            instance_id: self.params.instance_id,
+            master_dp_ip: &self.params.master_dp_ip,
+            d2d_peer_ips: self.params.d2d_peer_ips.as_deref(),
+            node_rank: self.params.node_rank,
+            base_env: &self.params.base_env,
+            extra_env: self.params.extra_env.as_ref(),
+        };
+        self.service.pull(&request, now)
+    }
+
+    fn restart(&mut self, now: Instant, timestamp: &str) -> Result<(), NativeEngineError> {
+        let request = PullRequest {
+            role: self.params.role,
+            endpoints: &self.params.endpoints,
+            instance_id: self.params.instance_id,
+            master_dp_ip: &self.params.master_dp_ip,
+            d2d_peer_ips: self.params.d2d_peer_ips.as_deref(),
+            node_rank: self.params.node_rank,
+            base_env: &self.params.base_env,
+            extra_env: self.params.extra_env.as_ref(),
+        };
+        self.service.restart(&request, now, timestamp)
+    }
+
+    fn start_command(&self, config: &NodeManagerConfig) -> StartCmdMsg {
+        StartCmdMsg {
+            job_name: config.basic_config.job_name.clone().unwrap_or_default(),
+            role: self.params.role.as_str().to_string(),
+            instance_id: self.params.instance_id,
+            endpoints: self.params.endpoints.clone(),
+            master_dp_ip: self.params.master_dp_ip.clone(),
+            ranktable: None,
+            d2d_peer_ips: self.params.d2d_peer_ips.clone(),
+            node_rank: self.params.node_rank,
+            extra_env: self.params.extra_env.clone().unwrap_or_default(),
+        }
+    }
+}
 
 struct RuntimePorts {
     config: NodeManagerConfig,
@@ -65,6 +136,7 @@ struct RuntimePorts {
     heartbeat: HeartbeatState,
     daemon: Daemon,
     app: AppCore,
+    engine: Option<EngineRuntime>,
     #[cfg(feature = "aux")]
     ft: EngineFtManager,
     #[cfg(feature = "aux")]
@@ -90,12 +162,27 @@ impl NodeManagerPorts for RuntimePorts {
     }
 
     fn pull_engine(&mut self, message: &StartCmdMsg) -> Result<(), String> {
-        // p6 batch 1: the native engine service is not wired yet. The endpoint
-        // facts the heartbeat/heartbeat gate consume are still updated, so the
-        // management API contract and readiness semantics are live.
         #[cfg(feature = "aux")]
         self.ft.start(&message.endpoints, Some(message.instance_id));
         self.heartbeat.update_endpoint(message);
+        if let Some(engine) = self.engine.as_mut() {
+            let role = parse_role(&message.role)?;
+            engine.params.role = role;
+            engine.params.instance_id = message.instance_id;
+            engine.params.endpoints.clone_from(&message.endpoints);
+            engine.params.master_dp_ip.clone_from(&message.master_dp_ip);
+            engine.params.d2d_peer_ips.clone_from(&message.d2d_peer_ips);
+            engine.params.node_rank = message.node_rank;
+            engine.params.base_env = std::env::vars().collect();
+            engine.params.extra_env = if message.extra_env.is_empty() {
+                None
+            } else {
+                Some(message.extra_env.clone())
+            };
+            engine
+                .pull(Instant::now())
+                .map_err(|error| error.to_string())?;
+        }
         Ok(())
     }
 
@@ -117,6 +204,9 @@ impl NodeManagerPorts for RuntimePorts {
     }
 
     fn stop_daemon(&mut self) {
+        if let Some(engine) = self.engine.as_mut() {
+            engine.service.stop();
+        }
         self.daemon.stop_all();
     }
 
@@ -137,14 +227,21 @@ impl NodeManagerPorts for RuntimePorts {
             freeze_seconds,
             Instant::now(),
         )?;
-        // p6 batch 1: no engine service to relaunch. Undo the guard and report
-        // the missing engine as an unexpected failure (HTTP 500), matching the
-        // Python `RuntimeError("native engine service is unavailable")`.
         let _ = params;
-        self.daemon.abort_engine_restart();
-        Err(RestartError::Other(
-            "native engine service is unavailable".to_string(),
-        ))
+        let Some(engine) = self.engine.as_mut() else {
+            self.daemon.abort_engine_restart();
+            return Err(RestartError::Other(
+                "native engine service is unavailable".to_string(),
+            ));
+        };
+        let timestamp = unix_timestamp();
+        match engine.restart(Instant::now(), &timestamp) {
+            Ok(()) => Ok(()),
+            Err(error) => {
+                self.daemon.abort_engine_restart();
+                Err(RestartError::Other(error.to_string()))
+            }
+        }
     }
 
     fn abort_engine_restart(&mut self) {
@@ -362,12 +459,16 @@ fn run() -> Result<i32, String> {
         ConnectionMode::Long,
         HEARTBEAT_TIMEOUT,
     ));
+    // Static single-container mode starts the engine from the configuration on
+    // boot (no Controller `start_cmd`); the controller only scales out.
+    let engine = build_static_engine(&config)?;
     let ports = Arc::new(Mutex::new(RuntimePorts {
         config: config.clone(),
         register: RegisterState::new(),
         heartbeat: HeartbeatState::new(),
         daemon: Daemon::new(Vec::new(), SuicideArbiter::new(suicide)),
         app: application.core(),
+        engine,
         #[cfg(feature = "aux")]
         ft: EngineFtManager::new(EngineFtConfig::from_node_manager_config(&config)),
         #[cfg(feature = "aux")]
@@ -381,6 +482,7 @@ fn run() -> Result<i32, String> {
         #[cfg(feature = "aux")]
         yuanrong: yuanrong_service(&config),
     }));
+    start_static_engine(&ports)?;
     let stop = Arc::new(AtomicBool::new(false));
     let server_ports = Arc::clone(&ports);
     let server_stop = Arc::clone(&stop);
@@ -406,8 +508,19 @@ fn run() -> Result<i32, String> {
         .name("node_manager_workers".to_string())
         .spawn(move || worker_loops(worker_ports, worker_controller, worker_stop))
         .map_err(|error| format!("cannot spawn worker loops: {error}"))?;
+    let engine_ports = Arc::clone(&ports);
+    let engine_stop = Arc::clone(&stop);
+    std::thread::Builder::new()
+        .name("nm_engine_supervision".to_string())
+        .spawn(move || engine_supervision_loop(engine_ports, engine_stop))
+        .map_err(|error| format!("cannot spawn engine supervision: {error}"))?;
     let code = application.run(&mut StdinLines::new(), || {});
     stop.store(true, Ordering::Relaxed);
+    if let Ok(mut guard) = ports.lock() {
+        if let Some(engine) = guard.engine.as_mut() {
+            engine.service.stop();
+        }
+    }
     tracing::info!("NodeManager exit_code: {code}");
     Ok(code)
 }
@@ -418,6 +531,8 @@ fn worker_loops(
     stop: Arc<AtomicBool>,
 ) {
     let mut register_delay = Duration::from_secs(2);
+    let mut reported_missing_job = false;
+    println!("motor-node-manager: controller registration loop started");
     while !stop.load(Ordering::Relaxed) {
         let message = {
             let Ok(guard) = ports.lock() else {
@@ -430,8 +545,21 @@ fn worker_loops(
         };
         if let Some(message) = message {
             if controller.register(&message) {
+                println!(
+                    "motor-node-manager: registered job {} with the controller",
+                    message.job_name
+                );
                 break;
             }
+            eprintln!(
+                "motor-node-manager: controller registration failed for job {}",
+                message.job_name
+            );
+        } else if !reported_missing_job {
+            reported_missing_job = true;
+            eprintln!(
+                "motor-node-manager: cannot build the register message (basic_config.job_name is unset)"
+            );
         }
         std::thread::sleep(register_delay);
         register_delay = (register_delay * 2).min(Duration::from_secs(32));
@@ -468,6 +596,179 @@ fn worker_loops(
                 }
             }
             Err(error) => tracing::warn!("heartbeat report failed: {error}"),
+        }
+    }
+}
+
+/// Parse the frozen role string from a start command.
+fn parse_role(raw: &str) -> Result<PDRole, String> {
+    match raw.trim() {
+        "encode" => Ok(PDRole::Encode),
+        "prefill" => Ok(PDRole::Prefill),
+        "decode" => Ok(PDRole::Decode),
+        "union" | "both" => Ok(PDRole::Union),
+        other => Err(format!("invalid role {other:?}")),
+    }
+}
+
+/// Unix seconds used by the engine relaunch banner.
+fn unix_timestamp() -> String {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_secs().to_string())
+        .unwrap_or_default()
+}
+
+/// Endpoints the static single-container mode launches for this node.
+fn static_endpoints(config: &NodeManagerConfig) -> Result<Vec<Endpoint>, String> {
+    let host = config
+        .api_config
+        .pod_ip
+        .clone()
+        .unwrap_or_else(|| "127.0.0.1".to_string());
+    let count = if config.endpoint_config.endpoint_num > 0 {
+        config.endpoint_config.endpoint_num
+    } else {
+        1
+    };
+    let mut endpoints = Vec::with_capacity(usize::try_from(count).unwrap_or(1));
+    for index in 0..count {
+        let port = config.endpoint_config.base_port + index;
+        let port =
+            u16::try_from(port).map_err(|_| format!("engine port {port} is out of range"))?;
+        let bootstrap_port = config
+            .endpoint_config
+            .bootstrap_port
+            .and_then(|value| u16::try_from(value).ok());
+        endpoints.push(Endpoint {
+            id: index,
+            ip: host.clone(),
+            business_port: port.to_string(),
+            bootstrap_port,
+            kv_events_port: None,
+            kv_replay_port: None,
+            status: EndpointStatus::Wait2start,
+            device_infos: Vec::new(),
+            hb_timestamp: 0.0,
+            workload: motor_types::Workload::default(),
+            headless: false,
+            engine_rank: None,
+        });
+    }
+    Ok(endpoints)
+}
+
+/// Build the native engine service for static single-container boot.
+///
+/// Returns `None` outside the static single-container deployment (the
+/// Controller `start_cmd` remains the launch trigger there).
+fn build_static_engine(config: &NodeManagerConfig) -> Result<Option<EngineRuntime>, String> {
+    if !config.single_container_config.single_container_flag {
+        return Ok(None);
+    }
+    let service_config =
+        NativeEngineServiceConfig::from_node_manager(config).map_err(|error| error.to_string())?;
+    let service =
+        NativeEngineService::with_spawner(service_config, StdProcessSpawner, ENGINE_STOP_GRACE)
+            .map_err(|error| error.to_string())?;
+    let endpoints = static_endpoints(config)?;
+    let master_dp_ip = config
+        .api_config
+        .pod_ip
+        .clone()
+        .unwrap_or_else(|| "127.0.0.1".to_string());
+    Ok(Some(EngineRuntime {
+        params: EngineParams {
+            role: config.basic_config.role,
+            // Static boot has no Controller instance id yet; the controller
+            // assigns one when it adopts the registered node manager.
+            instance_id: 0,
+            endpoints,
+            master_dp_ip,
+            d2d_peer_ips: None,
+            node_rank: 0,
+            base_env: std::env::vars().collect(),
+            extra_env: None,
+        },
+        service,
+    }))
+}
+
+/// Launch the statically configured engine and publish its endpoint set.
+fn start_static_engine(ports: &Arc<Mutex<RuntimePorts>>) -> Result<(), String> {
+    let mut guard = ports
+        .lock()
+        .map_err(|_| "node manager ports poisoned".to_string())?;
+    let RuntimePorts {
+        engine,
+        heartbeat,
+        config,
+        ..
+    } = &mut *guard;
+    let Some(engine) = engine.as_mut() else {
+        return Ok(());
+    };
+    let now = Instant::now();
+    engine.pull(now).map_err(|error| error.to_string())?;
+    let message = engine.start_command(config);
+    heartbeat.update_endpoint(&message);
+    println!(
+        "motor-node-manager: native engine started for {} endpoint(s) on {}:{}",
+        message.endpoints.len(),
+        message.master_dp_ip,
+        message
+            .endpoints
+            .first()
+            .map(|endpoint| endpoint.business_port.as_str())
+            .unwrap_or("-")
+    );
+    Ok(())
+}
+
+/// Observe engine liveness/readiness and relaunch dead engines.
+fn engine_supervision_loop(ports: Arc<Mutex<RuntimePorts>>, stop: Arc<AtomicBool>) {
+    loop {
+        std::thread::sleep(ENGINE_SUPERVISION_INTERVAL);
+        if stop.load(Ordering::Relaxed) {
+            return;
+        }
+        let Ok(mut guard) = ports.lock() else {
+            return;
+        };
+        let RuntimePorts {
+            engine,
+            heartbeat,
+            config,
+            ..
+        } = &mut *guard;
+        let Some(engine) = engine.as_mut() else {
+            continue;
+        };
+        let now = Instant::now();
+        let dead = engine.service.health_check();
+        if !dead.is_empty() {
+            for (pid, endpoint_id) in &dead {
+                tracing::warn!("native engine pid {pid} for endpoint {endpoint_id} exited");
+            }
+            if config.fault_tolerance_config.enable_engine_relaunch {
+                let timestamp = unix_timestamp();
+                if let Err(error) = engine.restart(now, &timestamp) {
+                    tracing::error!("native engine relaunch failed: {error}");
+                }
+            }
+        }
+        let generation = heartbeat.generation();
+        let instance_id = engine.params.instance_id;
+        let endpoints = engine.params.endpoints.clone();
+        for endpoint in &endpoints {
+            match engine.service.runtime_state(endpoint, instance_id, now) {
+                Ok(state) => {
+                    heartbeat.apply_runtime_state(endpoint.id, state, generation);
+                }
+                Err(error) => {
+                    tracing::warn!("endpoint {} observation failed: {error}", endpoint.id);
+                }
+            }
         }
     }
 }

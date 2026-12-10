@@ -1,116 +1,88 @@
 # 长跑会话入口（每轮由 rb-longrun 调起）
 
-## 用户裁决（2026-11-16，优先级最高，高于方案与 plan-audit 裁决）
+## 用户裁决（优先级最高）
 
-- **本仓库是本地仓库：没有远端 CI，不需要、也不允许推送。**
-- 因此以下要求**全部作废**，任何"必须 CI 证据 / job 名 + commit sha / 推送分支 / 开 MR / 触发流水线"都不再是门禁：
-  - `p0` 的 B1/B2/B3 以**本地执行面**结果为准（Linux 门禁机 `bash workflow/linux-gate.sh …`，或本机可跑的命令）。
-  - **B7 整条作废**：不要把它当作 p0 的阻塞项，不要因此写 `blocked`。
-- **禁止**执行 `git push`、开 MR、修改 remote 配置。
-- 若 `PLAN.md`、roadmap 或 plan-audit 裁决仍要求 CI 证据，以本条为准；在 `PROGRESS.md` 的 `Next` 与轮次日志里记一行
-  `user-authorized deviation: 本地仓库无 CI，B7 作废（2026-11-16）`，供后续方案审视消费，不要自行扩大偏离范围。
-- 门禁仍然是可执行测试：cargo 测试全绿 + 仓内脚本（`acceptance_selftest.sh` / parity / `wheel_gate.sh` / pytest 基线）
-  在本机或 Linux 门禁机跑通才算完成。
+- **本地仓库：禁止 `git push`、禁止开 MR、禁止改 remote、不要等 CI。**
+- 权威执行面：`bash workflow/linux-gate.sh <cargo 参数…>` / `--exec <脚本>`。Windows 本机
+  `cargo test --workspace` 必红（POSIX shm），不要修、不要写 blocked。
+- **不要修改 `PLAN.md` 与 roadmap**（门禁跑 `scripts/check_plan_roadmap_sync.sh`）。
+- **禁止访问 198.241.5.2**：真机验收由操作者做。
 
-**目标：把 MindIE-Motor 整体迁移到 Rust。** 方案已冻结，不要重新规划整体方案，只在方案内推进：
+## 已完成的前置（不要重做）
 
-- 方案入口：`PLAN.md`（`## Goal` / `## Phases` p0–p22 / `## Acceptance` / `## Constraints` / `## Assumptions`）
-- 阶段级方案：`openspec/changes/mindie-motor-master/roadmap.md`（Wave 划分、每个 phase 的门禁与回滚）
-- 进度表：`PROGRESS.md`（本文件由你维护，driver 只比哈希）
+- `19c22e9a`：mgmt 进程内真实调度器；node manager 自拉并监督 vLLM。
+- `569f6a22`：controller 自动注册（装配提升 → start_cmd → 推 coordinator）。
+- 真机（910C）已验证：union 单实例、非流式、零手工步骤可服务；非流式基准已采集。
 
-## 执行面（重要）
+## 本轮目标（唯一）：实现 SSE 流式，并保证非流式不回归
 
-- **权威门禁在 Linux 机**：`bash workflow/linux-gate.sh <cargo 参数…>`，默认 `check --workspace --locked`。
-  脚本把当前工作区快照推到 `root@139.9.119.219:41842` 的 `/srv/workspace/mindie-motor-gate/work` 再用
-  rustc 1.95.0 跑 cargo（`--exec scripts/rust_ci.sh` 可跑仓内脚本）。target 缓存在远端，增量约 5 秒。
-- **本机 Windows 上 `cargo check/test --workspace` 必然红**：`mindie-workload-shm` 用 POSIX
-  `shm_open/mmap/munmap`，Windows 无这些符号（17×E0425，B1 平台性）。看到它不要判成代码缺陷，
-  也不要在门禁未绿时写 `done`。本机能跑的是 `cargo test -p kv-conductor -p motor-conformance --locked`
-  与 Python 侧脚本。
-- **Linux 门禁机环境更新（2026-11-16，operator 预置）**：
-  - `etcd` / `etcdctl` **3.5.17** 在 `/usr/local/bin`，v3 JSON gateway 已实测可用（`/v3/kv/*`、`/v3/lease/*`）；
-    `p4-b1` 的"无 etcd"前提不再成立，可以重跑 etcd 实机互读/lease/lock 证据；
-  - Python 3.11 环境已装 `pyzmq 27.3.0`，`cargo test --workspace` 里的
-    `shm_cross_read` / `python_writes_rust_reads` 不再因 `ModuleNotFoundError: zmq` 假红；
-  - 该机无 docker/podman、无 k8s、无 NPU（这些仍按 `not-proven` 处理）。
-- **方案已被第 11 轮 plan-audit 修订**：工作区 `PLAN.md` 已是修订版，marker 在
-  `workflow/plan-audit/PLAN_UPDATE.md`；轮首按下面第 2 步消费，不要沿用旧版结论。
+**现状（已实测）**：经 Rust coordinator `POST /v1/chat/completions` 带 `"stream": true`
+返回 `500 {"detail":"invalid json response: expected value at line 1 column 1"}`——它把引擎的
+SSE 当完整 JSON 解析。直连引擎同样请求可正常流式。
 
-## 优先级（最高，先读这一条）
+**根因位置**：
 
-时间只花在**会让交付物真的不同**的事情上，按此排序：
+- `crates/motor-coordinator-api/src/http.rs`：`Response` 只有固定 `content-length` + 整块 body，
+  没有分块写出的响应形态；
+- `crates/motor-rt/src/http.rs`：客户端读取只返回完整 body，没有“边读边转发”的入口；
+- `crates/motor-coordinator-api/src/infer/service.rs`：文档与实现都是 non-streaming，
+  响应按 JSON 解析（`strip_nonstream_response_body_for_client` 等）。
 
-1. **功能代码**：Rust 实现、必须存在的门禁脚本/测试、能证明行为的证据
-2. **真缺陷**：门禁不可满足、假绿、谓词矛盾、方案与实现冲突 —— 修，不绕过
-3. **方案可读性**：删重复、合并同义条款、把实现细节移出正文
-4. **其余一切格式/记账**：字段名、段落位置、锚点编号、修订沿革、重复表述 —— **登记 backlog，不占轮次**
+**要交付的行为**：
 
-每轮收尾自问一句：**"本轮有哪几条改动会让功能或门禁真的不同？"**
-一条都答不出来 → 下一轮必须先做第 1 或第 2 类工作，不许继续做第 4 类。
+1. 服务端支持流式响应：可发送 `content-type: text/event-stream`、不写 `content-length`
+   （用 `Transfer-Encoding: chunked` 或 `connection: close` 二选一，按现有连接模型实现），
+   每收到一个上游 chunk 立即写出并 flush，不得攒完再发。
+2. 客户端（上游调用）支持增量读取：返回状态/头 + 可迭代的 body 流，供中继使用。
+3. infer：请求体 `stream` 为 true 时——
+   - 转发到引擎端点时保留 `stream: true`；
+   - 向下游回 `200` + `text/event-stream`，逐 chunk 透传（含 `data: [DONE]`），每 chunk flush；
+   - 客户端断开时尽快停止上游读取并释放连接（尽力而为，不要求取消引擎计算）；
+   - **首个 chunk 之前**的上游错误仍按现有 JSON 错误矩阵返回（不得先发 200 再改）；
+   - `stream` 为 false / 缺省时行为与现在**逐字节一致**（非流式回归）。
+4. 范围：只做 union/非 PD 单端点流式。`pd_protocol` 现有的 prefill `stream=false` 语义不要动；
+   PD 分离本轮不做。
 
-## 本轮按顺序做
+## 验收（driver 每轮执行）
 
-1. **读进度表**：读 `PROGRESS.md`（不存在时读 `$RB_PROGRESS_FILE`；`$RB_PROGRESS_FILE` 可能指向同一文件）。
-   不存在就按 `PLAN.md` 的 `## Phases` 建表，全部 `pending`，格式见下。
-2. **消费方案变更**：若 `.rb-plan-update.md` / `$RB_PLAN_UPDATE` 存在 → 先读 marker，再读 `$RB_PLAN_FILE` 指向的方案。
-3. **应用 phase 变更**：若 `.rb-phase-update.md` / `$RB_PHASE_UPDATE` 存在 → 先按 marker 的 `phase_changes`
-   改 roadmap 与 `PROGRESS.md` 的 `## Phases` 表（优先 `rustbot:rb-phase-manage`，否则按方案 `## Phases` 手改），再继续。
-4. **只推一个 phase**：选 `PROGRESS.md` 里第一个依赖已 `done` 的 `pending` phase，标 `in-progress`，
-   在 `## Stages` 写本轮要完成的可执行任务，然后按该 phase 的 `Acceptance` 实现并跑门禁。
-   **不要跨 phase 顺手重构**；一次一个 phase，批次规模遵守 `PLAN.md` 的 A39（≤6k LOC / ≤25 文件 / 每批独立门禁）。
-4.1 **被阻塞就换下一个可做的**：如果当前 `in-progress` 的 phase 因"等另一个 phase 交付"而 blocked（例如
-   `blocked_on_phase=pX`），**本轮立刻改为推进那个被等待的 phase**，不要停在原地反复重记证据。
-   选下一个 phase 的口径：依赖全部 `done`、且不在 `blocked` 状态。
-4.2 **证据重记要收敛**：门禁契约没变时不要重记已有 `out/gate-p*.json`；单个 phase 的证据重记**最多占一轮**，
-   不要连续两轮只做 fix-up / 重记。方案修订（plan-audit marker）带来的跟随项，优先做"影响当前 phase 门禁"的那部分，
-   其余登记到 `PROGRESS.md` 的 `Next` 后续再补。
-4.3 **进度表只前进、不回退**：`in_progress` 不得改回 `pending`；确实要放弃，必须写 `blocked` 并给出原因。
-   每次改表**先读当前文件最新内容再写**，禁止用旧快照整体覆盖（这会把已开工的 phase 写回 pending）。
-4.4 **区分"改行为"与"改格式"**：方案修订若改变门禁命令或行为断言（真缺陷）→ 立即修、立即重跑；
-   若只改变证据的 schema / 字段 / 记录形态，且影响的是**已 `done` 的 phase** → 登记到
-   `PROGRESS.md` 的 `Next`（标注 `backlog: schema-migration`），留到 p21 汇总时一次性机械迁移，
-   不在当前轮重跑历史门禁。判定不确定时按"行为变更"处理。
-4.5 **审计发现一条都不许丢**：plan-audit 的每条 finding / marker follow-up 都必须在 `PROGRESS.md` 的
-   `Next` 或 `decisions/` 里有对应条目（带 finding id 与处置：immediate / backlog），不允许"因为延后就不记录"。
-   `backlog: schema-migration` 类条目必须在 p21 开始前清零并在 `PROGRESS.md` 里可查；审计频率与审计范围都不缩减。
-4.6 **受影响范围按"真的受影响"判定**：契约变更后，只有其门禁命令/行为断言**实际受影响**的 phase 才重跑或重记；
-   其余已 `done` 的 phase 保持 `done`。需要重跑时必须给出"哪条断言被改、为什么这个 phase 受影响"的一句论证，
-   拿不出论证就不重跑。**默认不重跑**，不是默认全量失效。
-4.7 **功能优先于记账**：不影响功能正确性的格式/记账问题（字段名、段落位置、锚点编号、重复表述）
-   一律登记 `backlog`，不得占用功能推进的轮次；**连续两轮没有功能提交时，下一轮必须至少推进一个功能的
-   可执行交付**（代码/门禁脚本/测试），否则写明阻塞原因交 operator。
-4.8 **写文档要能读**：往 `PLAN.md` / `roadmap.md` 加内容前先问"这条约束了哪个可执行门禁或交付物"，
-   答不出来就不写；修契约优先**替换**原段而不是追加新锚点；修订沿革写进 `decisions/`，不写进正文。
-5. **门禁为准**：门禁红就是没做完。先修；本轮推不动就如实记录失败原因与卡点，**不许提前写 `done`**，
-   不许用 `#[ignore]` / skip / mock 被测逻辑充数，不许改 `tests/` 的期望值（期望值只能来自 `python-reference`）。
-6. **收尾更新进度表**：`done` 必须带证据（命令 + 结果，或 `文件:行`）；下一个 phase 标 `in-progress`；
-   写清 `Next` 与 `Updated`；`## 轮次日志` 追加一行。格式：
-
-```markdown
-## Phases
-
-| Phase | 名称 | Wave | 状态 | 验证结果 | Next |
-|---|---|---|---|---|---|
-| p0 | 基座 | W0 | pending | | 依赖无 |
-
-## Stages
-
-| # | Stage | 状态 | 证据 | Next |
-|---|---|---|---|---|
-
-## 轮次日志
-
-| 轮次 | 时间 | 动作 | 产出 | 结果 |
-|---|---|---|---|---|
+```bash
+bash workflow/integration-gate.sh
 ```
 
-状态只能是 `pending / in-progress / done / blocked`；同一时刻最多一个 `in-progress`；phase 被方案移除时保留行标 `removed`。
+谓词（在原有基础上新增第 5 条）：
 
-7. **无人值守**：不要向用户提问、不要等确认。需要人决策或需要扩范围的事，写进 `PROGRESS.md` 的 `Next`/`Blocked`
-   并按无人值守策略走 `rb-exception-proposer → reviewer×2 → adjudicator → executor`（R1 拆分/范围、R2 门禁策略、
-   R3 工具安装），未获批准就停在该 phase，不要绕过门禁。
-8. **不要动方案**：`PLAN.md` / roadmap 只有方案审视（`rb-plan-audit`）能改；你只写代码、进度表和方案允许的产物。
+1. Linux 门禁机 `cargo test --workspace --locked` 全绿；
+2. release 构建 coordinator/node-manager/scheduler；
+3. `bash scripts/integration_smoke.sh`（A/B）通过；
+4. `bash scripts/integration_smoke.sh --controller` 通过（`SMOKE_CONTROLLER=ok`）；
+5. **新增** `bash scripts/integration_smoke.sh --streaming` 通过（`SMOKE_STREAMING=ok`）；
+6. `scripts/check_plan_roadmap_sync.sh` 通过。
 
-## 结束输出
+### 场景 D（`--streaming`）的硬性要求
 
-最后打印一行摘要：`iteration=$RB_ITERATION phase=<id> gate=<命令>:<通过/失败> next=<下一个 phase>`。
+- 环境同 A/B/C：无 docker/NPU/vLLM；引擎桩改为 SSE 模式：
+  - 收到 `stream: true` 时返回 `200 text/event-stream`，依次写 N（≥5）个
+    `data: {"choices":[{"delta":{"content":"<片段>"}}]}`，每个之间 sleep ~200 ms，最后 `data: [DONE]`；
+  - 收到 `stream: false` 时返回普通完整 JSON（供回归断言）。
+- 启动真 coordinator daemon（无 fake scheduler），按场景 A 的方式注册引擎桩。
+- 断言：
+  1. 客户端 `stream: true` 收到 200、`content-type: text/event-stream`；
+  2. **首 chunk 到达时间明显早于总时长**（例如首 chunk ≤ 1 s，总时长 ≥ 1 s），证明不是攒完再发；
+  3. 拼接后的 content 等于桩件预期文本，且以 `[DONE]` 结束；
+  4. 同一引擎桩的 `stream: false` 请求仍返回完整 JSON（非流式回归）；
+  5. 打印 `SMOKE_STREAMING=ok`。
+- 失败时打印 coordinator 与引擎桩日志尾部；脚本自清理。
+
+## 每轮工作方式
+
+1. 轮首读 `PROGRESS.md` 的 **Mission 3** 段，确认当前 stage；
+2. 跑 `bash workflow/integration-gate.sh`，找第一个失败谓词；
+3. 最小改动让其转绿；先跑对应单测/场景，再跑整门禁；
+4. 更新 `PROGRESS.md`：done 写证据（命令 + 结果或 `文件:行`），下一项 `in-progress`，写 `Next`，
+   更新 `Updated` 与轮次日志；
+5. done 的唯一依据是门禁谓词通过；不许用“测试里先睡够再断言”之类自欺断言。
+
+## 记录与风格
+
+- 证据优先；不改 Python 参考语义（`550ed3e0`）；不新增无关依赖；文档短句；不动 PLAN/roadmap；
+- 门禁机 SSH/环境故障：重试一次并记录，不当代码失败。

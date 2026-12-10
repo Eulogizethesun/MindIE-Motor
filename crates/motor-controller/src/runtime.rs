@@ -25,7 +25,8 @@ use serde_json::{json, Map, Value};
 
 use crate::api::{ControllerPorts, FaultReport, FtError, ObservabilityApi, RecoveryAccepted};
 use crate::assembler::{
-    AssemblerConfig, AssemblerStore, InstanceAssembler, MemoryAssemblerStore, StartCommandSink,
+    AssemblerConfig, AssemblerStore, InstanceAssembler, MemoryAssemblerStore, PendingStart,
+    StartCommandSink,
 };
 use crate::instance_manager::{Clock, InstanceManager, InstanceManagerConfig, SystemClock};
 use crate::observability::{AlarmRecord, InventoryInstance, Observability};
@@ -208,6 +209,28 @@ impl<C: Clock, S: AssemblerStore, P: RecoveryPorts> ControllerRuntime<C, S, P> {
             inventory,
         };
         crate::api::handle_observability_request(request, &mut service)
+    }
+
+    /// Promote fully registered instances into [`InstanceManager`]
+    /// (`_assemble_instance`). Returns the promoted job names.
+    pub fn assemble_ready(&mut self) -> Vec<String> {
+        self.assembler.assemble_ready(&self.manager)
+    }
+
+    /// Assembled instances whose start command is still pending.
+    #[must_use]
+    pub fn pending_start_jobs(&self) -> Vec<PendingStart> {
+        self.assembler.pending_start_jobs()
+    }
+
+    /// Mark the start command for `job_name` as acknowledged.
+    pub fn complete_start(&mut self, job_name: &str) {
+        self.assembler.complete_start(job_name);
+    }
+
+    /// Record one failed start-command attempt; `true` when retries are spent.
+    pub fn fail_start(&mut self, job_name: &str, max_retry_times: i64) -> bool {
+        self.assembler.fail_start(job_name, max_retry_times)
     }
 }
 

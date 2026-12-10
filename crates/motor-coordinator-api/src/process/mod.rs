@@ -33,6 +33,8 @@ pub mod orphan;
 pub mod restart;
 pub mod reuseport;
 pub mod role_shm_writer;
+#[cfg(unix)]
+pub mod scheduler_process;
 pub mod shutdown;
 pub mod topology;
 
@@ -86,6 +88,8 @@ pub use orphan::{OrphanGuard, ParentPidFn};
 pub use restart::{RestartLimiter, RestartOutcome, RestartSupervisor};
 pub use reuseport::{bind_worker_listener, BindMode, BoundWorker, ReusePortError};
 pub use role_shm_writer::RoleShmWriter;
+#[cfg(unix)]
+pub use scheduler_process::{SchedulerProcess, SchedulerRefreshSink, SchedulerState};
 pub use shutdown::{
     stop_all_roles, stop_role, ManagedProcess, ProcessChild, StopEvent, TERMINATE_TIMEOUT,
 };

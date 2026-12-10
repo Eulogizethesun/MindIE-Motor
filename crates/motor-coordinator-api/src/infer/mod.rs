@@ -36,7 +36,9 @@ pub mod service;
 pub mod topology;
 pub mod validation;
 
-pub use engine::{EngineResponse, EngineTransport, EngineTransportError, HttpEngineTransport};
+pub use engine::{
+    EngineResponse, EngineStream, EngineTransport, EngineTransportError, HttpEngineTransport,
+};
 pub use metaserver::{MetaserverService, TriggerRegistry, TriggerRequest};
 #[cfg(unix)]
 pub use scheduler_port::{SchedulerLinkConfig, SchedulerSnapshot, SchedulerWorker};

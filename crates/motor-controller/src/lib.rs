@@ -38,6 +38,7 @@ pub mod recovery;
 pub mod runtime;
 pub mod server;
 pub mod standby;
+pub mod start_command;
 pub mod state_machine;
 
 pub use api::{
@@ -49,7 +50,7 @@ pub use api::{
 pub use assembler::{
     build_endpoints, build_replacement_endpoints, missing_dp_ranks, pick_replacement_rank_slot,
     AssembleMetadata, AssemblerConfig, AssemblerStore, EtcdAssemblerStore, InstanceAssembler,
-    MemoryAssemblerStore, RegisterOutcome, RegisterStatus, StartCommandSink,
+    MemoryAssemblerStore, PendingStart, RegisterOutcome, RegisterStatus, StartCommandSink,
 };
 pub use event_pusher::{
     CoordinatorHeartbeat, Event, EventPusher, EventPusherConfig, HeartbeatTick,

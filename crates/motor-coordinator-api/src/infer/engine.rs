@@ -32,6 +32,16 @@ pub struct EngineResponse {
     pub body: Vec<u8>,
 }
 
+/// One engine response whose body is read incrementally.
+pub struct EngineStream {
+    /// Upstream status code.
+    pub status: u16,
+    /// Upstream headers in wire order.
+    pub headers: Vec<(String, String)>,
+    /// De-framed upstream body.
+    pub body: Box<dyn std::io::Read + Send>,
+}
+
 /// Connection-level failure (the `httpx.RequestError` family).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EngineTransportError {
@@ -67,6 +77,31 @@ pub trait EngineTransport: Send + Sync {
         body: Vec<u8>,
         timeout: Duration,
     ) -> Result<EngineResponse, EngineTransportError>;
+
+    /// POST and return status/headers plus an incremental body stream.
+    ///
+    /// The response head is complete before this returns, so a non-2xx status
+    /// can still be rendered through the JSON error matrix. The default
+    /// implementation buffers through [`Self::post`], which keeps transports
+    /// that do not stream (test doubles) working unchanged.
+    ///
+    /// # Errors
+    ///
+    /// Returns the classified connection-level failure.
+    fn post_stream(
+        &self,
+        address: &str,
+        api: &str,
+        body: Vec<u8>,
+        timeout: Duration,
+    ) -> Result<EngineStream, EngineTransportError> {
+        let response = self.post(address, api, body, timeout)?;
+        Ok(EngineStream {
+            status: response.status,
+            headers: response.headers,
+            body: Box::new(std::io::Cursor::new(response.body)),
+        })
+    }
 }
 
 /// Plain-HTTP engine transport (the reference uses plain HTTP to engines).
@@ -91,16 +126,12 @@ impl HttpEngineTransport {
             transport: Arc::new(transport),
         }
     }
-}
 
-impl EngineTransport for HttpEngineTransport {
-    fn post(
-        &self,
+    fn build_request(
         address: &str,
         api: &str,
         body: Vec<u8>,
-        timeout: Duration,
-    ) -> Result<EngineResponse, EngineTransportError> {
+    ) -> Result<HttpRequest, EngineTransportError> {
         let (host, port_text) = split_address(address);
         if host.is_empty() {
             return Err(EngineTransportError::Connect(format!(
@@ -116,7 +147,7 @@ impl EngineTransport for HttpEngineTransport {
         };
         let host_header = format_address(&host, port);
         let target = format!("/{}", api.trim_start_matches('/'));
-        let request = HttpRequest {
+        Ok(HttpRequest {
             method: "POST".to_string(),
             url: format!("http://{host_header}{target}"),
             target,
@@ -130,9 +161,39 @@ impl EngineTransport for HttpEngineTransport {
                 ("Connection".to_string(), "close".to_string()),
             ],
             body,
-        };
+        })
+    }
+}
+
+impl EngineTransport for HttpEngineTransport {
+    fn post(
+        &self,
+        address: &str,
+        api: &str,
+        body: Vec<u8>,
+        timeout: Duration,
+    ) -> Result<EngineResponse, EngineTransportError> {
+        let request = Self::build_request(address, api, body)?;
         match self.transport.execute(&request, timeout) {
             Ok(response) => Ok(EngineResponse {
+                status: response.status,
+                headers: response.headers,
+                body: response.body,
+            }),
+            Err(error) => Err(classify(error)),
+        }
+    }
+
+    fn post_stream(
+        &self,
+        address: &str,
+        api: &str,
+        body: Vec<u8>,
+        timeout: Duration,
+    ) -> Result<EngineStream, EngineTransportError> {
+        let request = Self::build_request(address, api, body)?;
+        match self.transport.execute_stream(&request, timeout) {
+            Ok(response) => Ok(EngineStream {
                 status: response.status,
                 headers: response.headers,
                 body: response.body,

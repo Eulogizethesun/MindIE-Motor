@@ -22,6 +22,7 @@
 //! the error matrix reuses [`motor_router::upstream_error`].
 
 use std::collections::BTreeSet;
+use std::io::{Read, Write};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -47,8 +48,8 @@ use motor_types::PDRole;
 use serde_json::{Map, Value};
 
 use crate::api_surface::{INFERENCE_AGENT_STATUS_ROUTES, INFERENCE_ROUTES};
-use crate::http::{Request, Response};
-use crate::infer::engine::{EngineResponse, EngineTransport, EngineTransportError};
+use crate::http::{Request, Response, ServerResponse, StreamingResponse};
+use crate::infer::engine::{EngineResponse, EngineStream, EngineTransport, EngineTransportError};
 use crate::infer::metaserver::{TriggerRegistry, TriggerRequest};
 use crate::infer::topology::{endpoint_address, first_endpoint, SchedulerView};
 use crate::infer::validation::{
@@ -180,7 +181,61 @@ impl InferenceService {
         }
     }
 
-    /// `GET /v1/models`: configured AIGW model plus live P/D counts.
+    /// Route one request and allow a streaming response.
+    ///
+    /// Non-streaming requests take exactly the [`Self::handle`] path, so their
+    /// bytes are unchanged. Only an OpenAI request with `"stream": true` on a
+    /// single-endpoint hybrid/union instance is relayed as SSE.
+    #[must_use]
+    pub fn handle_server(&self, request: &Request) -> ServerResponse {
+        match self.try_streaming(request) {
+            Some(streaming) => streaming,
+            None => self.handle(request).into(),
+        }
+    }
+
+    /// Streaming leg, when the request qualifies; `None` falls back to the
+    /// regular JSON path (validation errors included).
+    fn try_streaming(&self, request: &Request) -> Option<ServerResponse> {
+        if request.method != "POST" {
+            return None;
+        }
+        if !matches!(
+            request.path.as_str(),
+            "/v1/chat/completions" | "/v1/completions"
+        ) {
+            return None;
+        }
+        let mut body = match request.json_body() {
+            Ok(Value::Object(map)) => Value::Object(map),
+            _ => return None,
+        };
+        if body.get("stream").and_then(Value::as_bool) != Some(true) {
+            return None;
+        }
+        // Keep the reference validation mutations (dropped bad limits,
+        // assistant tool-call `content: null`) identical to the JSON path.
+        if validate_openai_request(&mut body).is_err() {
+            return None;
+        }
+        let view = self.scheduler.view();
+        let topology = view.topology(self.settings.hybrid_deploy, self.settings.fallback_enabled);
+        if !self.available(&view, &topology) {
+            return None;
+        }
+        match select_router_class(&topology) {
+            Ok(selection) => match selection.class {
+                RouterClass::PdHybrid => {
+                    Some(self.dispatch_hybrid_streaming(&view, &topology, &request.path, &body))
+                }
+                // PD separation streaming is out of scope this round; the
+                // JSON path keeps its current behaviour.
+                RouterClass::UnifiedPd => None,
+            },
+            Err(_) => None,
+        }
+    }
+
     #[must_use]
     pub fn list_models(&self) -> Response {
         let Some(model) = self.settings.model.as_ref() else {
@@ -592,6 +647,69 @@ impl InferenceService {
         json_response(200, &parsed)
     }
 
+    /// Streaming variant of [`Self::dispatch_hybrid`].
+    ///
+    /// The upstream head is read before anything is sent downstream: a
+    /// transport failure or a non-2xx status still goes through the existing
+    /// JSON error matrix. On 2xx the body is relayed chunk by chunk and each
+    /// chunk is flushed immediately.
+    fn dispatch_hybrid_streaming(
+        &self,
+        view: &SchedulerView,
+        topology: &Topology,
+        api: &str,
+        body: &Value,
+    ) -> ServerResponse {
+        let Some(role) = view.resolve_hybrid_role(topology, self.settings.fallback_enabled) else {
+            return Response::detail(503, "No available instance for hybrid scheduling").into();
+        };
+        let Some(instance) = view.pick_instance(role) else {
+            return Response::detail(503, "No available instance for hybrid scheduling").into();
+        };
+        let Some(endpoint) = first_endpoint(instance) else {
+            return Response::detail(
+                503,
+                format!("No instance available for role {}", role.as_str()),
+            )
+            .into();
+        };
+        let Ok(payload) = serde_json::to_vec(body) else {
+            return Response::detail(500, "failed to encode the engine request body").into();
+        };
+        let stream = match self.engine.post_stream(
+            &endpoint_address(endpoint),
+            api,
+            payload,
+            self.settings.infer_timeout,
+        ) {
+            Ok(stream) => stream,
+            Err(error) => return transport_error_response(error).into(),
+        };
+        if !(200..300).contains(&stream.status) {
+            let EngineStream {
+                status,
+                headers,
+                body,
+            } = stream;
+            let mut collected = Vec::new();
+            let _ = body
+                .take(MAX_UPSTREAM_ERROR_BODY)
+                .read_to_end(&mut collected);
+            return upstream_error_response(EngineResponse {
+                status,
+                headers,
+                body: collected,
+            })
+            .into();
+        }
+        let EngineStream { body, .. } = stream;
+        ServerResponse::Streaming(StreamingResponse::new(
+            200,
+            "text/event-stream",
+            Box::new(move |writer: &mut dyn Write| relay_engine_body(body, writer)),
+        ))
+    }
+
     fn next_request_id(&self) -> String {
         let now_us = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -844,6 +962,33 @@ fn rendered_response(rendered: RenderedResponse) -> Response {
         headers,
         content_type,
         body: rendered.body,
+    }
+}
+
+/// Upper bound for buffering a non-2xx upstream body into the JSON error
+/// matrix (error payloads are small; this only guards a misbehaving engine).
+const MAX_UPSTREAM_ERROR_BODY: u64 = 1024 * 1024;
+
+/// Forward each upstream read to the downstream writer and flush it at once.
+///
+/// A failed write means the client is gone: returning drops the upstream body
+/// reader, which closes the engine connection. Upstream compute is not
+/// cancelled (best effort, per the streaming contract).
+fn relay_engine_body(
+    mut body: Box<dyn Read + Send>,
+    writer: &mut dyn Write,
+) -> std::io::Result<()> {
+    let mut buffer = [0u8; 8192];
+    loop {
+        match body.read(&mut buffer) {
+            Ok(0) => return Ok(()),
+            Ok(read) => {
+                writer.write_all(&buffer[..read])?;
+                writer.flush()?;
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(error) => return Err(error),
+        }
     }
 }
 

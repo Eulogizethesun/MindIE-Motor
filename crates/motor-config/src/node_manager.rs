@@ -502,7 +502,7 @@ impl NodeManagerConfig {
         discard_user_dispatch_capabilities(&mut raw_map);
         let config_data = load_node_manager_config_data(&raw_map)?;
         let mut config = Self {
-            config_path,
+            config_path: config_path.clone(),
             single_container_config: single_container,
             ..Self::default()
         };
@@ -510,6 +510,10 @@ impl NodeManagerConfig {
         set_native_bootstrap_port(&mut config, &raw_map)?;
         set_device_count(&mut config, &raw_map);
         parse_kv_cache_store(&mut config, &raw_map)?;
+        // `merge_value` round-trips the whole struct through serde, and
+        // `config_path` is `#[serde(skip)]`, so restore the resolved source
+        // path the native engine service uses to read the engine sections.
+        config.config_path = config_path;
         config.validate()?;
         Ok(config)
     }

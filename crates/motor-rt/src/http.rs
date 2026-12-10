@@ -123,6 +123,43 @@ impl HttpResponse {
     }
 }
 
+/// Streaming HTTP response: status/headers plus an incremental body reader.
+///
+/// The body is framed the same way [`HttpTransport::execute`] frames it
+/// (`Content-Length`, `Transfer-Encoding: chunked` or connection close), but it
+/// is handed to the caller **before** it has been read, so a relay can forward
+/// each upstream chunk as soon as it arrives.
+pub struct StreamingHttpResponse {
+    /// Status code.
+    pub status: u16,
+    /// Response headers in wire order.
+    pub headers: Vec<(String, String)>,
+    /// De-framed body stream.
+    pub body: Box<dyn Read + Send>,
+}
+
+impl fmt::Debug for StreamingHttpResponse {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("StreamingHttpResponse")
+            .field("status", &self.status)
+            .field("headers", &self.headers)
+            .field("body", &"<stream>")
+            .finish()
+    }
+}
+
+impl StreamingHttpResponse {
+    /// Case-insensitive header lookup.
+    #[must_use]
+    pub fn header(&self, name: &str) -> Option<&str> {
+        self.headers
+            .iter()
+            .find(|(key, _)| key.eq_ignore_ascii_case(name))
+            .map(|(_, value)| value.as_str())
+    }
+}
+
 /// HTTP error response with the status code preserved (`HttpStatusError`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HttpStatusError {
@@ -197,6 +234,27 @@ pub trait HttpTransport: Send {
         timeout: Duration,
     ) -> Result<HttpResponse, HttpError> {
         self.execute(request, timeout)
+    }
+
+    /// Execute a request and return the status/headers plus an incremental body
+    /// stream.
+    ///
+    /// The default implementation buffers the complete body and exposes it as
+    /// a cursor, so transports that cannot stream still satisfy the contract.
+    ///
+    /// # Errors
+    /// Returns the classified transport failure.
+    fn execute_stream(
+        &self,
+        request: &HttpRequest,
+        timeout: Duration,
+    ) -> Result<StreamingHttpResponse, HttpError> {
+        let response = self.execute(request, timeout)?;
+        Ok(StreamingHttpResponse {
+            status: response.status,
+            headers: response.headers,
+            body: Box::new(io::Cursor::new(response.body)),
+        })
     }
 }
 
@@ -390,6 +448,30 @@ impl StreamTransport {
             .map_err(|error| classify_io(&request.url, error))?;
         read_response(&mut stream, first_line_only, &request.url)
     }
+
+    fn execute_stream_inner(
+        &self,
+        request: &HttpRequest,
+        timeout: Duration,
+    ) -> Result<StreamingHttpResponse, HttpError> {
+        let mut stream = std::io::BufReader::new(self.open_stream(request, timeout)?);
+        {
+            let inner = stream.get_mut();
+            write_request(inner, request).map_err(|error| classify_io(&request.url, error))?;
+            inner
+                .flush()
+                .map_err(|error| classify_io(&request.url, error))?;
+        }
+        // Read only the head here: a non-2xx upstream error can still be
+        // mirrored as a JSON error response instead of a started stream.
+        let (status, headers) = read_response_head(&mut stream, &request.url)?;
+        let body = streaming_body(stream, &headers);
+        Ok(StreamingHttpResponse {
+            status,
+            headers,
+            body,
+        })
+    }
 }
 
 trait ReadWrite: Read + Write + Send {}
@@ -406,6 +488,14 @@ impl HttpTransport for StreamTransport {
         timeout: Duration,
     ) -> Result<HttpResponse, HttpError> {
         self.execute_inner(request, timeout, true)
+    }
+
+    fn execute_stream(
+        &self,
+        request: &HttpRequest,
+        timeout: Duration,
+    ) -> Result<StreamingHttpResponse, HttpError> {
+        self.execute_stream_inner(request, timeout)
     }
 }
 
@@ -515,6 +605,40 @@ fn read_response<R: std::io::BufRead>(
     first_line_only: bool,
     url: &str,
 ) -> Result<HttpResponse, HttpError> {
+    let (status, headers) = read_response_head(reader, url)?;
+    let header = |name: &str| {
+        headers
+            .iter()
+            .find(|(key, _)| key.eq_ignore_ascii_case(name))
+            .map(|(_, value)| value.as_str())
+    };
+    let chunked = header("Transfer-Encoding")
+        .is_some_and(|value| value.to_ascii_lowercase().contains("chunked"));
+    let body = if chunked {
+        read_chunked(reader, first_line_only)?
+    } else if first_line_only {
+        read_line(reader, MAX_HEADER_BYTES)?
+    } else if let Some(length) = header("Content-Length").and_then(|value| value.parse().ok()) {
+        read_exact_from(reader, length)?
+    } else {
+        let mut body = Vec::new();
+        reader
+            .read_to_end(&mut body)
+            .map_err(|error| classify_io("", error))?;
+        body
+    };
+    Ok(HttpResponse {
+        status,
+        headers,
+        body,
+    })
+}
+
+/// Read and parse only the status line and headers.
+fn read_response_head<R: std::io::BufRead>(
+    reader: &mut R,
+    url: &str,
+) -> Result<(u16, Vec<(String, String)>), HttpError> {
     let status_line = read_status_line(reader, url)?;
     let status_text = String::from_utf8_lossy(&status_line).trim_end().to_string();
     let mut parts = status_text.splitn(3, ' ');
@@ -547,32 +671,115 @@ fn read_response<R: std::io::BufRead>(
             headers.push((name.trim().to_string(), value.trim().to_string()));
         }
     }
+    Ok((status, headers))
+}
+
+/// Wrap a buffered response reader in the body framing declared by `headers`.
+fn streaming_body(
+    reader: std::io::BufReader<Box<dyn ReadWrite>>,
+    headers: &[(String, String)],
+) -> Box<dyn Read + Send> {
     let header = |name: &str| {
         headers
             .iter()
             .find(|(key, _)| key.eq_ignore_ascii_case(name))
             .map(|(_, value)| value.as_str())
     };
-    let chunked = header("Transfer-Encoding")
-        .is_some_and(|value| value.to_ascii_lowercase().contains("chunked"));
-    let body = if chunked {
-        read_chunked(reader, first_line_only)?
-    } else if first_line_only {
-        read_line(reader, MAX_HEADER_BYTES)?
-    } else if let Some(length) = header("Content-Length").and_then(|value| value.parse().ok()) {
-        read_exact_from(reader, length)?
+    if header("Transfer-Encoding")
+        .is_some_and(|value| value.to_ascii_lowercase().contains("chunked"))
+    {
+        Box::new(ChunkedBody::new(reader))
+    } else if let Some(length) =
+        header("Content-Length").and_then(|value| value.parse::<u64>().ok())
+    {
+        Box::new(reader.take(length))
     } else {
-        let mut body = Vec::new();
-        reader
-            .read_to_end(&mut body)
-            .map_err(|error| classify_io("", error))?;
-        body
-    };
-    Ok(HttpResponse {
-        status,
-        headers,
-        body,
-    })
+        Box::new(reader)
+    }
+}
+
+/// Incremental decoder for `Transfer-Encoding: chunked` response bodies.
+///
+/// Reads return as soon as one upstream chunk is available, which is what lets
+/// the SSE relay flush per event.
+struct ChunkedBody<R: std::io::BufRead> {
+    reader: R,
+    remaining: usize,
+    finished: bool,
+}
+
+impl<R: std::io::BufRead> ChunkedBody<R> {
+    fn new(reader: R) -> Self {
+        Self {
+            reader,
+            remaining: 0,
+            finished: false,
+        }
+    }
+
+    /// Read the next chunk-size line (consuming the trailer on the last chunk).
+    fn next_chunk_size(&mut self) -> io::Result<bool> {
+        loop {
+            let mut line = String::new();
+            let read = self.reader.read_line(&mut line)?;
+            if read == 0 {
+                return Err(io::Error::new(
+                    io::ErrorKind::UnexpectedEof,
+                    "chunked body ended before a chunk size",
+                ));
+            }
+            let text = line.trim_end_matches(['\r', '\n']);
+            let size_text = text.split(';').next().unwrap_or("").trim();
+            if size_text.is_empty() {
+                continue;
+            }
+            let size = usize::from_str_radix(size_text, 16).map_err(|_| {
+                io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    format!("invalid chunk size: {size_text}"),
+                )
+            })?;
+            if size == 0 {
+                // Trailer section ends with an empty line.
+                loop {
+                    let mut trailer = String::new();
+                    let read = self.reader.read_line(&mut trailer)?;
+                    if read == 0 || trailer.trim_end_matches(['\r', '\n']).is_empty() {
+                        break;
+                    }
+                }
+                self.finished = true;
+                return Ok(false);
+            }
+            self.remaining = size;
+            return Ok(true);
+        }
+    }
+}
+
+impl<R: std::io::BufRead> Read for ChunkedBody<R> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        if self.finished || buf.is_empty() {
+            return Ok(0);
+        }
+        if self.remaining == 0 && !self.next_chunk_size()? {
+            return Ok(0);
+        }
+        let limit = self.remaining.min(buf.len());
+        let read = self.reader.read(&mut buf[..limit])?;
+        if read == 0 {
+            return Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
+                "chunked body truncated",
+            ));
+        }
+        self.remaining -= read;
+        if self.remaining == 0 {
+            let mut crlf = [0u8; 2];
+            self.reader.read_exact(&mut crlf)?;
+        }
+        Ok(read)
+    }
 }
 
 /// Extract the `error` field from a JSON or MessagePack error body.
@@ -935,5 +1142,82 @@ impl SafeHttpsClient<StreamTransport> {
             None => StreamTransport::plain(),
         };
         Self::with_transport(address, protocol, tls, mode, timeout, Vec::new(), transport)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{BufReader, Read, Write};
+    use std::net::TcpListener;
+    use std::time::Instant;
+
+    #[test]
+    fn chunked_body_decodes_each_chunk() {
+        let raw = b"5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n";
+        let mut body = ChunkedBody::new(BufReader::new(&raw[..]));
+        let mut text = String::new();
+        body.read_to_string(&mut text)
+            .expect("decodes chunked body");
+        assert_eq!(text, "hello world");
+    }
+
+    #[test]
+    fn execute_stream_exposes_chunks_before_the_body_ends() {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind");
+        let address = listener.local_addr().expect("addr");
+        std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().expect("accept");
+            let mut head = [0u8; 4096];
+            let _ = stream.read(&mut head).expect("request");
+            stream
+                .write_all(
+                    b"HTTP/1.1 200 OK\r\ncontent-type: text/event-stream\r\n\
+                      transfer-encoding: chunked\r\n\r\n",
+                )
+                .expect("head");
+            for fragment in ["data: one\n\n", "data: two\n\n", "data: [DONE]\n\n"] {
+                let body = format!("{:x}\r\n{fragment}\r\n", fragment.len());
+                stream.write_all(body.as_bytes()).expect("chunk");
+                stream.flush().expect("flush");
+                std::thread::sleep(Duration::from_millis(200));
+            }
+            stream.write_all(b"0\r\n\r\n").expect("last chunk");
+            stream.flush().expect("flush");
+        });
+
+        let request = HttpRequest {
+            method: "POST".to_string(),
+            url: format!("http://{address}/v1/chat/completions"),
+            target: "/v1/chat/completions".to_string(),
+            host_header: address.to_string(),
+            host: "127.0.0.1".to_string(),
+            port: address.port(),
+            secure: false,
+            headers: Vec::new(),
+            body: b"{}".to_vec(),
+        };
+        let started = Instant::now();
+        let mut response = StreamTransport::plain()
+            .execute_stream(&request, Duration::from_secs(10))
+            .expect("stream");
+        assert_eq!(response.status, 200);
+        assert_eq!(response.header("content-type"), Some("text/event-stream"));
+        let mut first = [0u8; 11];
+        response.body.read_exact(&mut first).expect("first chunk");
+        let first_elapsed = started.elapsed();
+        assert_eq!(&first, b"data: one\n\n");
+        assert!(
+            first_elapsed < Duration::from_millis(400),
+            "the first chunk waited for the whole body: {first_elapsed:?}"
+        );
+        let mut rest = Vec::new();
+        response.body.read_to_end(&mut rest).expect("rest");
+        let mut all = first.to_vec();
+        all.extend_from_slice(&rest);
+        assert_eq!(
+            String::from_utf8(all).expect("utf8"),
+            "data: one\n\ndata: two\n\ndata: [DONE]\n\n"
+        );
     }
 }

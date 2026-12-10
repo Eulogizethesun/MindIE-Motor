@@ -19,8 +19,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use motor_coordinator_api::http::Request;
-use motor_coordinator_api::infer::engine::{EngineResponse, EngineTransport, EngineTransportError};
+use motor_coordinator_api::http::{Request, ServerResponse};
+use motor_coordinator_api::infer::engine::{
+    EngineResponse, EngineStream, EngineTransport, EngineTransportError,
+};
 use motor_coordinator_api::infer::{
     InferenceService, InferenceSettings, SchedulerView, StaticScheduler,
 };
@@ -111,11 +113,14 @@ fn instance(
     }
 }
 
-fn service(
+fn service<E>(
     instances: Vec<Instance>,
-    engine: Arc<FakeEngine>,
+    engine: Arc<E>,
     metaserver: Option<&str>,
-) -> InferenceService {
+) -> InferenceService
+where
+    E: EngineTransport + 'static,
+{
     let mut model = Map::new();
     model.insert("id".to_string(), json!("motor-p18-fake"));
     model.insert("object".to_string(), json!("model"));
@@ -681,4 +686,143 @@ fn agent_status_structural_errors_are_400() {
         response_json(&missing_query)["detail"],
         "session_id query parameter is required"
     );
+}
+
+/// Engine double whose streaming leg returns a canned SSE body.
+struct StreamingEngine {
+    status: u16,
+    body: Vec<u8>,
+    seen: Mutex<Vec<Value>>,
+}
+
+impl StreamingEngine {
+    fn new(status: u16, body: &[u8]) -> Self {
+        Self {
+            status,
+            body: body.to_vec(),
+            seen: Mutex::new(Vec::new()),
+        }
+    }
+}
+
+impl EngineTransport for StreamingEngine {
+    fn post(
+        &self,
+        _address: &str,
+        _api: &str,
+        _body: Vec<u8>,
+        _timeout: Duration,
+    ) -> Result<EngineResponse, EngineTransportError> {
+        Ok(EngineResponse {
+            status: self.status,
+            headers: vec![("content-type".to_string(), "application/json".to_string())],
+            body: self.body.clone(),
+        })
+    }
+
+    fn post_stream(
+        &self,
+        _address: &str,
+        _api: &str,
+        body: Vec<u8>,
+        _timeout: Duration,
+    ) -> Result<EngineStream, EngineTransportError> {
+        self.seen
+            .lock()
+            .expect("seen")
+            .push(serde_json::from_slice(&body).expect("engine body is JSON"));
+        Ok(EngineStream {
+            status: self.status,
+            headers: vec![(
+                "content-type".to_string(),
+                if (200..300).contains(&self.status) {
+                    "text/event-stream".to_string()
+                } else {
+                    "application/json".to_string()
+                },
+            )],
+            body: Box::new(std::io::Cursor::new(self.body.clone())),
+        })
+    }
+}
+
+#[test]
+fn streaming_request_relays_sse_and_keeps_stream_true_upstream() {
+    let sse = b"data: one\n\ndata: two\n\ndata: [DONE]\n\n";
+    let engine = Arc::new(StreamingEngine::new(200, sse));
+    let service = service(
+        vec![instance(1, "union", "vllm", &[], "19031")],
+        Arc::clone(&engine),
+        None,
+    );
+    let mut body = chat_body();
+    body["stream"] = json!(true);
+
+    match service.handle_server(&request("POST", "/v1/chat/completions", Some(&body))) {
+        ServerResponse::Streaming(stream) => {
+            assert_eq!(stream.status, 200);
+            assert_eq!(stream.content_type, "text/event-stream");
+            let head = String::from_utf8(stream.to_head()).expect("head utf8");
+            assert!(!head.contains("content-length"), "{head}");
+            let mut written = Vec::new();
+            stream.write_to(&mut written).expect("relay body");
+            assert!(written.ends_with(sse), "body was relayed verbatim");
+        }
+        ServerResponse::Fixed(response) => {
+            panic!("expected a streaming response, got {}", response.status)
+        }
+    }
+
+    let seen = engine.seen.lock().expect("seen");
+    assert_eq!(seen.len(), 1);
+    assert_eq!(seen[0]["stream"], json!(true));
+    assert!(seen[0]["messages"].is_array());
+}
+
+#[test]
+fn streaming_upstream_error_before_first_chunk_stays_json() {
+    let engine = Arc::new(StreamingEngine::new(500, br#"{"error":"engine exploded"}"#));
+    let service = service(
+        vec![instance(1, "union", "vllm", &[], "19032")],
+        Arc::clone(&engine),
+        None,
+    );
+    let mut body = chat_body();
+    body["stream"] = json!(true);
+
+    match service.handle_server(&request("POST", "/v1/chat/completions", Some(&body))) {
+        ServerResponse::Fixed(response) => {
+            assert_eq!(response.status, 500);
+            assert_eq!(response.content_type, "application/json");
+        }
+        ServerResponse::Streaming(_) => panic!("a pre-body upstream error must not start a stream"),
+    }
+}
+
+#[test]
+fn non_stream_request_keeps_the_json_path() {
+    let completion = json!({
+        "id": "cmpl-1",
+        "object": "text_completion",
+        "model": "motor-p18-fake",
+        "choices": [{"index": 0, "text": "OK", "stop_reason": "stop"}],
+        "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}
+    });
+    let engine = Arc::new(FakeEngine::new(200, completion));
+    let service = service(
+        vec![instance(1, "union", "vllm", &[], "19033")],
+        Arc::clone(&engine),
+        None,
+    );
+
+    match service.handle_server(&request("POST", "/v1/chat/completions", Some(&chat_body()))) {
+        ServerResponse::Fixed(response) => {
+            assert_eq!(response.status, 200);
+            assert_eq!(
+                response_json(&response)["choices"][0]["message"]["content"],
+                "OK"
+            );
+        }
+        ServerResponse::Streaming(_) => panic!("stream=false must stay on the JSON path"),
+    }
 }

@@ -30,10 +30,13 @@ use motor_config::coordinator::CoordinatorConfig;
 use motor_coordinator_api::http::Request;
 use motor_coordinator_api::services::{
     AlarmClearSink, ApiKeyGate, CollectorMetrics, InstanceStatusSource, ManagementService,
-    ManagementState, ObservabilityService, RefreshError, RefreshSink, RefreshSummary,
+    ObservabilityService,
 };
+#[cfg(not(unix))]
+use motor_coordinator_api::services::{ManagementState, RefreshError, RefreshSink, RefreshSummary};
 use motor_coordinator_api::RoleShmReader;
 use motor_coordinator_domain::probe::DaemonLivenessProvider;
+#[cfg(not(unix))]
 use motor_coordinator_domain::scheduling::InstanceReadiness;
 use motor_metrics::MetricsCollector;
 
@@ -127,7 +130,9 @@ fn load_config(path: Option<&PathBuf>) -> Result<CoordinatorConfig, String> {
 }
 
 /// Empty management state: the instance manager is wired in batch B.
+#[cfg(not(unix))]
 struct UnwiredState;
+#[cfg(not(unix))]
 impl ManagementState for UnwiredState {
     fn readiness(&self) -> InstanceReadiness {
         InstanceReadiness::None
@@ -142,7 +147,9 @@ impl ManagementState for UnwiredState {
     }
 }
 
+#[cfg(not(unix))]
 struct UnwiredRefresh;
+#[cfg(not(unix))]
 impl RefreshSink for UnwiredRefresh {
     fn apply_refresh(&self, _body: &serde_json::Value) -> Result<RefreshSummary, RefreshError> {
         Err(RefreshError::Unavailable(
@@ -399,31 +406,79 @@ fn main() -> ExitCode {
                 move |request| service.handle(request),
             )
         }
-        Role::Mgmt => {
-            let daemon: Box<dyn DaemonLivenessProvider + Send + Sync> =
-                Box::new(RoleShmReader::new(args.daemon_pid));
-            let service = ManagementService::new(
-                daemon,
-                UnwiredState,
-                UnwiredRefresh,
-                UnwiredAlarm,
-                api_key_gate(&config),
-            )
-            .with_master_standby(config.standby_config.enable_master_standby)
-            .with_allow_decode_only(
-                config
-                    .scheduler_config
-                    .enable_pd_separation_fallback_to_hybrid,
-            );
-            serve(
-                &host,
-                config.api_config.coordinator_api_mgmt_port,
-                move |request| service.handle(request),
-            )
-        }
+        Role::Mgmt => serve_mgmt(&config, args.daemon_pid),
         Role::Infer => serve_infer(&config),
         Role::Daemon => serve_daemon(&config, args.config.as_ref()),
     }
+}
+
+/// `--role mgmt`: the management HTTP plane plus the in-process scheduler
+/// control plane.
+///
+/// The controller pushes instances through `POST /instances/refresh`; that
+/// handler applies the refresh to the same instance manager the scheduler
+/// frontend serves from, so the inference workers pull a live view.
+#[cfg(unix)]
+fn serve_mgmt(config: &CoordinatorConfig, daemon_pid: Option<u32>) -> ExitCode {
+    use std::sync::Arc;
+
+    use motor_coordinator_api::process::{SchedulerProcess, SchedulerRefreshSink, SchedulerState};
+
+    let address = scheduler_address();
+    let scheduler = match SchedulerProcess::start(&address, config.circuit_config.clone()) {
+        Ok(process) => Arc::new(process),
+        Err(error) => {
+            eprintln!("motor-coordinator: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    println!("motor-coordinator: scheduler control plane on {address}");
+    let daemon: Box<dyn DaemonLivenessProvider + Send + Sync> =
+        Box::new(RoleShmReader::new(daemon_pid));
+    let service = ManagementService::new(
+        daemon,
+        SchedulerState::new(Arc::clone(&scheduler)),
+        SchedulerRefreshSink::new(Arc::clone(&scheduler)),
+        UnwiredAlarm,
+        api_key_gate(config),
+    )
+    .with_master_standby(config.standby_config.enable_master_standby)
+    .with_allow_decode_only(
+        config
+            .scheduler_config
+            .enable_pd_separation_fallback_to_hybrid,
+    );
+    serve(
+        &config.api_config.coordinator_api_host,
+        config.api_config.coordinator_api_mgmt_port,
+        move |request| service.handle(request),
+    )
+}
+
+/// Non-Unix builds have no blocking scheduler transport; the management plane
+/// keeps serving with the control plane reported unavailable.
+#[cfg(not(unix))]
+fn serve_mgmt(config: &CoordinatorConfig, daemon_pid: Option<u32>) -> ExitCode {
+    let daemon: Box<dyn DaemonLivenessProvider + Send + Sync> =
+        Box::new(RoleShmReader::new(daemon_pid));
+    let service = ManagementService::new(
+        daemon,
+        UnwiredState,
+        UnwiredRefresh,
+        UnwiredAlarm,
+        api_key_gate(config),
+    )
+    .with_master_standby(config.standby_config.enable_master_standby)
+    .with_allow_decode_only(
+        config
+            .scheduler_config
+            .enable_pd_separation_fallback_to_hybrid,
+    );
+    serve(
+        &config.api_config.coordinator_api_host,
+        config.api_config.coordinator_api_mgmt_port,
+        move |request| service.handle(request),
+    )
 }
 
 /// `--role daemon`: the p18 batch B takeover.
@@ -550,7 +605,7 @@ fn serve_infer(config: &CoordinatorConfig) -> ExitCode {
     // accepts concurrently (the Python worker serves on an event loop).
     let code = match motor_coordinator_api::http::serve_parallel(
         listener,
-        move |request| service.handle(request),
+        move |request| service.handle_server(request),
         MAX_INFLIGHT_INFERENCE_REQUESTS,
     ) {
         Ok(()) => ExitCode::SUCCESS,

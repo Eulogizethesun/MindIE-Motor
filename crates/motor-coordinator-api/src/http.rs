@@ -280,25 +280,118 @@ impl Response {
     }
 }
 
+/// Body producer for a [`StreamingResponse`].
+pub type StreamingBody = Box<dyn FnOnce(&mut dyn Write) -> std::io::Result<()> + Send>;
+
+/// A response whose body is produced incrementally after the head is sent.
+///
+/// The connection model is `Connection: close`: the head carries no
+/// `Content-Length`, so the body is delimited by the close. The producer is
+/// responsible for flushing after every chunk it forwards.
+pub struct StreamingResponse {
+    /// Status code.
+    pub status: u16,
+    /// Response content type (normally `text/event-stream`).
+    pub content_type: String,
+    /// Extra response headers.
+    pub headers: Vec<(String, String)>,
+    /// Body producer invoked once after the head is written.
+    pub body: StreamingBody,
+}
+
+impl StreamingResponse {
+    /// Streaming response with a fixed content type.
+    #[must_use]
+    pub fn new(status: u16, content_type: &str, body: StreamingBody) -> Self {
+        Self {
+            status,
+            content_type: content_type.to_string(),
+            headers: Vec::new(),
+            body,
+        }
+    }
+
+    /// Add a response header.
+    #[must_use]
+    pub fn with_header(mut self, name: &str, value: impl Into<String>) -> Self {
+        self.headers.push((name.to_string(), value.into()));
+        self
+    }
+
+    /// Status line + headers (no `content-length`).
+    #[must_use]
+    pub fn to_head(&self) -> Vec<u8> {
+        let mut head = format!(
+            "HTTP/1.1 {} {}\r\ncontent-type: {}\r\nconnection: close\r\n",
+            self.status,
+            reason_phrase(self.status),
+            self.content_type
+        );
+        for (name, value) in &self.headers {
+            head.push_str(name);
+            head.push_str(": ");
+            head.push_str(value);
+            head.push_str("\r\n");
+        }
+        head.push_str("\r\n");
+        head.into_bytes()
+    }
+
+    /// Write the head, then run the body producer with the connection open.
+    ///
+    /// # Errors
+    /// Returns the write failure from the head or the body producer.
+    pub fn write_to(self, stream: &mut dyn Write) -> std::io::Result<()> {
+        stream.write_all(&self.to_head())?;
+        stream.flush()?;
+        (self.body)(stream)
+    }
+}
+
+/// Handler result: a fixed response or a streaming one.
+pub enum ServerResponse {
+    /// Buffered response with a known length.
+    Fixed(Response),
+    /// Incrementally written response.
+    Streaming(StreamingResponse),
+}
+
+impl From<Response> for ServerResponse {
+    fn from(response: Response) -> Self {
+        Self::Fixed(response)
+    }
+}
+
 /// Serve one accepted connection: parse, dispatch, write, close.
-pub fn serve_connection<F>(stream: &mut TcpStream, handler: &F) -> std::io::Result<()>
+pub fn serve_connection<F, R>(stream: &mut TcpStream, handler: &F) -> std::io::Result<()>
 where
-    F: Fn(&Request) -> Response,
+    F: Fn(&Request) -> R,
+    R: Into<ServerResponse>,
 {
     let mut reader = BufReader::new(stream.try_clone()?);
     let response = match read_request(&mut reader) {
         Ok(Some(request)) => handler(&request),
         Ok(None) => return Ok(()),
-        Err(error) => Response::detail(400, error),
+        Err(error) => return write_server_response(Response::detail(400, error).into(), stream),
     };
-    stream.write_all(&response.to_bytes())?;
-    stream.flush()
+    write_server_response(response.into(), stream)
+}
+
+fn write_server_response(response: ServerResponse, stream: &mut TcpStream) -> std::io::Result<()> {
+    match response {
+        ServerResponse::Fixed(response) => {
+            stream.write_all(&response.to_bytes())?;
+            stream.flush()
+        }
+        ServerResponse::Streaming(response) => response.write_to(stream),
+    }
 }
 
 /// Blocking accept loop. `handler` is invoked for each request.
-pub fn serve<F>(listener: TcpListener, handler: F) -> std::io::Result<()>
+pub fn serve<F, R>(listener: TcpListener, handler: F) -> std::io::Result<()>
 where
-    F: Fn(&Request) -> Response,
+    F: Fn(&Request) -> R,
+    R: Into<ServerResponse>,
 {
     for stream in listener.incoming() {
         match stream {
@@ -323,13 +416,14 @@ where
 /// # Errors
 ///
 /// Returns the accept error, mirroring [`serve`].
-pub fn serve_parallel<F>(
+pub fn serve_parallel<F, R>(
     listener: TcpListener,
     handler: F,
     max_connections: usize,
 ) -> std::io::Result<()>
 where
-    F: Fn(&Request) -> Response + Send + Sync + 'static,
+    F: Fn(&Request) -> R + Send + Sync + 'static,
+    R: Into<ServerResponse>,
 {
     let handler = std::sync::Arc::new(handler);
     let active = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
@@ -394,6 +488,38 @@ mod tests {
         assert!(text.contains("content-type: application/json\r\n"));
         assert!(text.contains("connection: close\r\n"));
         assert!(text.ends_with("{\"detail\":\"not ready\"}"));
+    }
+
+    #[test]
+    fn streaming_response_head_has_no_content_length_and_body_is_written() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        use std::sync::Arc;
+
+        let produced = Arc::new(AtomicBool::new(false));
+        let flag = Arc::clone(&produced);
+        let response = StreamingResponse::new(
+            200,
+            "text/event-stream",
+            Box::new(move |writer| {
+                writer.write_all(b"data: [DONE]\n\n")?;
+                writer.flush()?;
+                flag.store(true, Ordering::SeqCst);
+                Ok(())
+            }),
+        );
+        let head = String::from_utf8(response.to_head()).expect("head utf8");
+        assert!(head.starts_with("HTTP/1.1 200 OK\r\n"));
+        assert!(head.contains("content-type: text/event-stream\r\n"));
+        assert!(head.contains("connection: close\r\n"));
+        assert!(!head.contains("content-length"));
+
+        let mut written = Vec::new();
+        response
+            .write_to(&mut written)
+            .expect("streaming response writes");
+        assert!(produced.load(Ordering::SeqCst));
+        let text = String::from_utf8(written).expect("utf8");
+        assert!(text.ends_with("\r\n\r\ndata: [DONE]\n\n"));
     }
 
     #[test]
