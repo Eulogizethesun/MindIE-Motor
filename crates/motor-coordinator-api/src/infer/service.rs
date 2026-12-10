@@ -36,7 +36,9 @@ use motor_router::adapters::completion_to_chat::{
     adapt_completion_nonstream_to_chat, is_completion_like_body,
 };
 use motor_router::adapters::pd_protocol::{Adapter, EngineEndpointMetadata, LegContext};
-use motor_router::adapters::stream::strip_nonstream_response_body_for_client;
+use motor_router::adapters::stream::{
+    strip_nonstream_response_body_for_client, strip_stream_chunk_bytes_for_client,
+};
 use motor_router::dispatch::{select_router_class, RouterClass, Topology};
 use motor_router::json::OrderedValue;
 use motor_router::strategies::unified_pd::{ensure_trigger_metaserver, trigger_metaserver_url};
@@ -51,7 +53,7 @@ use crate::api_surface::{INFERENCE_AGENT_STATUS_ROUTES, INFERENCE_ROUTES};
 use crate::http::{Request, Response, ServerResponse, StreamingResponse};
 use crate::infer::engine::{EngineResponse, EngineStream, EngineTransport, EngineTransportError};
 use crate::infer::metaserver::{TriggerRegistry, TriggerRequest};
-use crate::infer::topology::{endpoint_address, first_endpoint, SchedulerView};
+use crate::infer::topology::{endpoint_address, pick_endpoint, SchedulerView};
 use crate::infer::validation::{
     client_expects_token_ids, validate_anthropic_request, validate_openai_request,
     validate_responses_request,
@@ -448,7 +450,7 @@ impl InferenceService {
         let Some(instance) = view.pick_instance(role) else {
             return Response::detail(503, "No available instance for hybrid scheduling");
         };
-        let Some(endpoint) = first_endpoint(instance) else {
+        let Some(endpoint) = pick_endpoint(instance) else {
             return Response::detail(
                 503,
                 format!("No instance available for role {}", role.as_str()),
@@ -583,7 +585,7 @@ impl InferenceService {
             Ok(url) => url,
             Err(detail) => return Response::detail(503, detail),
         };
-        let Some(endpoint) = first_endpoint(instance) else {
+        let Some(endpoint) = pick_endpoint(instance) else {
             return Response::detail(503, "No available endpoint for the decode instance");
         };
         let context = LegContext {
@@ -666,7 +668,7 @@ impl InferenceService {
         let Some(instance) = view.pick_instance(role) else {
             return Response::detail(503, "No available instance for hybrid scheduling").into();
         };
-        let Some(endpoint) = first_endpoint(instance) else {
+        let Some(endpoint) = pick_endpoint(instance) else {
             return Response::detail(
                 503,
                 format!("No instance available for role {}", role.as_str()),
@@ -702,11 +704,15 @@ impl InferenceService {
             })
             .into();
         }
+        let keep_token_ids = client_expects_token_ids(body);
         let EngineStream { body, .. } = stream;
         ServerResponse::Streaming(StreamingResponse::new(
             200,
             "text/event-stream",
-            Box::new(move |writer: &mut dyn Write| relay_engine_body(body, writer)),
+            Box::new(move |writer: &mut dyn Write| {
+                let reader = SseTransformReader::new(body, keep_token_ids);
+                relay_engine_body(Box::new(reader), writer)
+            }),
         ))
     }
 
@@ -969,6 +975,96 @@ fn rendered_response(rendered: RenderedResponse) -> Response {
 /// matrix (error payloads are small; this only guards a misbehaving engine).
 const MAX_UPSTREAM_ERROR_BODY: u64 = 1024 * 1024;
 
+/// SSE reader that applies the reference's per-frame client transforms.
+///
+/// The Python inference worker parses every `data:` frame, strips the
+/// token-id fields and re-encodes it before it reaches the client
+/// (`strip_stream_chunk_bytes_for_client`). Relaying raw bytes skips that work
+/// and also leaks `token_ids`/`prompt_token_ids` to clients that did not ask
+/// for them, so the streaming leg goes through the same transform here.
+struct SseTransformReader {
+    inner: Box<dyn Read + Send>,
+    pending: Vec<u8>,
+    output: Vec<u8>,
+    output_pos: usize,
+    client_return_token_ids: bool,
+    eof: bool,
+}
+
+impl SseTransformReader {
+    fn new(inner: Box<dyn Read + Send>, client_return_token_ids: bool) -> Self {
+        Self {
+            inner,
+            pending: Vec::new(),
+            output: Vec::new(),
+            output_pos: 0,
+            client_return_token_ids,
+            eof: false,
+        }
+    }
+
+    /// Byte offset just past the first SSE frame delimiter (`\n\n` or
+    /// `\r\n\r\n`), if the buffer already holds a complete frame.
+    fn frame_end(buffer: &[u8]) -> Option<usize> {
+        let lf = buffer
+            .windows(2)
+            .position(|pair| pair == b"\n\n")
+            .map(|p| p + 2);
+        let crlf = buffer
+            .windows(4)
+            .position(|pair| pair == b"\r\n\r\n")
+            .map(|p| p + 4);
+        match (lf, crlf) {
+            (Some(left), Some(right)) => Some(left.min(right)),
+            (Some(end), None) | (None, Some(end)) => Some(end),
+            (None, None) => None,
+        }
+    }
+
+    fn transform_frame(&mut self, frame: &[u8]) {
+        let transformed = strip_stream_chunk_bytes_for_client(frame, self.client_return_token_ids);
+        self.output.extend_from_slice(&transformed);
+    }
+}
+
+impl Read for SseTransformReader {
+    fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+        loop {
+            if self.output_pos < self.output.len() {
+                let available = self.output.len() - self.output_pos;
+                let count = available.min(buffer.len());
+                buffer[..count]
+                    .copy_from_slice(&self.output[self.output_pos..self.output_pos + count]);
+                self.output_pos += count;
+                if self.output_pos == self.output.len() {
+                    self.output.clear();
+                    self.output_pos = 0;
+                }
+                return Ok(count);
+            }
+            if self.eof {
+                return Ok(0);
+            }
+            if let Some(end) = Self::frame_end(&self.pending) {
+                let frame: Vec<u8> = self.pending.drain(..end).collect();
+                self.transform_frame(&frame);
+                continue;
+            }
+            let mut chunk = [0u8; 8192];
+            let read = self.inner.read(&mut chunk)?;
+            if read == 0 {
+                self.eof = true;
+                if !self.pending.is_empty() {
+                    let frame = std::mem::take(&mut self.pending);
+                    self.transform_frame(&frame);
+                }
+                continue;
+            }
+            self.pending.extend_from_slice(&chunk[..read]);
+        }
+    }
+}
+
 /// Forward each upstream read to the downstream writer and flush it at once.
 ///
 /// A failed write means the client is gone: returning drops the upstream body
@@ -1035,5 +1131,87 @@ impl StaticScheduler {
 impl SchedulingPort for StaticScheduler {
     fn view(&self) -> SchedulerView {
         self.view.clone()
+    }
+}
+
+#[cfg(test)]
+mod sse_transform_tests {
+    use super::*;
+
+    /// Reader that hands out its bytes in fixed-size pieces, so frame
+    /// boundaries fall across reads.
+    struct Chunked {
+        data: Vec<u8>,
+        position: usize,
+        step: usize,
+    }
+
+    impl Chunked {
+        fn new(data: &[u8], step: usize) -> Self {
+            Self {
+                data: data.to_vec(),
+                position: 0,
+                step,
+            }
+        }
+    }
+
+    impl Read for Chunked {
+        fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+            let remaining = self.data.len() - self.position;
+            let count = remaining.min(self.step).min(buffer.len());
+            buffer[..count].copy_from_slice(&self.data[self.position..self.position + count]);
+            self.position += count;
+            Ok(count)
+        }
+    }
+
+    fn collect(reader: &mut impl Read) -> Vec<u8> {
+        let mut out = Vec::new();
+        reader.read_to_end(&mut out).expect("read");
+        out
+    }
+
+    fn data_lines(raw: &[u8]) -> Vec<String> {
+        String::from_utf8_lossy(raw)
+            .lines()
+            .filter(|line| line.starts_with("data:"))
+            .map(|line| line["data:".len()..].trim().to_string())
+            .collect()
+    }
+
+    const FRAME: &str =
+        "data: {\"choices\":[{\"index\":0,\"token_ids\":[7,8],\"delta\":{\"content\":\"a\"}}]}\n\n";
+
+    #[test]
+    fn strips_token_ids_from_frames_split_across_reads() {
+        let mut input = String::from(FRAME);
+        input.push_str("data: [DONE]\n\n");
+        let mut reader =
+            SseTransformReader::new(Box::new(Chunked::new(input.as_bytes(), 5)), false);
+        let lines = data_lines(&collect(&mut reader));
+        assert_eq!(lines.len(), 2);
+        let chunk: Value = serde_json::from_str(&lines[0]).expect("json frame");
+        assert!(chunk["choices"][0].get("token_ids").is_none());
+        assert_eq!(chunk["choices"][0]["delta"]["content"], "a");
+        assert_eq!(lines[1], "[DONE]");
+    }
+
+    #[test]
+    fn keeps_token_ids_when_the_client_asked_for_them() {
+        let mut reader = SseTransformReader::new(Box::new(Chunked::new(FRAME.as_bytes(), 7)), true);
+        let lines = data_lines(&collect(&mut reader));
+        let chunk: Value = serde_json::from_str(&lines[0]).expect("json frame");
+        assert_eq!(chunk["choices"][0]["token_ids"][1], 8);
+    }
+
+    #[test]
+    fn transforms_a_trailing_frame_without_a_delimiter() {
+        let input = "data: {\"choices\":[{\"index\":0,\"token_ids\":[1],\"delta\":{}}]}";
+        let mut reader =
+            SseTransformReader::new(Box::new(Chunked::new(input.as_bytes(), 4)), false);
+        let lines = data_lines(&collect(&mut reader));
+        let chunk: Value = serde_json::from_str(&lines[0]).expect("json frame");
+        assert!(chunk["choices"][0].get("token_ids").is_none());
     }
 }

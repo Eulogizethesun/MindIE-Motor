@@ -460,8 +460,9 @@ fn run() -> Result<i32, String> {
         HEARTBEAT_TIMEOUT,
     ));
     // Static single-container mode starts the engine from the configuration on
-    // boot (no Controller `start_cmd`); the controller only scales out.
-    let engine = build_static_engine(&config)?;
+    // boot (no Controller `start_cmd`); every other deployment keeps the engine
+    // service idle until the Controller sends the start command.
+    let engine = build_engine(&config)?;
     let ports = Arc::new(Mutex::new(RuntimePorts {
         config: config.clone(),
         register: RegisterState::new(),
@@ -658,12 +659,14 @@ fn static_endpoints(config: &NodeManagerConfig) -> Result<Vec<Endpoint>, String>
     Ok(endpoints)
 }
 
-/// Build the native engine service for static single-container boot.
+/// Build the native engine service for this node manager.
 ///
-/// Returns `None` outside the static single-container deployment (the
-/// Controller `start_cmd` remains the launch trigger there).
-fn build_static_engine(config: &NodeManagerConfig) -> Result<Option<EngineRuntime>, String> {
-    if !config.single_container_config.single_container_flag {
+/// The service exists for every deployment shape. It only starts at boot in
+/// static single-container mode; in `multi_deployment` / CRD mode the
+/// Controller `start_cmd` is the launch trigger and supplies the endpoints, so
+/// the runtime is created empty and stays idle until then.
+fn build_engine(config: &NodeManagerConfig) -> Result<Option<EngineRuntime>, String> {
+    if config.basic_config.engine_type.is_none() {
         return Ok(None);
     }
     let service_config =
@@ -671,7 +674,11 @@ fn build_static_engine(config: &NodeManagerConfig) -> Result<Option<EngineRuntim
     let service =
         NativeEngineService::with_spawner(service_config, StdProcessSpawner, ENGINE_STOP_GRACE)
             .map_err(|error| error.to_string())?;
-    let endpoints = static_endpoints(config)?;
+    let endpoints = if config.single_container_config.single_container_flag {
+        static_endpoints(config)?
+    } else {
+        Vec::new()
+    };
     let master_dp_ip = config
         .api_config
         .pod_ip
@@ -705,6 +712,10 @@ fn start_static_engine(ports: &Arc<Mutex<RuntimePorts>>) -> Result<(), String> {
         config,
         ..
     } = &mut *guard;
+    if !config.single_container_config.single_container_flag {
+        // Controller-driven deployments start the engine from `start_cmd`.
+        return Ok(());
+    }
     let Some(engine) = engine.as_mut() else {
         return Ok(());
     };
@@ -873,4 +884,48 @@ fn load_controller_config() -> Option<motor_config::controller::ControllerConfig
     let text = std::fs::read_to_string(path).ok()?;
     let raw: Value = serde_json::from_str(&text).ok()?;
     motor_config::controller::ControllerConfig::from_json_value(&raw).ok()
+}
+
+#[cfg(test)]
+mod engine_build_tests {
+    use super::*;
+
+    fn engine_config(single_container: bool) -> NodeManagerConfig {
+        let mut config = NodeManagerConfig::default();
+        config.basic_config.engine_type = Some("vllm".to_string());
+        config.basic_config.role = PDRole::Union;
+        config.config_path = Some("/tmp/motor-user-config.json".to_string());
+        config.endpoint_config.endpoint_num = 2;
+        config.endpoint_config.base_port = 10000;
+        config.single_container_config.single_container_flag = single_container;
+        config
+    }
+
+    #[test]
+    fn controller_driven_deployments_build_an_idle_engine() {
+        let config = engine_config(false);
+        let engine = build_engine(&config)
+            .expect("engine service construction must not fail")
+            .expect("multi_deployment keeps an engine service for start_cmd");
+        assert!(
+            engine.params.endpoints.is_empty(),
+            "controller-driven deployments must not seed boot endpoints"
+        );
+    }
+
+    #[test]
+    fn single_container_boot_seeds_the_static_endpoints() {
+        let config = engine_config(true);
+        let engine = build_engine(&config)
+            .expect("engine service construction must not fail")
+            .expect("single-container builds the static engine");
+        assert_eq!(engine.params.endpoints.len(), 2);
+    }
+
+    #[test]
+    fn a_node_manager_without_an_engine_type_has_no_service() {
+        let mut config = engine_config(false);
+        config.basic_config.engine_type = None;
+        assert!(build_engine(&config).expect("no service").is_none());
+    }
 }

@@ -19,10 +19,20 @@
 //! reference would see (p15 froze that selection).
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use motor_coordinator_domain::scheduling::role_from_str;
 use motor_router::dispatch::{InstanceView, Topology};
 use motor_types::{Endpoint, Instance, PDRole};
+
+/// Rotation cursor for ties in [`SchedulerView::pick_instance`].
+///
+/// The reference delegates the pick to the scheduler's load-balance policy,
+/// which breaks equal scores with a random draw. The snapshot-only view has no
+/// scheduler round-trip, so equal loads rotate instead: every process keeps one
+/// cursor and consecutive requests move to the next instance of the least
+/// loaded set.
+static PICK_CURSOR: AtomicU64 = AtomicU64::new(0);
 
 /// One locally cached scheduler snapshot.
 #[derive(Debug, Clone, Default)]
@@ -154,13 +164,34 @@ impl SchedulerView {
         None
     }
 
-    /// First unblocked instance of a role (ascending id), the deterministic
-    /// stand-in for the load-balanced `select_and_allocate` pick.
+    /// Least loaded unblocked instance of a role, rotating across ties.
+    ///
+    /// The reference delegates this pick to the scheduler's load-balance policy
+    /// (`select_and_allocate`), so dropping the round trip must not collapse the
+    /// choice to the lowest instance id: picking the first instance forever
+    /// sends every request to one engine even when the role has many healthy
+    /// instances. Instances are compared by [`Instance::gathered_workload`];
+    /// equal scores rotate through [`PICK_CURSOR`].
     #[must_use]
     pub fn pick_instance(&self, role: PDRole) -> Option<&Instance> {
-        self.role_instances(role)
+        let candidates: Vec<&Instance> = self
+            .role_instances(role)
             .into_iter()
-            .find(|instance| !self.blocked.contains(&instance.id))
+            .filter(|instance| !self.blocked.contains(&instance.id))
+            .collect();
+        if candidates.is_empty() {
+            return None;
+        }
+        let min_score = candidates
+            .iter()
+            .map(|instance| instance.gathered_workload.calculate_workload_score())
+            .fold(f64::INFINITY, f64::min);
+        let least: Vec<&Instance> = candidates
+            .into_iter()
+            .filter(|instance| instance.gathered_workload.calculate_workload_score() <= min_score)
+            .collect();
+        let cursor = PICK_CURSOR.fetch_add(1, Ordering::Relaxed) as usize;
+        Some(least[cursor % least.len()])
     }
 }
 
@@ -171,6 +202,51 @@ pub fn first_endpoint(instance: &Instance) -> Option<&Endpoint> {
         .endpoints
         .values()
         .find_map(|by_id| by_id.values().next())
+}
+
+/// xorshift64* state for [`pick_endpoint`].
+static ENDPOINT_STATE: AtomicU64 = AtomicU64::new(0x9E37_79B9_7F4A_7C15);
+
+/// Next pseudo-random draw (xorshift64*), matching the scheduler's tie-break
+/// generator family.
+fn next_endpoint_draw() -> u64 {
+    let mut state = ENDPOINT_STATE.load(Ordering::Relaxed);
+    loop {
+        let mut mixed = state;
+        mixed ^= mixed >> 12;
+        mixed ^= mixed << 25;
+        mixed ^= mixed >> 27;
+        match ENDPOINT_STATE.compare_exchange_weak(
+            state,
+            mixed,
+            Ordering::Relaxed,
+            Ordering::Relaxed,
+        ) {
+            Ok(_) => return mixed.wrapping_mul(0x2545_F491_4F6C_DD1D),
+            Err(current) => state = current,
+        }
+    }
+}
+
+/// Endpoint of the picked instance, spread across its endpoints.
+///
+/// A multi-pod instance (DP across pods) exposes one endpoint per pod. Always
+/// taking the first one pins every request of that instance to a single pod and
+/// leaves the remaining engines idle. The draw is random rather than a counter:
+/// the instance pick advances once per request too, so a counter would move in
+/// lockstep with it and still pin one pod per instance.
+#[must_use]
+pub fn pick_endpoint(instance: &Instance) -> Option<&Endpoint> {
+    let endpoints: Vec<&Endpoint> = instance
+        .endpoints
+        .values()
+        .flat_map(|by_id| by_id.values())
+        .collect();
+    if endpoints.is_empty() {
+        return None;
+    }
+    let index = (next_endpoint_draw() >> 33) as usize % endpoints.len();
+    Some(endpoints[index])
 }
 
 /// `host:port` for an endpoint's business listener.
@@ -252,5 +328,88 @@ mod tests {
             only_prefill.resolve_hybrid_role(&topology, true),
             Some(PDRole::Prefill)
         );
+    }
+
+    #[test]
+    fn pick_instance_rotates_across_equal_loads() {
+        let view = SchedulerView::new(vec![
+            instance(1, "union", "vllm", &[]),
+            instance(2, "union", "vllm", &[]),
+            instance(3, "union", "vllm", &[]),
+        ]);
+        let picks: Vec<i64> = (0..6)
+            .map(|_| {
+                view.pick_instance(PDRole::Union)
+                    .expect("three unblocked instances")
+                    .id
+            })
+            .collect();
+        let unique: BTreeSet<i64> = picks.iter().copied().collect();
+        assert_eq!(unique, [1, 2, 3].into_iter().collect());
+    }
+
+    #[test]
+    fn pick_instance_prefers_the_least_loaded_instance() {
+        let mut busy = instance(1, "union", "vllm", &[]);
+        busy.gathered_workload.active_tokens = 100.0;
+        let mut idle = instance(2, "union", "vllm", &[]);
+        idle.gathered_workload.active_tokens = 1.0;
+        let view = SchedulerView::new(vec![busy, idle]);
+        for _ in 0..4 {
+            assert_eq!(
+                view.pick_instance(PDRole::Union).map(|item| item.id),
+                Some(2)
+            );
+        }
+    }
+
+    #[test]
+    fn pick_endpoint_spreads_across_a_multi_pod_instance() {
+        let mut target = instance(1, "union", "vllm", &[]);
+        for (index, ip) in ["10.0.0.1", "10.0.0.2"].into_iter().enumerate() {
+            let endpoint = Endpoint {
+                id: index as i64,
+                ip: ip.to_string(),
+                business_port: "10000".to_string(),
+                bootstrap_port: None,
+                kv_events_port: None,
+                kv_replay_port: None,
+                status: Default::default(),
+                device_infos: Vec::new(),
+                hb_timestamp: 0.0,
+                workload: Workload::default(),
+                headless: false,
+                engine_rank: None,
+            };
+            target
+                .endpoints
+                .insert(ip.to_string(), BTreeMap::from([(index as i64, endpoint)]));
+        }
+        let picked: BTreeSet<String> = (0..64)
+            .map(|_| pick_endpoint(&target).expect("two endpoints").ip.clone())
+            .collect();
+        assert_eq!(
+            picked,
+            ["10.0.0.1".to_string(), "10.0.0.2".to_string()]
+                .into_iter()
+                .collect()
+        );
+    }
+
+    #[test]
+    fn pick_instance_skips_blocked_instances() {
+        let view = SchedulerView::with_blocked(
+            vec![
+                instance(1, "union", "vllm", &[]),
+                instance(2, "union", "vllm", &[]),
+            ],
+            [1].into_iter().collect(),
+        );
+        for _ in 0..3 {
+            assert_eq!(
+                view.pick_instance(PDRole::Union).map(|item| item.id),
+                Some(2)
+            );
+        }
     }
 }
