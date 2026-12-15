@@ -35,7 +35,9 @@ use motor_coordinator_domain::scheduling::{readiness_from_instances, InstanceRea
 use motor_router::adapters::completion_to_chat::{
     adapt_completion_nonstream_to_chat, is_completion_like_body,
 };
-use motor_router::adapters::pd_protocol::{Adapter, EngineEndpointMetadata, LegContext};
+use motor_router::adapters::pd_protocol::{
+    Adapter, EngineEndpointMetadata, EngineRequest, LegContext, PrefillMetadata,
+};
 use motor_router::adapters::stream::{
     strip_nonstream_response_body_for_client, strip_stream_chunk_bytes_for_client,
 };
@@ -46,7 +48,7 @@ use motor_router::upstream_error::{
     render_transport_error, render_upstream_error, RenderedResponse, TransportError, TransportKind,
     UpstreamHttpError,
 };
-use motor_types::PDRole;
+use motor_types::{Endpoint, PDRole};
 use serde_json::{Map, Value};
 
 use crate::api_surface::{INFERENCE_AGENT_STATUS_ROUTES, INFERENCE_ROUTES};
@@ -230,8 +232,13 @@ impl InferenceService {
                 RouterClass::PdHybrid => {
                     Some(self.dispatch_hybrid_streaming(&view, &topology, &request.path, &body))
                 }
-                // PD separation streaming is out of scope this round; the
-                // JSON path keeps its current behaviour.
+                // Handoff P/D streams from the decode leg. Trigger P/D still
+                // uses the JSON path (its decode leg owns the SSE relay).
+                RouterClass::UnifiedPd
+                    if self.trigger_cluster(&view) == TriggerCluster::Handoff =>
+                {
+                    Some(self.dispatch_handoff_streaming(&view, &request.path, &body))
+                }
                 RouterClass::UnifiedPd => None,
             },
             Err(_) => None,
@@ -495,11 +502,221 @@ impl InferenceService {
                 "Mixed vLLM handoff and layerwise/trigger P/D instances are not supported",
             ),
             TriggerCluster::Trigger => self.dispatch_trigger(view, req_id, api, body),
-            TriggerCluster::Handoff => Response::detail(
-                501,
-                "unified P/D handoff dispatch is not implemented by the Rust inference role yet",
-            ),
+            TriggerCluster::Handoff => self.dispatch_handoff(view, req_id, api, body),
         }
+    }
+
+    /// Native handoff P/D (`unified_pd.py` `_run_handoff_completion_batch`):
+    /// the prefill leg finishes with `max_tokens=1` and returns a KV handoff
+    /// ticket; the decode leg replays the original request with that ticket.
+    fn dispatch_handoff(
+        &self,
+        view: &SchedulerView,
+        req_id: &str,
+        api: &str,
+        body: &Value,
+    ) -> Response {
+        let prefill = match self.prefill_leg(view, req_id, api, body) {
+            Ok(prefill) => prefill,
+            Err(response) => return response,
+        };
+        let (address, request) = match self.decode_leg(&prefill, req_id, api) {
+            Ok(leg) => leg,
+            Err(response) => return response,
+        };
+        let response = match self.engine.post(
+            &address,
+            &request.api,
+            request.body.to_compact_string().into_bytes(),
+            self.settings.infer_timeout,
+        ) {
+            Ok(response) => response,
+            Err(error) => return transport_error_response(error),
+        };
+        if !(200..300).contains(&response.status) {
+            return upstream_error_response(response);
+        }
+        let mut parsed = match OrderedValue::from_slice(&response.body) {
+            Ok(value) => value,
+            Err(error) => return Response::detail(500, format!("invalid json response: {error}")),
+        };
+        for field in prefill.adapter.internal_response_fields() {
+            parsed.remove(field);
+        }
+        if api.contains("chat") && is_completion_like_body(&parsed) {
+            adapt_completion_nonstream_to_chat(&mut parsed, req_id);
+        }
+        strip_nonstream_response_body_for_client(&mut parsed, client_expects_token_ids(body));
+        json_response(200, &parsed)
+    }
+
+    /// Streaming handoff: the prefill leg stays synchronous (it only produces
+    /// the ticket); the decode leg is relayed as SSE.
+    fn dispatch_handoff_streaming(
+        &self,
+        view: &SchedulerView,
+        api: &str,
+        body: &Value,
+    ) -> ServerResponse {
+        let req_id = self.next_request_id();
+        let prefill = match self.prefill_leg(view, &req_id, api, body) {
+            Ok(prefill) => prefill,
+            Err(response) => return response.into(),
+        };
+        let (address, request) = match self.decode_leg(&prefill, &req_id, api) {
+            Ok(leg) => leg,
+            Err(response) => return response.into(),
+        };
+        let stream = match self.engine.post_stream(
+            &address,
+            &request.api,
+            request.body.to_compact_string().into_bytes(),
+            self.settings.infer_timeout,
+        ) {
+            Ok(stream) => stream,
+            Err(error) => return transport_error_response(error).into(),
+        };
+        if !(200..300).contains(&stream.status) {
+            let EngineStream {
+                status,
+                headers,
+                body,
+            } = stream;
+            let mut collected = Vec::new();
+            let _ = body
+                .take(MAX_UPSTREAM_ERROR_BODY)
+                .read_to_end(&mut collected);
+            return upstream_error_response(EngineResponse {
+                status,
+                headers,
+                body: collected,
+            })
+            .into();
+        }
+        let keep_token_ids = client_expects_token_ids(body);
+        let EngineStream { body, .. } = stream;
+        ServerResponse::Streaming(StreamingResponse::new(
+            200,
+            "text/event-stream",
+            Box::new(move |writer: &mut dyn Write| {
+                let reader = SseTransformReader::new(body, keep_token_ids);
+                relay_engine_body(Box::new(reader), writer)
+            }),
+        ))
+    }
+
+    /// Prefill leg: pick a prefill instance, force a one-token synchronous
+    /// generation and keep the ticket for the decode leg.
+    fn prefill_leg(
+        &self,
+        view: &SchedulerView,
+        req_id: &str,
+        api: &str,
+        body: &Value,
+    ) -> Result<HandoffPrefill, Response> {
+        let Some(instance) = view.pick_instance(PDRole::Prefill) else {
+            return Err(Response::detail(
+                503,
+                "No available instance for role prefill",
+            ));
+        };
+        let Some(adapter) = instance
+            .engine_type
+            .as_deref()
+            .map(str::trim)
+            .map(str::to_ascii_lowercase)
+            .and_then(|engine| Adapter::from_engine_type(&engine))
+        else {
+            return Err(Response::detail(
+                500,
+                format!(
+                    "Unsupported native engine type for P/D coordination: {:?}",
+                    instance.engine_type
+                ),
+            ));
+        };
+        let Some(endpoint) = pick_endpoint(instance) else {
+            return Err(Response::detail(
+                503,
+                "No available endpoint for the prefill instance",
+            ));
+        };
+        let ordered = OrderedValue::parse_str(
+            &serde_json::to_string(body).expect("a JSON value always serializes"),
+        )
+        .map_err(|error| {
+            Response::detail(500, format!("failed to encode the engine request: {error}"))
+        })?;
+        let context = LegContext {
+            engine_request_id: req_id.to_string(),
+            pair_id: req_id.to_string(),
+            attempt_seq: 1,
+            api: api.trim_start_matches('/').to_string(),
+            endpoint: engine_endpoint_metadata(endpoint),
+            peer_endpoint: None,
+        };
+        let request = adapter
+            .build_prefill_request(&ordered, &context)
+            .map_err(|error| Response::detail(502, error.to_string()))?;
+        let response = self
+            .engine
+            .post(
+                &endpoint_address(endpoint),
+                &request.api,
+                request.body.to_compact_string().into_bytes(),
+                self.settings.infer_timeout,
+            )
+            .map_err(transport_error_response)?;
+        if !(200..300).contains(&response.status) {
+            return Err(upstream_error_response(response));
+        }
+        let parsed = OrderedValue::from_slice(&response.body)
+            .map_err(|error| Response::detail(500, format!("invalid json response: {error}")))?;
+        let metadata = adapter
+            .parse_prefill_response(&parsed)
+            .map_err(|error| Response::detail(502, error.to_string()))?;
+        Ok(HandoffPrefill {
+            adapter,
+            request: ordered,
+            metadata,
+            endpoint: context.endpoint,
+        })
+    }
+
+    /// Decode leg: allocate a decode instance after prefill finished and build
+    /// the request carrying the handoff ticket.
+    fn decode_leg(
+        &self,
+        prefill: &HandoffPrefill,
+        req_id: &str,
+        api: &str,
+    ) -> Result<(String, EngineRequest), Response> {
+        let view = self.scheduler.view();
+        let Some(instance) = view.pick_instance(PDRole::Decode) else {
+            return Err(Response::detail(
+                503,
+                "No available instance for role decode",
+            ));
+        };
+        let Some(endpoint) = pick_endpoint(instance) else {
+            return Err(Response::detail(
+                503,
+                "No available endpoint for the decode instance",
+            ));
+        };
+        let context = LegContext {
+            engine_request_id: req_id.to_string(),
+            pair_id: req_id.to_string(),
+            attempt_seq: 1,
+            api: api.trim_start_matches('/').to_string(),
+            endpoint: engine_endpoint_metadata(endpoint),
+            peer_endpoint: Some(prefill.endpoint.clone()),
+        };
+        let request = prefill
+            .adapter
+            .build_decode_request(&prefill.request, &context, Some(&prefill.metadata))
+            .map_err(|error| Response::detail(502, error.to_string()))?;
+        Ok((endpoint_address(endpoint), request))
     }
 
     /// `_detect_vllm_trigger_cluster` over the unblocked vLLM instances.
@@ -918,6 +1135,26 @@ fn ordered_tool(tool: &Value) -> OrderedValue {
         }
     }
     OrderedValue::Object(entries)
+}
+
+/// One completed handoff prefill leg.
+struct HandoffPrefill {
+    /// Adapter for both legs (the decode instance must use the same engine).
+    adapter: Adapter,
+    /// Client body as an ordered JSON value (the decode leg rebuilds from it).
+    request: OrderedValue,
+    /// KV handoff ticket and usage returned by the prefill engine.
+    metadata: PrefillMetadata,
+    /// Prefill endpoint metadata (SGLang decode needs the peer address).
+    endpoint: EngineEndpointMetadata,
+}
+
+/// Engine endpoint description used by the PD leg builders.
+fn engine_endpoint_metadata(endpoint: &Endpoint) -> EngineEndpointMetadata {
+    EngineEndpointMetadata {
+        host: endpoint.ip.clone(),
+        bootstrap_port: endpoint.bootstrap_port.map(i64::from),
+    }
 }
 
 /// Outcome of `_detect_vllm_trigger_cluster`.
