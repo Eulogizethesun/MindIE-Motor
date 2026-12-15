@@ -748,7 +748,10 @@ impl EngineTransport for StreamingEngine {
 
 #[test]
 fn streaming_request_relays_sse_and_keeps_stream_true_upstream() {
-    let sse = b"data: one\n\ndata: two\n\ndata: [DONE]\n\n";
+    // Frames are OpenAI-shaped JSON objects: the relay applies the same
+    // per-frame token-id transform as the Python reference, which drops
+    // non-JSON `data:` lines (except the final `[DONE]`).
+    let sse = b"data: {\"choices\":[{\"delta\":{\"content\":\"one\"}}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"two\"}}]}\n\ndata: [DONE]\n\n";
     let engine = Arc::new(StreamingEngine::new(200, sse));
     let service = service(
         vec![instance(1, "union", "vllm", &[], "19031")],

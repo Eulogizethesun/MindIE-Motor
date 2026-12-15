@@ -28,24 +28,34 @@
 #             response. The stub streams one `data:` event per fragment with a
 #             delay, so a relay that buffers the whole body fails the
 #             first-chunk timing assertion; `stream: false` still returns JSON.
+# Scenario E (`--pd-handoff`): two fake engines (prefill / decode) registered as
+#             vLLM instances with `prefill_handoff_decode`. The prefill engine
+#             asserts the one-token `do_remote_decode` request and returns a KV
+#             handoff ticket; the decode engine asserts the forwarded ticket and
+#             answers JSON or SSE. Both the non-streaming and the streaming
+#             client request must reach the decode answer, one P leg and one D
+#             leg each.
 #
 # Stubs (no docker / NPU / vLLM on the gate):
 #   * an HTTP engine stub answering `/v1/models`, `/v1/chat/completions`;
 #   * a `vllm` executable that parses `serve --host/--port`, writes a marker on
-#     every launch and serves `/health`, `/v1/models` and chat completions.
+#     every launch and serves `/health`, `/v1/models` and chat completions;
+#   * a prefill/decode engine stub pair for scenario E.
 #
 # Prints SMOKE_SCHEDULER=ok, SMOKE_ENGINE_SPAWN=ok (default),
-# SMOKE_CONTROLLER=ok (`--controller`) or SMOKE_STREAMING=ok (`--streaming`)
-# and exits 0 on success.
+# SMOKE_CONTROLLER=ok (`--controller`), SMOKE_STREAMING=ok (`--streaming`) or
+# SMOKE_PD_HANDOFF=ok (`--pd-handoff`) and exits 0 on success.
 
 set -u
 
 CONTROLLER_SCENARIO=0
 STREAMING_SCENARIO=0
+PD_HANDOFF_SCENARIO=0
 for arg in "$@"; do
   case "$arg" in
     --controller) CONTROLLER_SCENARIO=1 ;;
     --streaming) STREAMING_SCENARIO=1 ;;
+    --pd-handoff) PD_HANDOFF_SCENARIO=1 ;;
     *)
       echo "integration_smoke: unknown argument: $arg" >&2
       exit 64
@@ -70,7 +80,7 @@ if [ "$CONTROLLER_SCENARIO" -eq 1 ]; then
   [ -x "$COORDINATOR" ] || { echo "integration_smoke: missing $COORDINATOR" >&2; exit 1; }
   [ -x "$CONTROLLER" ] || { echo "integration_smoke: missing $CONTROLLER" >&2; exit 1; }
   [ -x "$NODE_MANAGER" ] || { echo "integration_smoke: missing $NODE_MANAGER" >&2; exit 1; }
-elif [ "$STREAMING_SCENARIO" -eq 1 ]; then
+elif [ "$STREAMING_SCENARIO" -eq 1 ] || [ "$PD_HANDOFF_SCENARIO" -eq 1 ]; then
   echo "integration_smoke: building release binaries"
   cargo build --release --locked -p motor-coordinator-api || exit 1
   [ -x "$COORDINATOR" ] || { echo "integration_smoke: missing $COORDINATOR" >&2; exit 1; }
@@ -640,6 +650,402 @@ JSON
 }
 
 ##############################################################################
+# Scenario E: vLLM handoff P/D through the real coordinator daemon
+##############################################################################
+write_pd_engine_stub() {
+  cat > "$1" <<'PY'
+import json
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+MODEL = "stub-model"
+DELTA_FRAGMENTS = ["q0", "q1", "q2", "q3", "q4"]
+STATE_LOCK = threading.Lock()
+TICKET_SEQ = 0
+
+ROLE = ""
+LOG_PATH = ""
+PORT = 0
+
+
+def append_record(record):
+    with STATE_LOCK:
+        with open(LOG_PATH, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, separators=(",", ":")) + "\n")
+            handle.flush()
+
+
+def next_ticket(port):
+    global TICKET_SEQ
+    with STATE_LOCK:
+        TICKET_SEQ += 1
+        return {
+            "do_remote_prefill": True,
+            "do_remote_decode": False,
+            "transfer_id": "ticket-{}".format(TICKET_SEQ),
+            "remote_host": "127.0.0.1",
+            "remote_port": port,
+        }
+
+
+def prefill_errors(path, request):
+    errors = []
+    if path != "/v1/chat/completions":
+        errors.append("unexpected request path {!r}".format(path))
+    if request.get("max_tokens") != 1:
+        errors.append("prefill max_tokens is {!r}, expected 1".format(request.get("max_tokens")))
+    if request.get("min_tokens") != 1:
+        errors.append("prefill min_tokens is {!r}, expected 1".format(request.get("min_tokens")))
+    params = request.get("kv_transfer_params")
+    if not isinstance(params, dict):
+        errors.append("prefill request has no kv_transfer_params object")
+    elif params.get("do_remote_decode") is not True:
+        errors.append("prefill kv_transfer_params.do_remote_decode is not true")
+    return errors
+
+
+def decode_errors(path, request):
+    errors = []
+    if path != "/v1/chat/completions":
+        errors.append("unexpected request path {!r}".format(path))
+    params = request.get("kv_transfer_params")
+    if not isinstance(params, dict) or not params:
+        errors.append("decode request has no handoff ticket")
+    elif not isinstance(params.get("transfer_id"), str) \
+            or not params["transfer_id"].startswith("ticket-"):
+        errors.append("decode ticket is not the prefill ticket: {!r}".format(
+            params.get("transfer_id")))
+    return errors
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def _send(self, status, payload):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):  # noqa: N802
+        if self.path == "/health":
+            self._send(200, {"status": "ok"})
+        elif self.path == "/v1/models":
+            self._send(200, {"object": "list", "data": [
+                {"id": MODEL, "object": "model", "owned_by": "stub"}
+            ]})
+        else:
+            self._send(404, {"detail": "not found"})
+
+    def do_POST(self):  # noqa: N802
+        length = int(self.headers.get("Content-Length", "0") or 0)
+        raw = self.rfile.read(length) if length else b""
+        try:
+            request = json.loads(raw or b"{}")
+        except ValueError:
+            self._send(400, {"detail": "invalid json"})
+            return
+        path = self.path.rstrip("/")
+        record = {"role": ROLE, "path": path, "request": request}
+        ticket = None
+        if ROLE == "prefill":
+            errors = prefill_errors(path, request)
+            ticket = next_ticket(PORT)
+            record["ticket"] = ticket
+        else:
+            errors = decode_errors(path, request)
+        if errors:
+            record["error"] = errors
+        append_record(record)
+        if errors:
+            self._send(400, {"detail": "; ".join(errors)})
+            return
+        if ROLE == "prefill":
+            self._send(200, {
+                "id": "cmpl-prefill",
+                "object": "text_completion",
+                "created": 1,
+                "model": MODEL,
+                "choices": [{
+                    "index": 0,
+                    "text": "prefill",
+                    "finish_reason": "stop",
+                }],
+                "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},
+                "kv_transfer_params": ticket,
+            })
+            return
+        if request.get("stream") is True:
+            self._send_sse()
+            return
+        # Completion-shaped answer: the router must adapt it to Chat and strip
+        # the token-id / internal KV fields the client did not ask for.
+        self._send(200, {
+            "id": "cmpl-decode",
+            "object": "text_completion",
+            "created": 1,
+            "model": MODEL,
+            "choices": [{
+                "index": 0,
+                "text": "decode-reply",
+                "finish_reason": "stop",
+                "token_ids": [7, 8],
+            }],
+            "usage": {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3},
+            "kv_transfer_params": {"leak": True},
+        })
+
+    def _send_sse(self):
+        # Close-delimited SSE: at least five `data:` events plus `[DONE]`.
+        self.close_connection = True
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        for fragment in DELTA_FRAGMENTS:
+            event = "data: " + json.dumps(
+                {"choices": [{"delta": {"content": fragment}}]},
+                separators=(",", ":"),
+            ) + "\n\n"
+            self.wfile.write(event.encode("utf-8"))
+            self.wfile.flush()
+        self.wfile.write(b"data: [DONE]\n\n")
+        self.wfile.flush()
+
+    def log_message(self, _format, *_args):
+        return
+
+
+def main():
+    global ROLE, LOG_PATH, PORT
+    PORT = int(sys.argv[1])
+    ROLE = sys.argv[2]
+    LOG_PATH = sys.argv[3]
+    if ROLE not in ("prefill", "decode"):
+        sys.stderr.write("pd engine stub: unknown role {!r}\n".format(ROLE))
+        return 2
+    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+PY
+}
+
+write_pd_leg_checker() {
+  cat > "$1" <<'PY'
+import json
+import sys
+
+
+def read_records(path):
+    records = []
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if line:
+                records.append(json.loads(line))
+    return records
+
+
+errors = []
+prefill = read_records(sys.argv[1])
+decode = read_records(sys.argv[2])
+
+# Two client probes (non-streaming + streaming): exactly one P leg and one D
+# leg each, never a retried or skipped leg.
+if len(prefill) != 2:
+    errors.append(
+        "prefill engine was called {} time(s), expected 2".format(len(prefill)))
+if len(decode) != 2:
+    errors.append(
+        "decode engine was called {} time(s), expected 2".format(len(decode)))
+
+for index, record in enumerate(prefill):
+    if record.get("error"):
+        errors.append("prefill request {} was invalid: {}".format(
+            index, record["error"]))
+    request = record.get("request") or {}
+    if request.get("max_tokens") != 1:
+        errors.append("prefill request {} max_tokens is {!r}".format(
+            index, request.get("max_tokens")))
+    if request.get("min_tokens") != 1:
+        errors.append("prefill request {} min_tokens is {!r}".format(
+            index, request.get("min_tokens")))
+    params = request.get("kv_transfer_params")
+    if not isinstance(params, dict) or params.get("do_remote_decode") is not True:
+        errors.append(
+            "prefill request {} did not ask for do_remote_decode".format(index))
+
+for index, record in enumerate(decode):
+    if record.get("error"):
+        errors.append("decode request {} was invalid: {}".format(
+            index, record["error"]))
+
+tickets_prefill = [record.get("ticket") for record in prefill]
+tickets_decode = [
+    (record.get("request") or {}).get("kv_transfer_params") for record in decode
+]
+for index, (sent, received) in enumerate(zip(tickets_prefill, tickets_decode)):
+    if sent != received:
+        errors.append(
+            "decode call {} did not receive the prefill ticket: {!r} != {!r}".format(
+                index, received, sent))
+
+if errors:
+    for error in errors:
+        sys.stderr.write("pd handoff leg audit: {}\n".format(error))
+    sys.exit(1)
+PY
+}
+
+run_pd_handoff_scenario() {
+  mkdir -p "$WORK/e/tmp"
+  write_pd_engine_stub "$WORK/e/engine_stub.py"
+  write_pd_leg_checker "$WORK/e/check_pd.py"
+  write_sse_client "$WORK/e/stream_client.py"
+
+  local E_INFER E_MGMT E_OBS E_PREFILL E_DECODE
+  read -r E_INFER E_MGMT E_OBS E_PREFILL E_DECODE < <(free_ports 5)
+  [ -n "${E_DECODE:-}" ] || fail "cannot allocate scenario E ports"
+
+  cat > "$WORK/e/coordinator.json" <<JSON
+{"motor_coordinator_config": {
+  "api_config": {
+    "coordinator_api_host": "127.0.0.1",
+    "coordinator_api_infer_port": $E_INFER,
+    "coordinator_api_mgmt_port": $E_MGMT,
+    "coordinator_obs_port": $E_OBS
+  },
+  "inference_workers_config": {"num_workers": 2, "worker_metaserver_base_port": 0},
+  "scheduler_config": {"enable_pd_separation_fallback_to_hybrid": true},
+  "aigw": {"id": "stub-model", "object": "model", "owned_by": "motor"},
+  "exception_config": {"infer_timeout": 30}
+}}
+JSON
+
+  echo "integration_smoke: scenario E ports infer=$E_INFER mgmt=$E_MGMT obs=$E_OBS prefill=$E_PREFILL decode=$E_DECODE"
+  : > "$WORK/e/prefill.jsonl"
+  : > "$WORK/e/decode.jsonl"
+  "$PY" -I "$WORK/e/engine_stub.py" "$E_PREFILL" prefill "$WORK/e/prefill.jsonl" \
+    > "$WORK/e/prefill_engine.log" 2>&1 &
+  SMOKE_PIDS+=("$!")
+  "$PY" -I "$WORK/e/engine_stub.py" "$E_DECODE" decode "$WORK/e/decode.jsonl" \
+    > "$WORK/e/decode_engine.log" 2>&1 &
+  SMOKE_PIDS+=("$!")
+
+  TMPDIR="$WORK/e/tmp" MOTOR_PROVENANCE_PATH="$WORK/e/provenance.json" \
+    "$COORDINATOR" --role daemon --config "$WORK/e/coordinator.json" \
+    > "$WORK/e/daemon.log" 2>&1 &
+  SMOKE_PIDS+=("$!")
+  wait_code "http://127.0.0.1:$E_MGMT/liveness" 200 20 "$WORK/e/liveness.json" \
+    || fail "mgmt liveness never became ready"
+
+  cat > "$WORK/e/refresh.json" <<JSON
+{"event": "add", "instances": [
+  {
+    "job_name": "stub-prefill",
+    "model_name": "stub-model",
+    "engine_type": "vllm",
+    "id": 1,
+    "role": "prefill",
+    "dispatch_capabilities": ["prefill_handoff_decode"],
+    "enable_multi_endpoints": false,
+    "endpoints": {"127.0.0.1": {"1": {
+      "id": 1,
+      "ip": "127.0.0.1",
+      "business_port": "$E_PREFILL"
+    }}}
+  },
+  {
+    "job_name": "stub-decode",
+    "model_name": "stub-model",
+    "engine_type": "vllm",
+    "id": 2,
+    "role": "decode",
+    "dispatch_capabilities": ["prefill_handoff_decode"],
+    "enable_multi_endpoints": false,
+    "endpoints": {"127.0.0.1": {"1": {
+      "id": 1,
+      "ip": "127.0.0.1",
+      "business_port": "$E_DECODE"
+    }}}
+  }
+]}
+JSON
+
+  REFRESH_CODE="$(http_post_code "http://127.0.0.1:$E_MGMT/instances/refresh" \
+    "$(cat "$WORK/e/refresh.json")" "$WORK/e/refresh_response.json")"
+  [ "$REFRESH_CODE" = 200 ] || fail "POST /instances/refresh returned ${REFRESH_CODE:-none}"
+  read_json_until "http://127.0.0.1:$E_MGMT/instances" 200 20 \
+    "$WORK/e/instances.json" 'd.get("count", 0) >= 2' \
+    || fail "the coordinator never listed the prefill/decode instances"
+
+  # 1) Non-streaming chat completion: the decode leg's Completion answer is
+  #    adapted to Chat and its internal fields are stripped.
+  CHAT_BODY='{"model":"stub-model","messages":[{"role":"user","content":"hello"}],"max_tokens":8}'
+  CHAT_CODE=""
+  i=0
+  while [ "$i" -lt 30 ]; do
+    CHAT_CODE="$(http_post_code "http://127.0.0.1:$E_INFER/v1/chat/completions" \
+      "$CHAT_BODY" "$WORK/e/chat.json")"
+    if [ "$CHAT_CODE" = 200 ] \
+      && json_expr "$WORK/e/chat.json" \
+        'd["choices"][0]["message"]["content"] == "decode-reply"' \
+      && json_expr "$WORK/e/chat.json" 'd.get("kv_transfer_params") is None' \
+      && json_expr "$WORK/e/chat.json" 'd["choices"][0].get("token_ids") is None'; then
+      break
+    fi
+    CHAT_CODE=""
+    i=$((i + 1))
+    sleep 1
+  done
+  [ -n "$CHAT_CODE" ] \
+    || fail "non-streaming handoff never returned the decode answer (last attempt failed)"
+
+  # 2) Streaming chat completion: the P leg stays synchronous, the D leg is
+  #    relayed as SSE and ends with `[DONE]`.
+  i=0
+  while [ "$i" -lt 30 ]; do
+    rm -f "$WORK/e/stream.json"
+    "$PY" -I "$WORK/e/stream_client.py" 127.0.0.1 "$E_INFER" "$WORK/e/stream.json" \
+      > "$WORK/e/stream_client.log" 2>&1 || true
+    if [ -f "$WORK/e/stream.json" ] \
+      && json_expr "$WORK/e/stream.json" 'd.get("status") == 200'; then
+      break
+    fi
+    i=$((i + 1))
+    sleep 1
+  done
+  [ -f "$WORK/e/stream.json" ] || fail "the streaming handoff request never reached the coordinator"
+  json_expr "$WORK/e/stream.json" \
+    'd.get("content_type", "").lower().startswith("text/event-stream")' \
+    || fail "streaming handoff did not answer content-type: text/event-stream"
+  json_expr "$WORK/e/stream.json" 'd.get("content") == "q0q1q2q3q4"' \
+    || fail "the relayed handoff content does not match the decode fragments"
+  json_expr "$WORK/e/stream.json" 'd.get("done") is True' \
+    || fail "the relayed handoff stream did not end with data: [DONE]"
+
+  # 3) Neither answer may fall back to the retired 501 stub.
+  if grep -q "not implemented by the Rust inference role" \
+      "$WORK/e/chat.json" "$WORK/e/stream.json" 2>/dev/null; then
+    fail "the handoff 501 stub is still reachable"
+  fi
+
+  # 4) Exactly one P leg and one D leg per client probe, and the D leg saw the
+  #    exact ticket the P leg returned.
+  "$PY" -I "$WORK/e/check_pd.py" "$WORK/e/prefill.jsonl" "$WORK/e/decode.jsonl" \
+    || fail "PD handoff leg audit failed (call count or ticket mismatch)"
+
+  echo "SMOKE_PD_HANDOFF=ok"
+}
+
+##############################################################################
 # Scenario C: controller -> node manager -> coordinator automatic registration
 ##############################################################################
 run_controller_scenario() {
@@ -815,6 +1221,11 @@ fi
 
 if [ "$STREAMING_SCENARIO" -eq 1 ]; then
   run_streaming_scenario
+  exit $?
+fi
+
+if [ "$PD_HANDOFF_SCENARIO" -eq 1 ]; then
+  run_pd_handoff_scenario
   exit $?
 fi
 
