@@ -55,7 +55,7 @@ use crate::api_surface::{INFERENCE_AGENT_STATUS_ROUTES, INFERENCE_ROUTES};
 use crate::http::{Request, Response, ServerResponse, StreamingResponse};
 use crate::infer::engine::{EngineResponse, EngineStream, EngineTransport, EngineTransportError};
 use crate::infer::metaserver::{TriggerRegistry, TriggerRequest};
-use crate::infer::topology::{endpoint_address, pick_endpoint, SchedulerView};
+use crate::infer::topology::{endpoint_address, pick_endpoint, Allocation, SchedulerView};
 use crate::infer::validation::{
     client_expects_token_ids, validate_anthropic_request, validate_openai_request,
     validate_responses_request,
@@ -89,6 +89,10 @@ pub struct InferenceSettings {
     pub agent_status_session_ttl_s: i64,
     /// `agent_status_config.max_sessions`.
     pub agent_status_max_sessions: usize,
+    /// `exception_config.max_retry`: retryable attempts after the first one.
+    pub max_retry: usize,
+    /// `DEFAULT_ENDPOINT_INSTANCE_SCORE_WEIGHT` for endpoint-first scoring.
+    pub endpoint_instance_score_weight: f64,
 }
 
 impl Default for InferenceSettings {
@@ -104,6 +108,8 @@ impl Default for InferenceSettings {
             agent_status_enabled: false,
             agent_status_session_ttl_s: 3600,
             agent_status_max_sessions: 65536,
+            max_retry: 5,
+            endpoint_instance_score_weight: 0.05,
         }
     }
 }
@@ -112,6 +118,60 @@ impl Default for InferenceSettings {
 pub trait SchedulingPort: Send + Sync {
     /// Locally cached instances plus the circuit-breaker block set.
     fn view(&self) -> SchedulerView;
+
+    /// Select and commit one `(instance, endpoint)` for `role`.
+    ///
+    /// The default keeps the pre-ledger snapshot behaviour: least-loaded
+    /// instance with a rotating tie-break and a random endpoint. The live
+    /// scheduler source overrides it with endpoint scoring plus a workload-SHM
+    /// CAS commit; `excluded` drops pairs this request already attempted.
+    fn allocate(
+        &self,
+        role: PDRole,
+        committed: f64,
+        excluded: &std::collections::BTreeSet<(i64, i64)>,
+    ) -> Option<Allocation> {
+        let view = self.view();
+        let instance = view.pick_instance(role)?;
+        let endpoint = pick_endpoint(instance)
+            .filter(|endpoint| !excluded.contains(&(instance.id, endpoint.id)))?;
+        Some(Allocation {
+            instance: instance.clone(),
+            endpoint: endpoint.clone(),
+            committed,
+            slot: None,
+        })
+    }
+
+    /// Whether prefill selection ranks candidates with KV-cache affinity.
+    ///
+    /// Only the live scheduler source installed with
+    /// `prefill_scheduler_type = kv_cache_affinity` returns `true`; the
+    /// inference role tokenizes the prompt through the engine only then.
+    fn prefill_affinity_enabled(&self) -> bool {
+        false
+    }
+
+    /// [`Self::allocate`] with the request's engine token ids.
+    ///
+    /// The scheduler-side affinity ranking needs the prompt token ids the
+    /// engine would see; sources without affinity ignore them.
+    fn allocate_with_token_ids(
+        &self,
+        role: PDRole,
+        committed: f64,
+        excluded: &std::collections::BTreeSet<(i64, i64)>,
+        token_ids: Option<&[i64]>,
+    ) -> Option<Allocation> {
+        let _ = token_ids;
+        self.allocate(role, committed, excluded)
+    }
+
+    /// Release the workload committed by [`Self::allocate`].
+    fn release(&self, _allocation: &Allocation) {}
+
+    /// `report_cb_event`: relay one attempt outcome to the scheduler.
+    fn report_circuit_breaker(&self, _instance_id: i64, _success: bool) {}
 }
 
 /// Inference ingress service.
@@ -454,39 +514,71 @@ impl InferenceService {
         let Some(role) = view.resolve_hybrid_role(topology, self.settings.fallback_enabled) else {
             return Response::detail(503, "No available instance for hybrid scheduling");
         };
-        let Some(instance) = view.pick_instance(role) else {
-            return Response::detail(503, "No available instance for hybrid scheduling");
-        };
-        let Some(endpoint) = pick_endpoint(instance) else {
-            return Response::detail(
-                503,
-                format!("No instance available for role {}", role.as_str()),
-            );
-        };
         let Ok(payload) = serde_json::to_vec(body) else {
             return Response::detail(500, "failed to encode the engine request body");
         };
-        let response = match self.engine.post(
-            &endpoint_address(endpoint),
-            api,
-            payload,
-            self.settings.infer_timeout,
-        ) {
-            Ok(response) => response,
-            Err(error) => return transport_error_response(error),
-        };
-        if !(200..300).contains(&response.status) {
-            return upstream_error_response(response);
+        let committed = committed_workload(role, body);
+        let affinity_token_ids = self.prefill_affinity_token_ids(view, role, body);
+        let mut excluded = std::collections::BTreeSet::new();
+        let mut last = None;
+        for _attempt in 0..=self.settings.max_retry {
+            let Some(allocation) = self.scheduler.allocate_with_token_ids(
+                role,
+                committed,
+                &excluded,
+                affinity_token_ids.as_deref(),
+            ) else {
+                return last.unwrap_or_else(|| {
+                    Response::detail(503, "No available instance for hybrid scheduling")
+                });
+            };
+            excluded.insert((allocation.instance.id, allocation.endpoint.id));
+            let result = self.engine.post(
+                &endpoint_address(&allocation.endpoint),
+                api,
+                payload.clone(),
+                self.settings.infer_timeout,
+            );
+            self.scheduler.release(&allocation);
+            match result {
+                Ok(response) if (200..300).contains(&response.status) => {
+                    self.scheduler
+                        .report_circuit_breaker(allocation.instance.id, true);
+                    let mut parsed = match OrderedValue::from_slice(&response.body) {
+                        Ok(value) => value,
+                        Err(error) => {
+                            return Response::detail(500, format!("invalid json response: {error}"))
+                        }
+                    };
+                    if api.contains("chat") && is_completion_like_body(&parsed) {
+                        adapt_completion_nonstream_to_chat(&mut parsed, req_id);
+                    }
+                    strip_nonstream_response_body_for_client(
+                        &mut parsed,
+                        client_expects_token_ids(body),
+                    );
+                    return json_response(200, &parsed);
+                }
+                Ok(response) if retryable_status(response.status) => {
+                    self.scheduler
+                        .report_circuit_breaker(allocation.instance.id, false);
+                    last = Some(upstream_error_response(response));
+                }
+                Ok(response) => {
+                    // A 4xx is deterministic for this request: retrying another
+                    // engine cannot change the client outcome.
+                    self.scheduler
+                        .report_circuit_breaker(allocation.instance.id, true);
+                    return upstream_error_response(response);
+                }
+                Err(error) => {
+                    self.scheduler
+                        .report_circuit_breaker(allocation.instance.id, false);
+                    last = Some(transport_error_response(error));
+                }
+            }
         }
-        let mut parsed = match OrderedValue::from_slice(&response.body) {
-            Ok(value) => value,
-            Err(error) => return Response::detail(500, format!("invalid json response: {error}")),
-        };
-        if api.contains("chat") && is_completion_like_body(&parsed) {
-            adapt_completion_nonstream_to_chat(&mut parsed, req_id);
-        }
-        strip_nonstream_response_body_for_client(&mut parsed, client_expects_token_ids(body));
-        json_response(200, &parsed)
+        last.unwrap_or_else(|| Response::detail(503, "No available instance for hybrid scheduling"))
     }
 
     fn dispatch_unified(
@@ -520,34 +612,62 @@ impl InferenceService {
             Ok(prefill) => prefill,
             Err(response) => return response,
         };
-        let (address, request) = match self.decode_leg(&prefill, req_id, api) {
-            Ok(leg) => leg,
-            Err(response) => return response,
-        };
-        let response = match self.engine.post(
-            &address,
-            &request.api,
-            request.body.to_compact_string().into_bytes(),
-            self.settings.infer_timeout,
-        ) {
-            Ok(response) => response,
-            Err(error) => return transport_error_response(error),
-        };
-        if !(200..300).contains(&response.status) {
-            return upstream_error_response(response);
+        // The prefill ticket is fixed once the P leg completed; a retry only
+        // re-allocates the decode pair and replays the same ticket.
+        let mut excluded = BTreeSet::new();
+        let mut last = None;
+        for _attempt in 0..=self.settings.max_retry {
+            let decode = match self.decode_leg(&prefill, req_id, api, body, &excluded) {
+                Ok(decode) => decode,
+                Err(response) => return last.unwrap_or(response),
+            };
+            let instance_id = decode.allocation.instance.id;
+            excluded.insert((instance_id, decode.allocation.endpoint.id));
+            let result = self.engine.post(
+                &decode.address,
+                &decode.request.api,
+                decode.request.body.to_compact_string().into_bytes(),
+                self.settings.infer_timeout,
+            );
+            self.scheduler.release(&decode.allocation);
+            match result {
+                Ok(response) if (200..300).contains(&response.status) => {
+                    self.scheduler.report_circuit_breaker(instance_id, true);
+                    let mut parsed = match OrderedValue::from_slice(&response.body) {
+                        Ok(value) => value,
+                        Err(error) => {
+                            return Response::detail(500, format!("invalid json response: {error}"))
+                        }
+                    };
+                    for field in prefill.adapter.internal_response_fields() {
+                        parsed.remove(field);
+                    }
+                    if api.contains("chat") && is_completion_like_body(&parsed) {
+                        adapt_completion_nonstream_to_chat(&mut parsed, req_id);
+                    }
+                    strip_nonstream_response_body_for_client(
+                        &mut parsed,
+                        client_expects_token_ids(body),
+                    );
+                    return json_response(200, &parsed);
+                }
+                Ok(response) if retryable_status(response.status) => {
+                    self.scheduler.report_circuit_breaker(instance_id, false);
+                    last = Some(upstream_error_response(response));
+                }
+                Ok(response) => {
+                    // A 4xx is deterministic for this request: retrying another
+                    // engine cannot change the client outcome.
+                    self.scheduler.report_circuit_breaker(instance_id, true);
+                    return upstream_error_response(response);
+                }
+                Err(error) => {
+                    self.scheduler.report_circuit_breaker(instance_id, false);
+                    last = Some(transport_error_response(error));
+                }
+            }
         }
-        let mut parsed = match OrderedValue::from_slice(&response.body) {
-            Ok(value) => value,
-            Err(error) => return Response::detail(500, format!("invalid json response: {error}")),
-        };
-        for field in prefill.adapter.internal_response_fields() {
-            parsed.remove(field);
-        }
-        if api.contains("chat") && is_completion_like_body(&parsed) {
-            adapt_completion_nonstream_to_chat(&mut parsed, req_id);
-        }
-        strip_nonstream_response_body_for_client(&mut parsed, client_expects_token_ids(body));
-        json_response(200, &parsed)
+        last.unwrap_or_else(|| Response::detail(503, "No available instance for role decode"))
     }
 
     /// Streaming handoff: the prefill leg stays synchronous (it only produces
@@ -563,50 +683,83 @@ impl InferenceService {
             Ok(prefill) => prefill,
             Err(response) => return response.into(),
         };
-        let (address, request) = match self.decode_leg(&prefill, &req_id, api) {
-            Ok(leg) => leg,
-            Err(response) => return response.into(),
-        };
-        let stream = match self.engine.post_stream(
-            &address,
-            &request.api,
-            request.body.to_compact_string().into_bytes(),
-            self.settings.infer_timeout,
-        ) {
-            Ok(stream) => stream,
-            Err(error) => return transport_error_response(error).into(),
-        };
-        if !(200..300).contains(&stream.status) {
-            let EngineStream {
-                status,
-                headers,
-                body,
-            } = stream;
-            let mut collected = Vec::new();
-            let _ = body
-                .take(MAX_UPSTREAM_ERROR_BODY)
-                .read_to_end(&mut collected);
-            return upstream_error_response(EngineResponse {
-                status,
-                headers,
-                body: collected,
-            })
-            .into();
-        }
         let keep_token_ids = client_expects_token_ids(body);
-        let EngineStream { body, .. } = stream;
-        ServerResponse::Streaming(StreamingResponse::new(
-            200,
-            "text/event-stream",
-            Box::new(move |writer: &mut dyn Write| {
-                let reader = SseTransformReader::new(body, keep_token_ids);
-                relay_engine_body(Box::new(reader), writer)
-            }),
-        ))
+        let mut excluded = BTreeSet::new();
+        let mut last = None;
+        for _attempt in 0..=self.settings.max_retry {
+            let decode = match self.decode_leg(&prefill, &req_id, api, body, &excluded) {
+                Ok(decode) => decode,
+                Err(response) => return last.unwrap_or(response).into(),
+            };
+            let instance_id = decode.allocation.instance.id;
+            excluded.insert((instance_id, decode.allocation.endpoint.id));
+            let stream = match self.engine.post_stream(
+                &decode.address,
+                &decode.request.api,
+                decode.request.body.to_compact_string().into_bytes(),
+                self.settings.infer_timeout,
+            ) {
+                Ok(stream) => stream,
+                Err(error) => {
+                    self.scheduler.report_circuit_breaker(instance_id, false);
+                    self.scheduler.release(&decode.allocation);
+                    last = Some(transport_error_response(error));
+                    continue;
+                }
+            };
+            if !(200..300).contains(&stream.status) {
+                let retryable = retryable_status(stream.status);
+                self.scheduler
+                    .report_circuit_breaker(instance_id, !retryable);
+                self.scheduler.release(&decode.allocation);
+                let EngineStream {
+                    status,
+                    headers,
+                    body,
+                } = stream;
+                let mut collected = Vec::new();
+                let _ = body
+                    .take(MAX_UPSTREAM_ERROR_BODY)
+                    .read_to_end(&mut collected);
+                let response = upstream_error_response(EngineResponse {
+                    status,
+                    headers,
+                    body: collected,
+                });
+                if retryable {
+                    last = Some(response);
+                    continue;
+                }
+                return response.into();
+            }
+            self.scheduler.report_circuit_breaker(instance_id, true);
+            let EngineStream { body, .. } = stream;
+            let scheduler = Arc::clone(&self.scheduler);
+            let allocation = decode.allocation;
+            return ServerResponse::Streaming(StreamingResponse::new(
+                200,
+                "text/event-stream",
+                Box::new(move |writer: &mut dyn Write| {
+                    let reader = SseTransformReader::new(body, keep_token_ids);
+                    let result = relay_engine_body(Box::new(reader), writer);
+                    // Every path (success, upstream error, client disconnect)
+                    // ends here, so the decode ledger commit is released once.
+                    scheduler.release(&allocation);
+                    result
+                }),
+            ));
+        }
+        last.unwrap_or_else(|| Response::detail(503, "No available instance for role decode"))
+            .into()
     }
 
-    /// Prefill leg: pick a prefill instance, force a one-token synchronous
+    /// Prefill leg: allocate a prefill instance, force a one-token synchronous
     /// generation and keep the ticket for the decode leg.
+    ///
+    /// The allocation uses the configured prefill policy (KV-cache affinity
+    /// when enabled) and commits to the shared workload ledger. Retryable
+    /// failures release the pair, report the circuit breaker and re-allocate
+    /// another one; each attempt produces its own ticket.
     fn prefill_leg(
         &self,
         view: &SchedulerView,
@@ -614,12 +767,57 @@ impl InferenceService {
         api: &str,
         body: &Value,
     ) -> Result<HandoffPrefill, Response> {
-        let Some(instance) = view.pick_instance(PDRole::Prefill) else {
-            return Err(Response::detail(
-                503,
-                "No available instance for role prefill",
-            ));
-        };
+        let committed = committed_workload(PDRole::Prefill, body);
+        // Tokenization runs once: every retry ranks the same prompt.
+        let token_ids = self.prefill_affinity_token_ids(view, PDRole::Prefill, body);
+        let mut excluded = BTreeSet::new();
+        let mut last = None;
+        for _attempt in 0..=self.settings.max_retry {
+            let Some(allocation) = self.scheduler.allocate_with_token_ids(
+                PDRole::Prefill,
+                committed,
+                &excluded,
+                token_ids.as_deref(),
+            ) else {
+                return Err(last.unwrap_or_else(|| {
+                    Response::detail(503, "No available instance for role prefill")
+                }));
+            };
+            excluded.insert((allocation.instance.id, allocation.endpoint.id));
+            let result = self.prefill_attempt(&allocation, req_id, api, body);
+            // The P leg is finished with the ticket; release before the decode
+            // leg commits its own allocation.
+            self.scheduler.release(&allocation);
+            match result {
+                Ok(prefill) => {
+                    self.scheduler
+                        .report_circuit_breaker(allocation.instance.id, true);
+                    return Ok(prefill);
+                }
+                Err(LegAttempt::Retry(response)) => {
+                    self.scheduler
+                        .report_circuit_breaker(allocation.instance.id, false);
+                    last = Some(response);
+                }
+                Err(LegAttempt::Fatal(response)) => {
+                    self.scheduler
+                        .report_circuit_breaker(allocation.instance.id, true);
+                    return Err(response);
+                }
+            }
+        }
+        Err(last.unwrap_or_else(|| Response::detail(503, "No available instance for role prefill")))
+    }
+
+    /// One prefill attempt against an allocated `(instance, endpoint)` pair.
+    fn prefill_attempt(
+        &self,
+        allocation: &Allocation,
+        req_id: &str,
+        api: &str,
+        body: &Value,
+    ) -> Result<HandoffPrefill, LegAttempt> {
+        let instance = &allocation.instance;
         let Some(adapter) = instance
             .engine_type
             .as_deref()
@@ -627,54 +825,61 @@ impl InferenceService {
             .map(str::to_ascii_lowercase)
             .and_then(|engine| Adapter::from_engine_type(&engine))
         else {
-            return Err(Response::detail(
+            return Err(LegAttempt::Fatal(Response::detail(
                 500,
                 format!(
                     "Unsupported native engine type for P/D coordination: {:?}",
                     instance.engine_type
                 ),
-            ));
-        };
-        let Some(endpoint) = pick_endpoint(instance) else {
-            return Err(Response::detail(
-                503,
-                "No available endpoint for the prefill instance",
-            ));
+            )));
         };
         let ordered = OrderedValue::parse_str(
             &serde_json::to_string(body).expect("a JSON value always serializes"),
         )
         .map_err(|error| {
-            Response::detail(500, format!("failed to encode the engine request: {error}"))
+            LegAttempt::Fatal(Response::detail(
+                500,
+                format!("failed to encode the engine request: {error}"),
+            ))
         })?;
         let context = LegContext {
             engine_request_id: req_id.to_string(),
             pair_id: req_id.to_string(),
             attempt_seq: 1,
             api: api.trim_start_matches('/').to_string(),
-            endpoint: engine_endpoint_metadata(endpoint),
+            endpoint: engine_endpoint_metadata(&allocation.endpoint),
             peer_endpoint: None,
         };
         let request = adapter
             .build_prefill_request(&ordered, &context)
-            .map_err(|error| Response::detail(502, error.to_string()))?;
+            .map_err(|error| LegAttempt::Fatal(Response::detail(502, error.to_string())))?;
         let response = self
             .engine
             .post(
-                &endpoint_address(endpoint),
+                &endpoint_address(&allocation.endpoint),
                 &request.api,
                 request.body.to_compact_string().into_bytes(),
                 self.settings.infer_timeout,
             )
-            .map_err(transport_error_response)?;
+            .map_err(|error| LegAttempt::Retry(transport_error_response(error)))?;
         if !(200..300).contains(&response.status) {
-            return Err(upstream_error_response(response));
+            let retryable = retryable_status(response.status);
+            let response = upstream_error_response(response);
+            return Err(if retryable {
+                LegAttempt::Retry(response)
+            } else {
+                LegAttempt::Fatal(response)
+            });
         }
-        let parsed = OrderedValue::from_slice(&response.body)
-            .map_err(|error| Response::detail(500, format!("invalid json response: {error}")))?;
+        let parsed = OrderedValue::from_slice(&response.body).map_err(|error| {
+            LegAttempt::Fatal(Response::detail(
+                500,
+                format!("invalid json response: {error}"),
+            ))
+        })?;
         let metadata = adapter
             .parse_prefill_response(&parsed)
-            .map_err(|error| Response::detail(502, error.to_string()))?;
+            .map_err(|error| LegAttempt::Fatal(Response::detail(502, error.to_string())))?;
         Ok(HandoffPrefill {
             adapter,
             request: ordered,
@@ -685,23 +890,23 @@ impl InferenceService {
 
     /// Decode leg: allocate a decode instance after prefill finished and build
     /// the request carrying the handoff ticket.
+    ///
+    /// The caller releases [`HandoffDecode::allocation`] once the response (or
+    /// stream) is done. Retries call this again with the same prefill ticket
+    /// and an `excluded` set holding the pairs already attempted.
     fn decode_leg(
         &self,
         prefill: &HandoffPrefill,
         req_id: &str,
         api: &str,
-    ) -> Result<(String, EngineRequest), Response> {
-        let view = self.scheduler.view();
-        let Some(instance) = view.pick_instance(PDRole::Decode) else {
+        body: &Value,
+        excluded: &BTreeSet<(i64, i64)>,
+    ) -> Result<HandoffDecode, Response> {
+        let committed = committed_workload(PDRole::Decode, body);
+        let Some(allocation) = self.scheduler.allocate(PDRole::Decode, committed, excluded) else {
             return Err(Response::detail(
                 503,
                 "No available instance for role decode",
-            ));
-        };
-        let Some(endpoint) = pick_endpoint(instance) else {
-            return Err(Response::detail(
-                503,
-                "No available endpoint for the decode instance",
             ));
         };
         let context = LegContext {
@@ -709,14 +914,26 @@ impl InferenceService {
             pair_id: req_id.to_string(),
             attempt_seq: 1,
             api: api.trim_start_matches('/').to_string(),
-            endpoint: engine_endpoint_metadata(endpoint),
+            endpoint: engine_endpoint_metadata(&allocation.endpoint),
             peer_endpoint: Some(prefill.endpoint.clone()),
         };
-        let request = prefill
-            .adapter
-            .build_decode_request(&prefill.request, &context, Some(&prefill.metadata))
-            .map_err(|error| Response::detail(502, error.to_string()))?;
-        Ok((endpoint_address(endpoint), request))
+        let request = match prefill.adapter.build_decode_request(
+            &prefill.request,
+            &context,
+            Some(&prefill.metadata),
+        ) {
+            Ok(request) => request,
+            Err(error) => {
+                // No engine request was sent; the ledger commit must not leak.
+                self.scheduler.release(&allocation);
+                return Err(Response::detail(502, error.to_string()));
+            }
+        };
+        Ok(HandoffDecode {
+            address: endpoint_address(&allocation.endpoint),
+            allocation,
+            request,
+        })
     }
 
     /// `_detect_vllm_trigger_cluster` over the unblocked vLLM instances.
@@ -762,38 +979,11 @@ impl InferenceService {
 
     fn dispatch_trigger(
         &self,
-        view: &SchedulerView,
+        _view: &SchedulerView,
         req_id: &str,
         api: &str,
         body: &Value,
     ) -> Response {
-        let Some(instance) = view.pick_instance(PDRole::Decode) else {
-            return Response::detail(
-                503,
-                "Trigger P/D requires a decode instance; cluster detection and allocated instance \
-                 capabilities are inconsistent",
-            );
-        };
-        let adapter = match Adapter::from_engine_type(
-            instance
-                .engine_type
-                .as_deref()
-                .unwrap_or_default()
-                .trim()
-                .to_ascii_lowercase()
-                .as_str(),
-        ) {
-            Some(adapter) => adapter,
-            None => {
-                return Response::detail(
-                    500,
-                    format!(
-                        "Unsupported native engine type for P/D coordination: {:?}",
-                        instance.engine_type
-                    ),
-                );
-            }
-        };
         let port = match ensure_trigger_metaserver(self.settings.worker_metaserver_port) {
             Ok(port) => port,
             Err(detail) => return Response::detail(503, detail),
@@ -801,20 +991,6 @@ impl InferenceService {
         let metaserver_url = match trigger_metaserver_url(&self.settings.metaserver_host, port, 1) {
             Ok(url) => url,
             Err(detail) => return Response::detail(503, detail),
-        };
-        let Some(endpoint) = pick_endpoint(instance) else {
-            return Response::detail(503, "No available endpoint for the decode instance");
-        };
-        let context = LegContext {
-            engine_request_id: req_id.to_string(),
-            pair_id: req_id.to_string(),
-            attempt_seq: 1,
-            api: api.trim_start_matches('/').to_string(),
-            endpoint: EngineEndpointMetadata {
-                host: endpoint.ip.clone(),
-                bootstrap_port: endpoint.bootstrap_port.map(i64::from),
-            },
-            peer_endpoint: None,
         };
         let ordered = match OrderedValue::parse_str(
             &serde_json::to_string(body).expect("a JSON value always serializes"),
@@ -834,36 +1010,108 @@ impl InferenceService {
             ordered.clone(),
             api.to_string(),
         ));
-        let request =
-            match adapter.build_trigger_decode_request(&ordered, &context, &metaserver_url) {
-                Ok(request) => request,
-                Err(error) => return Response::detail(500, error.to_string()),
+        let committed = committed_workload(PDRole::Decode, body);
+        let mut excluded = BTreeSet::new();
+        let mut last = None;
+        for _attempt in 0..=self.settings.max_retry {
+            let Some(allocation) = self
+                .scheduler
+                .allocate(PDRole::Decode, committed, &excluded)
+            else {
+                self.triggers.mark_done(req_id);
+                return last.unwrap_or_else(|| {
+                    Response::detail(
+                        503,
+                        "Trigger P/D requires a decode instance; cluster detection and allocated \
+                         instance capabilities are inconsistent",
+                    )
+                });
             };
-        let response = match self.engine.post(
-            &endpoint_address(endpoint),
-            &request.api,
-            request.body.to_compact_string().into_bytes(),
-            self.settings.infer_timeout,
-        ) {
-            Ok(response) => response,
-            Err(error) => return transport_error_response(error),
-        };
+            excluded.insert((allocation.instance.id, allocation.endpoint.id));
+            let Some(adapter) = Adapter::from_engine_type(
+                allocation
+                    .instance
+                    .engine_type
+                    .as_deref()
+                    .unwrap_or_default()
+                    .trim()
+                    .to_ascii_lowercase()
+                    .as_str(),
+            ) else {
+                self.scheduler.release(&allocation);
+                self.triggers.mark_done(req_id);
+                return Response::detail(
+                    500,
+                    format!(
+                        "Unsupported native engine type for P/D coordination: {:?}",
+                        allocation.instance.engine_type
+                    ),
+                );
+            };
+            let context = LegContext {
+                engine_request_id: req_id.to_string(),
+                pair_id: req_id.to_string(),
+                attempt_seq: 1,
+                api: api.trim_start_matches('/').to_string(),
+                endpoint: engine_endpoint_metadata(&allocation.endpoint),
+                peer_endpoint: None,
+            };
+            let request =
+                match adapter.build_trigger_decode_request(&ordered, &context, &metaserver_url) {
+                    Ok(request) => request,
+                    Err(error) => {
+                        self.scheduler.release(&allocation);
+                        self.triggers.mark_done(req_id);
+                        return Response::detail(500, error.to_string());
+                    }
+                };
+            let instance_id = allocation.instance.id;
+            let result = self.engine.post(
+                &endpoint_address(&allocation.endpoint),
+                &request.api,
+                request.body.to_compact_string().into_bytes(),
+                self.settings.infer_timeout,
+            );
+            self.scheduler.release(&allocation);
+            match result {
+                Ok(response) if (200..300).contains(&response.status) => {
+                    self.scheduler.report_circuit_breaker(instance_id, true);
+                    self.triggers.mark_done(req_id);
+                    let mut parsed = match OrderedValue::from_slice(&response.body) {
+                        Ok(value) => value,
+                        Err(error) => {
+                            return Response::detail(500, format!("invalid json response: {error}"))
+                        }
+                    };
+                    for field in adapter.internal_response_fields() {
+                        parsed.remove(field);
+                    }
+                    if api.contains("chat") && is_completion_like_body(&parsed) {
+                        adapt_completion_nonstream_to_chat(&mut parsed, req_id);
+                    }
+                    strip_nonstream_response_body_for_client(
+                        &mut parsed,
+                        client_expects_token_ids(body),
+                    );
+                    return json_response(200, &parsed);
+                }
+                Ok(response) if retryable_status(response.status) => {
+                    self.scheduler.report_circuit_breaker(instance_id, false);
+                    last = Some(upstream_error_response(response));
+                }
+                Ok(response) => {
+                    self.scheduler.report_circuit_breaker(instance_id, true);
+                    self.triggers.mark_done(req_id);
+                    return upstream_error_response(response);
+                }
+                Err(error) => {
+                    self.scheduler.report_circuit_breaker(instance_id, false);
+                    last = Some(transport_error_response(error));
+                }
+            }
+        }
         self.triggers.mark_done(req_id);
-        if !(200..300).contains(&response.status) {
-            return upstream_error_response(response);
-        }
-        let mut parsed = match OrderedValue::from_slice(&response.body) {
-            Ok(value) => value,
-            Err(error) => return Response::detail(500, format!("invalid json response: {error}")),
-        };
-        for field in adapter.internal_response_fields() {
-            parsed.remove(field);
-        }
-        if api.contains("chat") && is_completion_like_body(&parsed) {
-            adapt_completion_nonstream_to_chat(&mut parsed, req_id);
-        }
-        strip_nonstream_response_body_for_client(&mut parsed, client_expects_token_ids(body));
-        json_response(200, &parsed)
+        last.unwrap_or_else(|| Response::detail(503, "No available instance for role decode"))
     }
 
     /// Streaming variant of [`Self::dispatch_hybrid`].
@@ -882,29 +1130,38 @@ impl InferenceService {
         let Some(role) = view.resolve_hybrid_role(topology, self.settings.fallback_enabled) else {
             return Response::detail(503, "No available instance for hybrid scheduling").into();
         };
-        let Some(instance) = view.pick_instance(role) else {
-            return Response::detail(503, "No available instance for hybrid scheduling").into();
-        };
-        let Some(endpoint) = pick_endpoint(instance) else {
-            return Response::detail(
-                503,
-                format!("No instance available for role {}", role.as_str()),
-            )
-            .into();
-        };
         let Ok(payload) = serde_json::to_vec(body) else {
             return Response::detail(500, "failed to encode the engine request body").into();
         };
+        let committed = committed_workload(role, body);
+        let affinity_token_ids = self.prefill_affinity_token_ids(view, role, body);
+        let excluded = std::collections::BTreeSet::new();
+        let Some(allocation) = self.scheduler.allocate_with_token_ids(
+            role,
+            committed,
+            &excluded,
+            affinity_token_ids.as_deref(),
+        ) else {
+            return Response::detail(503, "No available instance for hybrid scheduling").into();
+        };
         let stream = match self.engine.post_stream(
-            &endpoint_address(endpoint),
+            &endpoint_address(&allocation.endpoint),
             api,
             payload,
             self.settings.infer_timeout,
         ) {
             Ok(stream) => stream,
-            Err(error) => return transport_error_response(error).into(),
+            Err(error) => {
+                self.scheduler
+                    .report_circuit_breaker(allocation.instance.id, false);
+                self.scheduler.release(&allocation);
+                return transport_error_response(error).into();
+            }
         };
         if !(200..300).contains(&stream.status) {
+            self.scheduler
+                .report_circuit_breaker(allocation.instance.id, false);
+            self.scheduler.release(&allocation);
             let EngineStream {
                 status,
                 headers,
@@ -921,16 +1178,65 @@ impl InferenceService {
             })
             .into();
         }
+        self.scheduler
+            .report_circuit_breaker(allocation.instance.id, true);
         let keep_token_ids = client_expects_token_ids(body);
         let EngineStream { body, .. } = stream;
+        let scheduler = Arc::clone(&self.scheduler);
         ServerResponse::Streaming(StreamingResponse::new(
             200,
             "text/event-stream",
             Box::new(move |writer: &mut dyn Write| {
                 let reader = SseTransformReader::new(body, keep_token_ids);
-                relay_engine_body(Box::new(reader), writer)
+                let result = relay_engine_body(Box::new(reader), writer);
+                // Every path (success, upstream error, client disconnect) ends
+                // here, so the ledger commit is always released exactly once.
+                scheduler.release(&allocation);
+                result
             }),
         ))
+    }
+
+    /// Engine prompt token ids for prefill KV-cache-affinity ranking.
+    ///
+    /// Tokenization goes through the engine's own `/tokenize` endpoint so the
+    /// ids the conductor matches are the ids the selected engine will prefill
+    /// (a real tokenizer path, not a placeholder hash). Any failure returns
+    /// `None`; affinity then falls back to load balance and the request still
+    /// runs.
+    fn prefill_affinity_token_ids(
+        &self,
+        view: &SchedulerView,
+        role: PDRole,
+        body: &Value,
+    ) -> Option<Vec<i64>> {
+        if role != PDRole::Prefill || !self.scheduler.prefill_affinity_enabled() {
+            return None;
+        }
+        let payload = tokenize_request_payload(body)?;
+        let address = affinity_tokenizer_address(view)?;
+        let response = self
+            .engine
+            .post(
+                &address,
+                "/tokenize",
+                payload.to_string().into_bytes(),
+                AFFINITY_TOKENIZE_TIMEOUT,
+            )
+            .ok()?;
+        if !(200..300).contains(&response.status) {
+            return None;
+        }
+        let parsed: Value = serde_json::from_slice(&response.body).ok()?;
+        let tokens = parsed
+            .get("tokens")
+            .or_else(|| parsed.get("token_ids"))?
+            .as_array()?;
+        let ids: Vec<i64> = tokens
+            .iter()
+            .map(Value::as_i64)
+            .collect::<Option<Vec<i64>>>()?;
+        (!ids.is_empty()).then_some(ids)
     }
 
     fn next_request_id(&self) -> String {
@@ -941,6 +1247,86 @@ impl InferenceService {
         let mut generator = self.ids.lock().expect("request-id generator lock");
         generator.generate(now_us, &request_suffix())
     }
+}
+
+/// `calculate_demand_workload` for the roles the hybrid path can pick.
+///
+/// The reference prefill/union branch falls back to `req_len / 4 * 0.0345 +
+/// 120.0745` when no tokenizer ids are cached and the decode branch uses
+/// `req_len` itself. `req_len` is the serialized request length; both formulas
+/// are the frozen legacy heuristics, so the workload-SHM ledger commits the
+/// same magnitude the Python worker would.
+fn committed_workload(role: PDRole, body: &Value) -> f64 {
+    let request_len = serde_json::to_vec(body).map_or(0, |raw| raw.len()) as f64;
+    match role {
+        PDRole::Encode => 0.0,
+        PDRole::Prefill | PDRole::Union => request_len / 4.0 * 0.0345 + 120.0745,
+        PDRole::Decode => request_len,
+    }
+}
+
+/// Per-request timeout for the affinity `/tokenize` call (Python uses 3 s).
+const AFFINITY_TOKENIZE_TIMEOUT: Duration = Duration::from_secs(3);
+
+/// `/tokenize` body for one inference request.
+///
+/// Chat requests go through the engine's chat template (`messages`), matching
+/// what the engine later prefills; completion requests send the prompt. An
+/// unsupported shape returns `None` (affinity falls back to load balance).
+fn tokenize_request_payload(body: &Value) -> Option<Value> {
+    let model = body
+        .get("model")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    if let Some(messages) = body.get("messages").and_then(Value::as_array) {
+        if !messages.is_empty() {
+            return Some(serde_json::json!({
+                "model": model,
+                "messages": messages,
+                "add_generation_prompt": true,
+            }));
+        }
+    }
+    match body.get("prompt") {
+        Some(Value::String(prompt)) => Some(serde_json::json!({"model": model, "prompt": prompt})),
+        Some(Value::Array(ids)) => {
+            let ids: Vec<i64> = ids
+                .iter()
+                .map(Value::as_i64)
+                .collect::<Option<Vec<i64>>>()?;
+            Some(serde_json::json!({"model": model, "prompt": ids}))
+        }
+        _ => None,
+    }
+}
+
+/// Engine that tokenizes for the affinity query.
+///
+/// Every engine of the deployment shares one tokenizer, so any unblocked
+/// prefill (or union) endpoint can answer `/tokenize` before the conductor
+/// query and the final selection happen.
+fn affinity_tokenizer_address(view: &SchedulerView) -> Option<String> {
+    for role in [PDRole::Prefill, PDRole::Union] {
+        for instance in view.role_instances(role) {
+            if view.blocked().contains(&instance.id) {
+                continue;
+            }
+            if let Some(endpoint) = instance
+                .endpoints
+                .values()
+                .flat_map(|by_id| by_id.values())
+                .min_by_key(|endpoint| endpoint.id)
+            {
+                return Some(endpoint_address(endpoint));
+            }
+        }
+    }
+    None
+}
+
+/// Whether one engine status is worth another attempt on a different pair.
+fn retryable_status(status: u16) -> bool {
+    status >= 500 || status == 429
 }
 
 /// One validated `agent_status` event (`AgentStatusHint.model_validate`).
@@ -1147,6 +1533,24 @@ struct HandoffPrefill {
     metadata: PrefillMetadata,
     /// Prefill endpoint metadata (SGLang decode needs the peer address).
     endpoint: EngineEndpointMetadata,
+}
+
+/// One allocated decode leg ready for its engine POST.
+struct HandoffDecode {
+    /// Address of the allocated decode endpoint.
+    address: String,
+    /// Ledger commit the caller releases once the attempt finishes.
+    allocation: Allocation,
+    /// Request carrying the prefill handoff ticket.
+    request: EngineRequest,
+}
+
+/// Outcome of one handoff leg attempt.
+enum LegAttempt {
+    /// Transient failure: another `(instance, endpoint)` pair may succeed.
+    Retry(Response),
+    /// Deterministic failure: return the response unchanged.
+    Fatal(Response),
 }
 
 /// Engine endpoint description used by the PD leg builders.

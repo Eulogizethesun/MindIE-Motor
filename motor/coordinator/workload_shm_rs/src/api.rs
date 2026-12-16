@@ -170,6 +170,14 @@ pub struct SharedLedger {
     unlink_on_drop: bool,
 }
 
+// SAFETY: every mutable field in `Segment` is either published through atomics or only
+// mutated behind `&mut self`. Read/CAS operations (`cas_add`, `cas_sub_floor0`, `entries`,
+// `find_slot`, `set_blocked`) take `&self` and only touch atomics in the mapped region, so
+// sharing the handle across threads observes the same memory ordering the Python workers
+// rely on. Ownership operations that unlink the segment still take `&mut self`/`self`.
+unsafe impl Send for SharedLedger {}
+unsafe impl Sync for SharedLedger {}
+
 impl SharedLedger {
     /// Create (and own) a new segment. An orphan left by a crashed owner is replaced.
     ///

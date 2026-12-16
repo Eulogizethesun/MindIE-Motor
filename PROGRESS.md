@@ -871,3 +871,43 @@ coordinator mgmt；node manager 对静态已启动引擎的 start_cmd 幂等。�
 | 9 | 服务端流式响应（无 content-length、逐 chunk flush） | done | `crates/motor-coordinator-api/src/http.rs:291`（`StreamingResponse`：head 无 `content-length`、`connection: close`）、`:323`（`to_head`）、`:344`（`write_to`：head 后执行 body producer）、`:352`（`ServerResponse::Fixed/Streaming`）、`:366`（`serve_connection` 泛型接受 `Into<ServerResponse>`）；单测 `streaming_response_head_has_no_content_length_and_body_is_written` | 10 |
 | 10 | 上游增量读取 + infer SSE 中继（含 [DONE]、断连停止） | done | `crates/motor-rt/src/http.rs:132`（`StreamingHttpResponse{status,headers,body:Read}`）、`:247`/`:493`（`HttpTransport::execute_stream`/`StreamTransport` 实现）、`:678`（`streaming_body` 按 Content-Length/chunked/EOF 解框）、`:705`（`ChunkedBody` 增量解码）；`crates/motor-coordinator-api/src/infer/engine.rs:36`（`EngineStream`）、`:91`/`:187`（`post_stream`）；`crates/motor-coordinator-api/src/infer/service.rs:190`（`handle_server`）、`:199`（`try_streaming`：仅 OpenAI `stream:true` + hybrid/union）、`:656`（`dispatch_hybrid_streaming`：先读上游 head，非 2xx 仍走 JSON 错误矩阵）、`:977`（`relay_engine_body`：每 chunk write+flush，写失败即返回并释放上游）；`stream:true` 原样转发、`[DONE]` 透传、非流式仍走 `handle`；Linux `cargo test -p motor-rt -p motor-coordinator-api --locked` rc0（`streaming_request_relays_sse_and_keeps_stream_true_upstream`、`streaming_upstream_error_before_first_chunk_stays_json`、`non_stream_request_keeps_the_json_path` 全绿） | 11 |
 | 11 | 场景 D `SMOKE_STREAMING=ok` + 非流式回归 | done | `scripts/integration_smoke.sh:268`（SSE 桩：8×`data:` delta、200 ms 间隔、`[DONE]`；`stream:false` 走 JSON）、`:359`（计时客户端：首 chunk/总时长/content/done）、`:529`（`run_streaming_scenario`：真 daemon + 引擎桩注册，断言 200/`text/event-stream`、首 chunk ≤1 s、总时长 ≥1 s、内容 `f0…f7`、`[DONE]`、非流式 JSON `stub-reply`）；谓词 5 `--exec` 双 `bash` 修正（`workflow/integration-gate.sh:36`）；`SMOKE_STREAMING=ok` 与整门禁 `integration-gate: OK`、`GATE_RC=0`（`out/r113-integration-gate.log:3188`、`:3360`） | — |
+
+## Mission 4: Rust infer 负载均衡策略补全（2026-12-16）
+
+目标：补齐 daemon 侧 workload / kv-usage SHM 发布，infer 端点级评分、D 侧 KV 惩罚、每请求
+workload 账本、熔断与重试，以及 P 侧 KV 缓存亲和。门禁 `workflow/integration-gate.sh` 新增
+谓词 7（`--lb-policy`）与谓词 8（`--kv-affinity`）。
+
+- Updated：2026-12-16T03:21Z（本轮 R114：谓词 8 收口）
+- Next：门禁 9/9 全绿，Mission 4 收敛；等待下一项工作指令。
+
+| # | Stage | 状态 | 证据 | Next |
+|---|---|---|---|---|
+| 12 | 场景 H：`prefill_scheduler_type=kv_cache_affinity` 时，infer 经引擎 `/tokenize` 取真实 token id → kv-conductor 前缀匹配 → 路由到高匹配 prefill 实例；conductor 空/报错时回落 load_balance 且请求仍 200 | done | `crates/motor-coordinator-api/src/infer/scheduler_port.rs`（`ConductorTarget` / `LiveConductor`（msgpack + json 查询）/ `conductor_tenant_from_payload`（`default` → 实例 → DP rank）/ `AffinityRuntime`；`allocate_affinity`：按 `select_endpoint_candidates_from_list` 排序后 CAS 提交 `unhit = isl - overlap_credit*matched`，`Blocked`/`SlotInvalid` 跳过、`Changed` 重试；`prefill_affinity_enabled` / `allocate_with_token_ids`）；`crates/motor-coordinator-api/src/infer/service.rs`（`prefill_affinity_token_ids`：对 prefill 角色调用引擎 `/tokenize`，空 id/非 2xx 返回 None；`tokenize_request_payload`、`affinity_tokenizer_address`；hybrid 非流式/流式改用 `allocate_with_token_ids`）；`crates/motor-coordinator-api/src/bin/motor_coordinator.rs`（`affinity_runtime` 由 `scheduler_config.kv_affinity` + `kv_conductor_config` 构造，仅 `kv_cache_affinity` 时挂载）；`scripts/integration_smoke.sh`（`--kv-affinity`：`write_kv_affinity_engine_stub` 固定词表 tokenizer、`write_kv_conductor_stub` 的 match/empty/error 三态、`run_kv_affinity_scenario` 断言 `token_ids=[1,2,3,4]` 来自引擎 `/tokenize`、hi≥5/lo≤1、两种回落均 200）；单测 `conductor_payload_is_unwrapped_to_the_dp_rank_map`、`conductor_payload_without_tenant_falls_back`；整门禁 `SMOKE_KV_AFFINITY=ok`、`integration-gate: OK`、`GATE_RC=0`（`out/round-gate-kv-1.log:3717`、`:3888-3889`）；`cargo fmt --all --check` rc0 | — |
+
+遗留：引擎 `/tokenize` 请求未转发 `tools`（vLLM tokenize API 无该字段），带 tools 的 chat 请求
+亲和匹配可能与引擎 chat template 有差异；不影响回落语义，后续需要时再对齐。
+
+## Mission 5: PD 派发路径接入负载均衡链路（2026-12-16）
+
+目标：handoff/trigger 的 P、D 两腿改用与 hybrid 相同的 worker-local allocation 链——P 腿亲和
+（`kv_cache_affinity` + conductor）、D 腿 KV 惩罚/端点评分/blocked 过滤、每请求 workload 账本、
+5xx/429/传输错误熔断与换对重试；门禁谓词 9（`--pd-lb-policy`）收口。
+
+- Updated：2026-12-16T04:10Z（本轮 R115：谓词 9 收口，门禁 10/10）
+- Next：门禁全绿，Mission 5 收敛；等待下一项工作指令。
+
+| # | Stage | 状态 | 证据 | Next |
+|---|---|---|---|---|
+| 13 | handoff P 腿：`allocate_with_token_ids(Prefill)`（亲和 tokenize/conductor，无结果回落 load_balance）+ 账本 commit/release + 5xx/429/传输错误熔断并换对重试（每次重试重新取 ticket） | done | `crates/motor-coordinator-api/src/infer/service.rs`（`prefill_leg` 循环 + `prefill_attempt`；`LegAttempt::{Retry,Fatal}`；亲和 token 只取一次，重试共用同一 prompt 的 token ids；P 腿完成即释放，再进入 D 腿分配） | 14 |
+| 14 | handoff D 腿（非流式/流式）：`allocate(Decode)` + KV 惩罚 + 端点评分 + blocked + 账本；非流式响应后释放，流式在 relay 结束/写失败/客户端断开时释放（闭包内 release）；失败熔断并沿用同一 prefill ticket 换对重试 | done | `service.rs`（`HandoffDecode{address,allocation,request}`、`decode_leg`；`dispatch_handoff` 重试循环；`dispatch_handoff_streaming` 首 chunk 前错误仍走 JSON 错误矩阵、2xx 后 allocation 移入 SSE body 闭包） | 15 |
+| 15 | trigger 路径 decode 选择改用 allocation（KV 惩罚 + 账本 + 熔断 + 重试），metaserver 回调与 `TriggerRegistry` 流程不变 | done | `service.rs`（`dispatch_trigger`：`allocate(Decode)` + `build_trigger_decode_request` 每次按新端点重建，registry 在循环前插入、最终 `mark_done`；adapter/构建失败也释放账本） | 16 |
+| 16 | 场景 I `--pd-lb-policy`：真实 daemon + 假引擎 + 假 conductor。P 腿亲和（非流式+流式，`infer allocate instance=601 ... committed=0` 证明走亲和而非随机）、D 腿 KV 惩罚（0.95/0.05 端点）、P/D 账本 `allocate==release` 且回 0、D 与 P 各自注入 500 → 客户端仍 200 → 3 次后熔断、trigger 路径仍可用且 decode 走分配 | done | `scripts/integration_smoke.sh`（`write_pd_lb_engine_stub`（role prefill/decode/trigger + `/tokenize` + `/metrics` + 有界延迟 + 500 注入）、`run_pd_lb_policy_scenario`、`pd_lb_assert_ledger`；`write_sse_client` 增加可选 prompt 参数；本场景实例统一 `enable_multi_endpoints=true`）；整门禁 `SMOKE_PD_LB_POLICY=ok`（`out/round-gate-pd-final.log:3889`）、`integration-gate: OK`（`:4060`）、`GATE_RC=0`；`cargo fmt --all -- --check` rc0 | — |
+
+遗留：
+- 亲和候选来自 `endpoints_for_policy`：实例 `enable_multi_endpoints=false` 时只认 `endpoint.id == 0`，否则候选为空、亲和静默回落；场景按 G/H 用 `true` 规避。
+- decode KV 惩罚按 `usage × 实例在途 workload` 叠加，假引擎瞬时返回时惩罚项为 0；场景用 400ms 有界延迟制造并发（与场景 G 一致）。真实引擎天然有在途负载。
+- trigger 假引擎不回调 metaserver（回调链路由 `tests/metaserver.rs` 覆盖），场景只验证请求形态、分配链与账本。
+- 流式 D 腿在首个 chunk 之后无法重试（与其他流式路径一致）；首 chunk 前仍可换对重试。
+
+

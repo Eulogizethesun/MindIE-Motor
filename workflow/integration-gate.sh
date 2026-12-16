@@ -9,7 +9,10 @@
 #   4) Linux 门禁机 scripts/integration_smoke.sh --controller 通过（场景 C 自动注册）；
 #   5) Linux 门禁机 scripts/integration_smoke.sh --streaming 通过（场景 D SSE 流式）；
 #   6) Linux 门禁机 scripts/integration_smoke.sh --pd-handoff 通过（场景 E PD handoff）；
-#   7) PLAN.md 与 roadmap 仍同步（本轮不允许改方案）。
+#   7) Linux 门禁机 scripts/integration_smoke.sh --lb-policy 通过（场景 G 负载均衡）；
+#   8) Linux 门禁机 scripts/integration_smoke.sh --kv-affinity 通过（场景 H KV 亲和）；
+#   9) Linux 门禁机 scripts/integration_smoke.sh --pd-lb-policy 通过（PD 路径负载均衡）；
+#  10) PLAN.md 与 roadmap 仍同步（本轮不允许改方案）。
 set -u
 cd "$(dirname "$0")/.." || exit 1
 
@@ -18,31 +21,43 @@ fail() {
   exit 1
 }
 
-echo "=== [1/7] workspace tests (linux gate) ==="
+echo "=== [1/10] workspace tests (linux gate) ==="
 bash workflow/linux-gate.sh test --workspace --locked || fail "cargo test --workspace"
 
-echo "=== [2/7] release build (linux gate) ==="
+echo "=== [2/10] release build (linux gate) ==="
 bash workflow/linux-gate.sh build --release --locked \
   -p motor-coordinator-api -p motor-node-manager -p motor-scheduler -p motor-controller \
   || fail "release build"
 
-echo "=== [3/7] process-level smoke (linux gate) ==="
+echo "=== [3/10] process-level smoke (linux gate) ==="
 bash workflow/linux-gate.sh --exec scripts/integration_smoke.sh \
   || fail "scripts/integration_smoke.sh"
 
-echo "=== [4/7] controller auto-registration smoke (linux gate) ==="
+echo "=== [4/10] controller auto-registration smoke (linux gate) ==="
 bash workflow/linux-gate.sh --exec scripts/integration_smoke.sh --controller \
   || fail "scripts/integration_smoke.sh --controller"
 
-echo "=== [5/7] SSE streaming smoke (linux gate) ==="
+echo "=== [5/10] SSE streaming smoke (linux gate) ==="
 bash workflow/linux-gate.sh --exec scripts/integration_smoke.sh --streaming \
   || fail "scripts/integration_smoke.sh --streaming"
 
-echo "=== [6/7] PD handoff smoke (linux gate) ==="
+echo "=== [6/10] PD handoff smoke (linux gate) ==="
 bash workflow/linux-gate.sh --exec scripts/integration_smoke.sh --pd-handoff \
   || fail "scripts/integration_smoke.sh --pd-handoff"
 
-echo "=== [7/7] plan/roadmap sync (linux gate) ==="
+echo "=== [7/10] load-balance policy smoke (linux gate) ==="
+bash workflow/linux-gate.sh --exec scripts/integration_smoke.sh --lb-policy \
+  || fail "scripts/integration_smoke.sh --lb-policy"
+
+echo "=== [8/10] KV affinity smoke (linux gate) ==="
+bash workflow/linux-gate.sh --exec scripts/integration_smoke.sh --kv-affinity \
+  || fail "scripts/integration_smoke.sh --kv-affinity"
+
+echo "=== [9/10] PD path load-balance smoke (linux gate) ==="
+bash workflow/linux-gate.sh --exec scripts/integration_smoke.sh --pd-lb-policy \
+  || fail "scripts/integration_smoke.sh --pd-lb-policy"
+
+echo "=== [10/10] plan/roadmap sync (linux gate) ==="
 bash workflow/linux-gate.sh --exec scripts/check_plan_roadmap_sync.sh \
   || fail "plan/roadmap sync"
 

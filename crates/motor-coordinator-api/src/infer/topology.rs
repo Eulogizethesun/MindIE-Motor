@@ -34,6 +34,24 @@ use motor_types::{Endpoint, Instance, PDRole};
 /// loaded set.
 static PICK_CURSOR: AtomicU64 = AtomicU64::new(0);
 
+/// One allocated `(instance, endpoint)` pair plus the ledger commit that backs it.
+///
+/// `slot` is the workload-SHM generation the CAS committed against; releasing the
+/// allocation subtracts `committed` from that slot. A `None` slot means the
+/// selection had no live workload ledger (unit tests / no scheduler) and the
+/// caller must not attempt a SHM release.
+#[derive(Debug, Clone)]
+pub struct Allocation {
+    /// Selected instance.
+    pub instance: Instance,
+    /// Selected endpoint.
+    pub endpoint: Endpoint,
+    /// Token demand committed to the endpoint.
+    pub committed: f64,
+    /// `(instance_id, endpoint_id, generation)` of the committed slot.
+    pub slot: Option<(i32, i32, u16)>,
+}
+
 /// One locally cached scheduler snapshot.
 #[derive(Debug, Clone, Default)]
 pub struct SchedulerView {

@@ -34,8 +34,13 @@
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
-use mindie_workload_shm::{layout, Header, LoadedEntry, SharedLedger, ShmError};
+use mindie_workload_shm::{layout, Header, LoadedEntry, ShmError};
 use motor_types::PDRole;
+
+/// Re-exports for worker-side CAS callers (the coordinator inference role)
+/// that must not take a direct edge on the SHM rlib.
+pub use mindie_workload_shm::layout::{FLAG_BLOCKED, FLAG_VALID};
+pub use mindie_workload_shm::{layout as shm_layout, CasOutcome, SharedLedger, SlotKey};
 
 use super::instance_version_seq::{shm_role_to_pdrole, OwnerEntry, SlotAssigner};
 

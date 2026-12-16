@@ -272,6 +272,8 @@ fn inference_settings(
         agent_status_session_ttl_s: config.agent_status_config.session_ttl_s,
         agent_status_max_sessions: usize::try_from(config.agent_status_config.max_sessions)
             .unwrap_or(65536),
+        max_retry: usize::try_from(config.exception_config.max_retry.max(0)).unwrap_or(5),
+        endpoint_instance_score_weight: config.scheduler_config.endpoint_instance_score_weight,
     }
 }
 
@@ -422,16 +424,33 @@ fn main() -> ExitCode {
 fn serve_mgmt(config: &CoordinatorConfig, daemon_pid: Option<u32>) -> ExitCode {
     use std::sync::Arc;
 
-    use motor_coordinator_api::process::{SchedulerProcess, SchedulerRefreshSink, SchedulerState};
+    use motor_coordinator_api::process::kv_usage_publisher;
+    use motor_coordinator_api::process::{
+        SchedulerProcess, SchedulerRefreshSink, SchedulerShmConfig, SchedulerState,
+    };
 
     let address = scheduler_address();
-    let scheduler = match SchedulerProcess::start(&address, config.circuit_config.clone()) {
+    let pid = std::process::id();
+    let workload_name = format!("/motor-workload-{pid}");
+    let kv_usage_name = format!("motor-kv-usage-{pid}");
+    if let Err(error) = kv_usage_publisher::prepare_kv_usage_shm(&kv_usage_name) {
+        eprintln!("motor-coordinator: kv usage shm unavailable: {error}");
+    }
+    let scheduler = match SchedulerProcess::start_with_shm(
+        &address,
+        config.circuit_config.clone(),
+        Some(SchedulerShmConfig {
+            workload_name,
+            kv_usage_name: kv_usage_name.clone(),
+        }),
+    ) {
         Ok(process) => Arc::new(process),
         Err(error) => {
             eprintln!("motor-coordinator: {error}");
             return ExitCode::FAILURE;
         }
     };
+    kv_usage_publisher::spawn(Arc::clone(&scheduler), kv_usage_name);
     println!("motor-coordinator: scheduler control plane on {address}");
     let daemon: Box<dyn DaemonLivenessProvider + Send + Sync> =
         Box::new(RoleShmReader::new(daemon_pid));
@@ -535,6 +554,52 @@ fn serve_daemon(_config: &CoordinatorConfig, _config_path: Option<&PathBuf>) -> 
     ExitCode::from(2)
 }
 
+/// KV-cache-affinity runtime for `prefill_scheduler_type = kv_cache_affinity`.
+///
+/// `None` keeps the prefill selection on load balance. An empty
+/// `conductor_service` still enables affinity ranking but without a conductor
+/// (the policy falls back per request, exactly like a failed query).
+#[cfg(unix)]
+fn affinity_runtime(
+    config: &CoordinatorConfig,
+) -> Option<motor_coordinator_api::infer::scheduler_port::AffinityRuntime> {
+    use motor_coordinator_api::infer::scheduler_port::{
+        AffinityRuntime, ConductorTarget, LiveConductor,
+    };
+
+    if config.scheduler_config.prefill_scheduler_type
+        != motor_config::coordinator::SchedulerType::KvCacheAffinity
+    {
+        return None;
+    }
+    let affinity = &config.scheduler_config.kv_affinity;
+    let conductor = &config.scheduler_config.kv_conductor_config;
+    let params = motor_scheduler::policy::kv_cache_affinity::AffinityParams {
+        mode: affinity.mode.clone(),
+        overlap_credit: affinity.overlap_credit,
+        prefill_load_scale: affinity.prefill_load_scale,
+        load_weight: affinity.load_weight,
+        load_gate_topn: usize::try_from(affinity.load_gate_topn.max(0)).unwrap_or(0),
+        w_npu: affinity.w_npu,
+        w_cpu: affinity.w_cpu,
+        w_disk: affinity.w_disk,
+        hit_rate_threshold: affinity.hit_rate_threshold,
+        top_k: 1,
+        block_size: conductor.block_size,
+    };
+    let target = (!conductor.conductor_service.is_empty()).then(|| ConductorTarget {
+        host: conductor.conductor_service.clone(),
+        port: conductor.http_server_port,
+        query_encoding: conductor.query_encoding.clone(),
+        block_size: conductor.block_size,
+        timeout: std::time::Duration::from_secs(3),
+    });
+    Some(AffinityRuntime {
+        params,
+        conductor: target.map(LiveConductor::new),
+    })
+}
+
 /// `--role infer`: per-worker `SO_REUSEPORT` listener + scheduler-backed ingress.
 #[cfg(unix)]
 fn serve_infer(config: &CoordinatorConfig) -> ExitCode {
@@ -571,6 +636,11 @@ fn serve_infer(config: &CoordinatorConfig) -> ExitCode {
         }
     };
     let snapshot = Arc::new(SchedulerSnapshot::new());
+    snapshot
+        .set_endpoint_instance_score_weight(config.scheduler_config.endpoint_instance_score_weight);
+    if let Some(affinity) = affinity_runtime(config) {
+        snapshot.set_kv_affinity(affinity);
+    }
     let worker = match SchedulerWorker::spawn(
         Arc::clone(&snapshot),
         SchedulerLinkConfig::new(scheduler_address()),

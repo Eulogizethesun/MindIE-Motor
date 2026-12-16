@@ -29,6 +29,8 @@
 //! * [`orphan`] — `ppid`-based orphan detection shared by the role processes.
 
 pub mod daemon;
+#[cfg(unix)]
+pub mod kv_usage_publisher;
 pub mod orphan;
 pub mod restart;
 pub mod reuseport;
@@ -89,7 +91,9 @@ pub use restart::{RestartLimiter, RestartOutcome, RestartSupervisor};
 pub use reuseport::{bind_worker_listener, BindMode, BoundWorker, ReusePortError};
 pub use role_shm_writer::RoleShmWriter;
 #[cfg(unix)]
-pub use scheduler_process::{SchedulerProcess, SchedulerRefreshSink, SchedulerState};
+pub use scheduler_process::{
+    SchedulerProcess, SchedulerRefreshSink, SchedulerShmConfig, SchedulerState,
+};
 pub use shutdown::{
     stop_all_roles, stop_role, ManagedProcess, ProcessChild, StopEvent, TERMINATE_TIMEOUT,
 };

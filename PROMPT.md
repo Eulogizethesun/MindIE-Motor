@@ -1,4 +1,4 @@
-# 长跑会话入口（本轮：Rust 版 unified P/D handoff 派发）
+# 长跑会话入口（本轮：PD 路径接入负载均衡链路）
 
 ## 用户裁决（最高优先级）
 
@@ -8,35 +8,48 @@
 - **不要修改 `PLAN.md` 的 roadmap**（门禁跑 `scripts/check_plan_roadmap_sync.sh`）。
 - **禁止访问 198.241.5.2**：真机验证由操作者做，本轮全部用进程级假引擎。
 
-## 现状（已核对）
+## 现状（已核对，上一轮已交付）
 
-- Rust infer 已实现 hybrid 混部与 Trigger 派发（`concurrent_engine_sync`），
-  `dispatch_trigger` 在 `crates/motor-coordinator-api/src/infer/service.rs`。
-- **标准 vLLM handoff（`prefill_handoff_decode`，MooncakeConnectorV1 等）没有实现**：
-  `dispatch_unified` 的 `TriggerCluster::Handoff` 分支直接返回
-  `501 "unified P/D handoff dispatch is not implemented by the Rust inference role yet"`。
-- 流式同样不可用：`try_streaming` 里 `RouterClass::UnifiedPd => None`，退回 JSON 路径后仍走 501。
-- 底层协议函数已就绪，不要重写：
-  `crates/motor-router/src/adapters/pd_protocol.rs` 里的
-  `build_prefill_request`（自动 `max_tokens/min_tokens=1` + `do_remote_decode=true`）、
-  `parse_prefill_response`（校验并取出 `kv_transfer_params`）、
-  `build_decode_request`（把 ticket 注入 decode 请求）。
-- Python 参考：`git show origin/master:motor/coordinator/router/strategies/unified_pd.py`
-  （handoff 批量执行在约 2170–2300 行）。
+上一轮已完成 hybrid 路径的负载均衡链路（全部在工作区，未提交）：
 
-## 本轮目标（唯一）
+- daemon 调度器发布 workload SHM / kv usage SHM，infer 挂载并本地选路
+  （`crates/motor-coordinator-api/src/infer/scheduler_port.rs`）；
+- `dispatch_hybrid` / `dispatch_hybrid_streaming` 走 `scheduler.allocate_with_token_ids`
+  + `release` + `report_circuit_breaker` + `max_retry` 重试；
+- 端点评分、KV usage 惩罚、workload 账本、P 侧亲和（引擎 `/tokenize` + conductor）、
+  熔断/重试都已在 hybrid 路径验证（场景 G/H）。
 
-实现并验证 **vLLM 原生 handoff** 的派发，范围限定为原生请求透传：
+**本轮要补的缺口**：PD 派发路径仍是旧逻辑：
 
-1. 非流式：选 P → 发预填充腿（用 `build_prefill_request`）→ 解析 `kv_transfer_params`
-   （用 `parse_prefill_response`）→ 选 D → 带 ticket 发 decode（用 `build_decode_request`）→
-   把 D 的响应回给客户端；completion→chat 适配、token-id 裁剪与现有非 PD 路径保持一致。
-2. 流式：P 腿仍然非流式拿 ticket；D 腿的 SSE 逐帧中继，复用现有 `SseTransformReader` /
-   `strip_stream_chunk_bytes_for_client`，首 chunk 前错误仍走 JSON 错误矩阵。
-3. 只改 `TriggerCluster::Handoff` 分支；`Trigger` 与 `PdHybrid` 行为不变，混合集群仍 503。
-4. 错误处理沿用 `EngineProtocolError` 的文案；HTTP 状态码按 Python 参考对齐，不要自创。
-5. **不做** Render、token-only、重试、请求账本、熔断、资源释放、跨请求会话；
-   这些明确不在本轮范围，不要扩大改动。
+- `service.rs::prefill_leg`（约 709 行）：`view.pick_instance(PDRole::Prefill)` +
+  `pick_endpoint(instance)`，没有亲和、端点评分、账本、熔断上报、重试；
+- `service.rs::decode_leg`（约 787 行）：同样用旧 `pick_instance`/`pick_endpoint`，
+  没有 D 侧 KV 惩罚、账本、熔断、重试；
+- `service.rs::dispatch_trigger`（约 862 行起）：decode 选择仍是旧 `pick_instance` +
+  `pick_endpoint`；
+- `dispatch_handoff` / `dispatch_handoff_streaming` 两腿都没有 workload 提交/释放与
+  失败重试。
+
+## 本轮目标（唯一）：把 PD 派发路径接入同一套负载均衡链路
+
+1. **`prefill_leg`（handoff）**：改用 worker-local allocation（role = Prefill）：
+   - 走配置的 prefill policy（含 `kv_cache_affinity`，用引擎 `/tokenize` 取 token ids +
+     conductor 查询；无 conductor/失败时回落 load_balance）；
+   - 派发前提交 workload 账本，响应后释放（P 腿完成即释放）；
+   - 失败/5xx/传输错误上报熔断，并在 `exception_config.max_retry` 内排除已试
+     `(instance, endpoint)` 重试（重试需要重新拿 ticket）。
+2. **`decode_leg`（handoff）**：改用 allocation（role = Decode）：
+   - load_balance + KV usage 惩罚 + 端点评分 + blocked 过滤；
+   - 提交/释放账本（非流式在响应完成后释放；流式在流结束/写入失败/客户端断开时释放，
+     与其他路径一致不得泄漏）；
+   - 失败上报熔断 + 重试（重试时沿用同一 prefill ticket 重发 decode 请求）。
+3. **`dispatch_handoff_streaming`**：P 腿同步拿 ticket（含上述亲和/账本/重试/熔断），
+   D 腿流式中继期间保持 decode allocation，流结束或客户端断开时释放；首 chunk 前错误仍
+   走 JSON 错误矩阵。
+4. **`dispatch_trigger`**：decode 选择改用 allocation（role = Decode，KV 惩罚 + 端点评分 +
+   账本 + 熔断 + 重试）；trigger 流程不变（metaserver 回调、TriggerRegistry）。
+5. 不改 `select_router_class` / `trigger_cluster` / hybrid 路径的行为；不扩大范围
+   （不做 Render/token-only、session affinity、precision、conductor 服务本身、PLAN 改动）。
 
 ## 验收（driver 每轮执行）
 
@@ -44,28 +57,25 @@
 bash workflow/integration-gate.sh
 ```
 
-本轮新增第 7 条谓词：
+现有 1–8 谓词必须继续绿；本轮新增第 9 条：
 
-7. `bash scripts/integration_smoke.sh --pd-handoff` 通过，打印 `SMOKE_PD_HANDOFF=ok`。
+9. `bash scripts/integration_smoke.sh --pd-lb-policy` 通过，打印 `SMOKE_PD_LB_POLICY=ok`。
+   环境同 A–H（无 docker/NPU/vLLM，真 coordinator daemon + 假引擎 + 假 conductor）：
 
-### 场景 E（`--pd-handoff`）的确定性要求
+   - **handoff P 腿亲和**：1 个 prefill 实例（双 endpoint，`enable_multi_endpoints=true`）
+     或 2 个 prefill 实例，配 `prefill_scheduler_type=kv_cache_affinity` + 假 conductor
+     （对某 endpoint 报高匹配）→ 非流式与流式请求的 P 腿命中高匹配端点；
+   - **handoff D 腿 KV 惩罚**：2 个 decode 端点上报不同 kv usage → D 腿避开高使用率端点，
+     且请求 200；
+   - **账本**：非流式与流式各跑若干请求后，P、D 两腿的 `infer allocate` 与
+     `infer release` 计数一致且基线回到 0；
+   - **重试/熔断**：P 或 D 一个端点注入 500，客户端请求仍 200（换端点重试成功），
+     达到阈值后坏端点不再被调用；
+   - **trigger 路径**：若在场景中注册 `concurrent_engine_sync` 能力实例，同样验证
+     decode 走 allocate（KV 惩罚/账本/熔断）；至少验证触发路径仍可用且不回归。
+   - 失败时打印 daemon 与引擎日志尾部，脚本自清理。
 
-环境同 A/B/C/D：无 docker / NPU / vLLM，两个假引擎进程 + 真 coordinator。
-
-- 假 P 引擎：收到请求时断言 `max_tokens == 1`、`min_tokens == 1`、
-  `kv_transfer_params.do_remote_decode == true`；返回
-  `kv_transfer_params`（含 `do_remote_prefill: true` 与一个可识别的 ticket 字段）。
-- 假 D 引擎：收到请求时断言带 `kv_transfer_params` 且值来自 P 的 ticket；返回正常
-  completion（非流式）或 SSE（流式，≥5 个 `data:` chunk + `[DONE]`）。
-- 注册两个实例：prefill / decode，engine `vllm`，`dispatch_capabilities`
-  带 `prefill_handoff_decode`，经现有注册接口进 coordinator。
-- 断言：
-  1. 非流式 `POST /v1/chat/completions` 返回 200，content 来自 D；
-  2. 流式同请求返回 `200 text/event-stream`，逐 chunk 到达且以 `[DONE]` 结束；
-  3. P、D 各被调用一次，D 收到的 ticket 与 P 返回的一致；
-  4. 501 不再出现。
-- 失败时打印 coordinator 与两个假引擎的日志尾部，脚本自清理。
-- **不允许为了让测试通过而放宽断言或跳过 P/D 任一腿。**
+另：`cargo fmt --check` 干净；门禁 10/10 全绿（含 `plan/roadmap sync`）。
 
 ## 每轮工作方式
 

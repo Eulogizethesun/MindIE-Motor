@@ -36,11 +36,23 @@ use motor_coordinator_domain::instance_manager::{InstanceManager, RefreshEvent, 
 use motor_coordinator_domain::scheduling::{
     readiness_from_instances, role_from_str, InstanceReadiness,
 };
-use motor_scheduler::runtime::scheduler_server::{SchedulerFrontend, SchedulerRequestDispatcher};
+use motor_scheduler::runtime::scheduler_server::{
+    SchedulerFrontend, SchedulerRequestDispatcher, ShmWorkloadPublisher, WorkloadPublisher,
+};
+use motor_scheduler::runtime::workload_shm::{WorkloadSharedMemoryOwner, DEFAULT_MAX_ENTRIES};
 use motor_types::Instance;
 use serde_json::Value;
 
 use crate::services::{ManagementState, RefreshError, RefreshSink, RefreshSummary};
+
+/// Shared-memory endpoints created by the daemon's scheduler control plane.
+#[derive(Debug, Clone)]
+pub struct SchedulerShmConfig {
+    /// Workload ledger name (`workload_shm_name` in `get_available_instances`).
+    pub workload_name: String,
+    /// KV-usage snapshot name (`kv_usage_shm_name`).
+    pub kv_usage_name: String,
+}
 
 /// How long the scheduler loop waits for one frontend request before it drains
 /// the channel again. Small enough that an HTTP refresh is acknowledged
@@ -82,13 +94,27 @@ impl SchedulerProcess {
     ///
     /// Returns the bind failure or the thread-spawn failure.
     pub fn start(address: &str, circuit_config: CircuitConfig) -> Result<Self, String> {
+        Self::start_with_shm(address, circuit_config, None)
+    }
+
+    /// Bind the scheduler frontend and start its dispatcher thread, optionally
+    /// owning the workload ledger and advertising the KV-usage snapshot.
+    ///
+    /// # Errors
+    ///
+    /// Returns the bind failure or the thread-spawn failure.
+    pub fn start_with_shm(
+        address: &str,
+        circuit_config: CircuitConfig,
+        shm: Option<SchedulerShmConfig>,
+    ) -> Result<Self, String> {
         remove_stale_ipc(address);
         let frontend = SchedulerFrontend::bind(address)
             .map_err(|error| format!("bind scheduler frontend {address}: {error}"))?;
         let (commands, receiver) = mpsc::channel();
         let handle = thread::Builder::new()
             .name("motor-scheduler-control".to_string())
-            .spawn(move || run_loop(frontend, circuit_config, &receiver))
+            .spawn(move || run_loop(frontend, circuit_config, shm, &receiver))
             .map_err(|error| format!("spawn scheduler control thread: {error}"))?;
         Ok(Self {
             commands,
@@ -164,15 +190,78 @@ fn remove_stale_ipc(address: &str) {
     }
 }
 
+/// Workload-SHM writer plus the KV-usage name the Obs collector publishes.
+///
+/// The dispatcher only needs one `WorkloadPublisher`; this wrapper delegates
+/// the ledger operations to the SHM owner and contributes the kv-usage name so
+/// `get_available_instances` advertises both segments the infer workers attach.
+struct DaemonWorkloadPublisher {
+    inner: ShmWorkloadPublisher,
+    kv_usage_name: String,
+}
+
+impl DaemonWorkloadPublisher {
+    fn new(owner: WorkloadSharedMemoryOwner, kv_usage_name: String) -> Self {
+        Self {
+            inner: ShmWorkloadPublisher::new(owner),
+            kv_usage_name,
+        }
+    }
+}
+
+impl WorkloadPublisher for DaemonWorkloadPublisher {
+    fn shm_name(&self) -> Option<&str> {
+        self.inner.shm_name()
+    }
+
+    fn kv_usage_shm_name(&self) -> Option<&str> {
+        Some(&self.kv_usage_name)
+    }
+
+    fn instance_version(&self) -> i64 {
+        self.inner.instance_version()
+    }
+
+    fn set_blocked(&mut self, instance_id: i64, blocked: bool) -> Result<(), String> {
+        self.inner.set_blocked(instance_id, blocked)
+    }
+
+    fn write_snapshot(
+        &mut self,
+        live: &[motor_scheduler::runtime::instance_version_seq::OwnerEntry],
+    ) -> Result<(), String> {
+        self.inner.write_snapshot(live)
+    }
+}
+
 fn run_loop(
     frontend: SchedulerFrontend,
     circuit_config: CircuitConfig,
+    shm: Option<SchedulerShmConfig>,
     receiver: &Receiver<SchedulerCommand>,
 ) {
     let mut dispatcher = SchedulerRequestDispatcher::new(
         InstanceManager::new(TYPE_MGMT),
         CircuitBreakerManager::new(circuit_config),
     );
+    if let Some(shm) = shm {
+        match WorkloadSharedMemoryOwner::create(&shm.workload_name, DEFAULT_MAX_ENTRIES) {
+            Ok(owner) => {
+                dispatcher = dispatcher.with_workload(Box::new(DaemonWorkloadPublisher::new(
+                    owner,
+                    shm.kv_usage_name.clone(),
+                )));
+                eprintln!(
+                    "motor-coordinator: scheduler workload shm {} kv usage shm {}",
+                    shm.workload_name, shm.kv_usage_name
+                );
+            }
+            Err(error) => eprintln!(
+                "motor-coordinator: cannot create workload shm {}: {error}",
+                shm.workload_name
+            ),
+        }
+    }
     loop {
         loop {
             match receiver.try_recv() {
